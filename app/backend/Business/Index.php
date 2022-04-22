@@ -1,7 +1,7 @@
 <?php
 
 namespace app\backend\business;
-use app\backend\model\Index as IndexModel;
+use app\backend\Model\Index as IndexModel;
 
 class Index
 {
