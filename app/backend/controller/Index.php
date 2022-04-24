@@ -19,6 +19,5 @@ class Index extends BaseController
         $demo = new IndexBusiness();
         $results = $demo->getDemoDataByCategoryId($cateId);
         var_dump($results);
-
     }
 }
