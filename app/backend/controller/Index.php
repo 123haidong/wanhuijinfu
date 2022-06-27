@@ -15,6 +15,8 @@ class Index extends BaseController
 {
     public function index()
     {
+        var_dump(55545);
+        die;
         $cateId = $this->request->param("id",0,"intval");
         $demo = new IndexBusiness();
         $results = $demo->getDemoDataByCategoryId($cateId);

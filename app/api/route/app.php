@@ -15,3 +15,10 @@ Route::get('think', function () {
 });
 
 Route::get('hello/:name', 'index/hello');
+
+/**
+ * 登录类
+ */
+//Route::post('Login/:func','api/Login/:func');
+
+Route::post('login', 'api/Login/login');

@@ -16,4 +16,4 @@ Route::get('think', function () {
 
 Route::get('hello/:name', 'index/hello');
 
-Route::post('index', 'backend/Index/index');
+Route::post('backend/index', 'backend/Index/index');
