@@ -16,4 +16,13 @@ Route::get('think', function () {
 
 Route::get('hello/:name', 'index/hello');
 
-Route::post('backend/index', 'backend/Index/index');
+
+/**
+ * 七牛
+ */
+Route::post('qiniu/:func','api/Qiniu/:func');
+
+/**
+ * finance
+ */
+Route::post('finance/:func','backend/Finance/:func');

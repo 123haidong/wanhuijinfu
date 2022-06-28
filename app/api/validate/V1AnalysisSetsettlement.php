@@ -1,0 +1,40 @@
+<?php
+namespace app\api\validate;
+
+use think\Validate;
+
+class V1AnalysisSetsettlement extends Validate
+{
+    protected $rule =   [
+        'partnerid' => 'require|number',
+        'sweep' => 'require|float',
+        'credit_card' => 'require|float',
+        'cloud' => 'require|float',
+        'debit_card' => 'require|float',
+        'cap_values' => 'require|number',
+		'id'        => 'require|number',
+		'token'     => 'require|alphaNum',
+        'type'      =>'require|number'
+    ];
+    
+    protected $message  =   [
+        'partnerid.require'=> '客户id必须',
+		'partnerid.number' => '抱歉，只允许填写数字',
+        'id.require'       => '用户id必须',
+		'id.number'        => '抱歉，只允许填写数字',
+        'type.require'       => '类型必须',
+        'type.number'        => '抱歉，只允许填写数字',
+        'sweep.require'       => '用户id必须',
+        'sweep.float'        => '抱歉，只允许填写数字',
+        'credit_card.require'       => '用户id必须',
+        'credit_card.float'        => '抱歉，只允许填写数字',
+        'cap_values.require'       => '用户id必须',
+        'cap_values.number'        => '抱歉，只允许填写数字',
+        'cloud.require'       => '用户id必须',
+        'cloud.float'        => '抱歉，只允许填写数字',
+        'debit_card.require'       => '用户id必须',
+        'debit_card.float'        => '抱歉，只允许填写数字',
+		'token.require'    => 'token码必须',
+		'token.alphaNum'   => 'token码格式错误',
+    ];  
+}
