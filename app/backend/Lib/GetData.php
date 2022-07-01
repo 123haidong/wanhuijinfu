@@ -3,6 +3,7 @@
 namespace app\backend\Lib;
 
 
+use Monolog\Handler\IFTTTHandler;
 use function Composer\Autoload\includeFile;
 
 class GetData
@@ -151,5 +152,45 @@ class GetData
         $datas[0] = $brush;
         return $datas;
     }
+
+
+    /**
+     * 杉德数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function ChineseFirData($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['tradeNumber'];
+        $brush['merchantid'] = $data['mercNum'];
+        $brush['tran_time'] = $data['tradeTime'];
+        $brush['amount'] = $data['money']/100;
+        $brush['service_charge_fee'] = $data['fee'];
+        //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
+        if ($data['tradeType'] == "tradeType") {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['tradeType'] == "yun_pay" || $data['tradeType'] == "wrnt") {//云闪付
+            $brush['fee_type'] = "YM";
+        } else{//扫码
+            $brush['fee_type'] = "B";
+        }
+        $brush['card_type'] = 1;
+        if (isset($data['cardType'])){
+            if ($data['cardType'] == '00'){
+                $brush['card_type'] = 0;
+            }
+        }
+        $brush['status'] = "success";
+        $brush['pos_sn'] = $data['posNum'];
+        $brush['merchant_name'] = $data['mercName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
 
 }

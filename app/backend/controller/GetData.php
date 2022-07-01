@@ -406,8 +406,8 @@ class GetData extends Finance
         Log::record($data);
         $business = new GetDataBusiness();
         try {
-            $datas = $business->chineseFirDecrypt($data);
-            $datas = json_decode($datas, true);
+            $datas = json_decode($data, true);
+            $datas = $business->chineseFirDecrypt($datas['acctData']);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result['code'] = "0001";
@@ -415,13 +415,10 @@ class GetData extends Finance
             return json_encode($result);
         }
         try {
-            if ($datas['transStat'] == 'S') {
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-                $datas = $lib->dataGenTong($datas);
-
-                $res = $this->uploadflashdata($datas);
-            }
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->ChineseFirData($datas);
+            $res = $this->uploadflashdata($datas);
             $result['code'] = "0000";
             $result['msg'] = true;
         } catch (\Exception $e) {
