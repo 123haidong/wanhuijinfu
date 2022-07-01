@@ -311,43 +311,11 @@ class GetData extends BaseController
                 return $result;
             }
             $data = json_decode($rsa, true);
-
-            //Epay 数据转为乐刷数据
-            $brush['orderId'] = $data['flowId'];
-            $brush['customerNo'] = $data['customerNo'];
-            $brush['agentNo'] = $data['agentNo'];
-            $brush['cardNo'] = $data['cardNo'];
-            $brush['cardType'] = $data['cardType'];
-            $brush['tradeDate'] = $data['createTime'];
-            $brush['t0TransactionFlag'] = $data['settleCycle'] == 0 ? 1 : 0;
-            $brush['amount'] = $data['amount'] * 100;
-            $brush['serviceChargeFee'] = $data['orderHandFee'] * 100;
-            $brush['settleAmount'] = $data['settleAmount'] * 100;
-            $brush['payType'] = $data['payType'];//(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
-            if ($data['payType'] == 1 || $data['payType'] == 2) {//云闪付
-                $brush['payType'] = 1;
-            } elseif ($data['payType'] == 3) {//刷卡
-                $brush['payType'] = 1;
-            } elseif ($data['payType'] == 4) {//特惠
-                $brush['payType'] = 6;
-            } elseif ($data['payType'] == 5) {//扫码
-                $brush['payType'] = 2;
-            }
-            $brush['nfcMobilePayFlag'] = 0;
-            $brush['status'] = $data['transStatus'];
-            $brush['sn'] = $data['posTusn'];
-            $brush['customerName'] = $data['customerName'];
-
-            $brush['rate'] = ($brush['serviceChargeFee'] / $brush['amount']) * 10000;
-            if ($brush['rate'] > 80) {
-                $result = "00";
-            }
-            $brush['bankName'] = "中国银行";
-            $brush['referenceNo'] = $data['relationOrderId'];
-            $brush = json_encode($brush);
             //这里处理用户逻辑
             try {
-//                $res = $this->uploadbrushdata($brush);
+                $lib = new GetDataLib();
+                $datas = $lib->getEpayData($data);
+//              $res = $this->uploadbrushdata($brush);
             } catch (\Exception $e) {
                 // 这里需要加控制，
                 $result = "交易异常";
@@ -372,7 +340,7 @@ class GetData extends BaseController
      *汇付接收数据
      * @return bool|\think\response\Json
      */
-    public function getData()
+    public function getGenTongData()
     {
         //获取三方的数据
         $data = $_POST['data'];
