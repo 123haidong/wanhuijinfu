@@ -3,6 +3,8 @@
 namespace app\backend\Lib;
 
 
+use function Composer\Autoload\includeFile;
+
 class GetData
 {
     /**
@@ -66,12 +68,10 @@ class GetData
         $datas['tran_time'] = $data['transTime'];
         $datas['amount'] = $data['transAmt'];
         $datas['service_charge_fee'] = $data['feeAmt'];//手续费
+        $datas['card_type'] = 1;
         switch ($data['cardType']) {
             case "D":
-                $datas['card_type'] = 1;
-                break;
-            case "C" || "S":
-                $datas['card_type'] = 2;
+                $datas['card_type'] = 0;
                 break;
         }
         $datas['order_id'] = $data['ordId'];
@@ -96,11 +96,19 @@ class GetData
             $datas['ProductType'] = 57;
             $datas['fee_type'] = "Q";
         }
-        $datas['category'] = 2;
-        if ($data['isSim'] == 1 || $data['isSim'] == 2){
-            $datas['category'] = 1;
+        $datas['category'] = 1;
+
+        if ($data['isActive'] == 1){
+            $datas['category'] = 2;
         }
-        return $datas;
+
+        if (isset($data['isSim']) && $data['isSim']>0){
+            $datas['category'] = 3;
+        }
+        $datas['traceno'] = "";
+        $datas['sys_resp_code'] = "success";
+        $data_array[0] = $datas;
+        return $data_array;
 
     }
 

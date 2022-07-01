@@ -30,6 +30,7 @@ NZECIQCvw5mrOx0npuergEwlpHgUDCW6gfsXUCE+CBU20G2rIwIgMOH83RHt0bvC
 k3aZa08/JYZRYR9+s9cCLvaqWbpBIcECIDGOaVQ8O+sD/l5nGSkVR/iu3cIi2aTz
 rTI/kZaVLC7q
 -----END RSA PRIVATE KEY-----';
+
     /**
      * 　　　　 * UTF-8编码 GBK编码相互转换/（支持数组）
      * 　　　　* @param array $str 字符串，支持数组传递
@@ -120,7 +121,7 @@ rTI/kZaVLC7q
      * @param $data
      * @return string
      */
-     public function signbrush($data, $filed)
+    public function signbrush($data, $filed)
     {
         $key = $this->sign_key[$filed];
         $data_key = "data=" . $data . "&key=" . $key;
@@ -236,24 +237,15 @@ rTI/kZaVLC7q
 //    }
 
     /**
-     * 3des解密
      * @param $key
-     * @param $input
+     * @param $value
      * @return false|string
      */
-    public function des3Decryption($key, $input)
+    public function decrypt($key, $value)
     {
-        $td = mcrypt_module_open('tripledes', '', 'ecb', '');
-        $iv = mcrypt_create_iv(mcrypt_enc_get_iv_size($td), MCRYPT_RAND);
-        mcrypt_generic_init($td, $key, $iv);
-        $dec_res = mdecrypt_generic($td, $input);
-        mcrypt_generic_deinit($td);
-        mcrypt_module_close($td);
-        $dec_res = $this->pkcs5_unpad($dec_res);
-        return $dec_res;
+        $ret = openssl_decrypt($value, 'des-ede3', $key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING);
+        return $ret;
     }
-
-
 
 
 }

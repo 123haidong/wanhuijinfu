@@ -345,43 +345,44 @@ class GetData extends Finance
     {
         //获取三方的数据
         $data = $_POST['data'];
-        $des = new Crypt3Des($this->key);
         $business = new GetDataBusiness();
-//        try {
+        try {
             $data = str_ireplace("-", "+", $data);
             $data = str_ireplace("_", "/", $data);
-            $datas = $business->des3Decryption($this->key, base64_decode($data));
+            $datas = $business->decrypt($this->key, base64_decode($data));
+            $datas = rtrim($datas, "");
             $datas = json_decode($datas, true);
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
-//            $result['code'] = "0001";
-//            $result['msg'] = false;
-//            return json_encode($result);
-//        }
-        var_dump($datas);
-        die;
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = "0001";
+            $result['msg'] = false;
+            return json_encode($result);
+        }
         try {
-            if ($datas['isSim'] == '1' || $datas['isSim'] == '2') {
-                //1.4.操作流量卡分成
-                $traffics = array(
-                    "posSn" => $datas['devId'],
-                    "guaranteeCash" => 0,
-                    "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $datas['merchId'],
-                    "brandNo" => "8362899668",
-                    "brandNoRelation" => "8360822033,8362899668"
-                );
-                $traffics = json_encode($traffics);
-                //执行流量卡分成
-//                $res = $finance->operating_split($traffics);
-            } else {
-                if ($datas['transStat'] == 'S') {
-                    //这里处理用户逻辑
-                    $lib = new GetDataLib();
-                    $datas = $lib->dataGenTong($datas);
-//                    $finance->uploadElectricSilver($datas);
-                }
+//            if ($datas['isSim'] == '1' || $datas['isSim'] == '2') {
+//                //1.4.操作流量卡分成
+//                $traffics = array(
+//                    "posSn" => $datas['devId'],
+//                    "guaranteeCash" => 0,
+//                    "actTime" => date("Y-m-d H:i:s", time()),
+//                    "customerNo" => $datas['merchId'],
+//                    "brandNo" => "8362899668",
+//                    "brandNoRelation" => "8360822033,8362899668"
+//                );
+//                $traffics = json_encode($traffics);
+//                //执行流量卡分成
+////                $res = $finance->operating_split($traffics);
+//            } else {
+
+            if ($datas['transStat'] == 'S') {
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataGenTong($datas);
+
+                $res = $this->uploadflashdata($datas);
             }
+
+//            }
             $result['code'] = "0000";
             $result['msg'] = true;
         } catch (\Exception $e) {
