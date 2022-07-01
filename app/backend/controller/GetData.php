@@ -358,6 +358,8 @@ class GetData extends Finance
             $result['msg'] = false;
             return json_encode($result);
         }
+        var_dump($datas);
+        die;
         try {
             if ($datas['isSim'] == '1' || $datas['isSim'] == '2') {
                 //1.4.操作流量卡分成

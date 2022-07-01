@@ -137,7 +137,9 @@ class GetData
         $brush['status'] = $data['transStatus'];
         $brush['pos_sn'] = $data['posTusn'];
         $brush['merchant_name'] = $data['customerName'];
+        $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
+        $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
     }

@@ -155,7 +155,7 @@ class Crypt3Des
     function pkcs5_unpad($text)
     {
         //取出最后一个字符串 {15}   ord返回字符的 ASCII 码值
-        $pad = ord($text{strlen($text) - 1});//5
+        $pad = ord($text(strlen($text) - 1));//5
         //判断$pad的值是否大于本身字符串
         if ($pad > strlen($text)) {
             //如果大于  则多余
