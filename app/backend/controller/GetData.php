@@ -6,7 +6,7 @@ use app\BaseController;
 use think\facade\Db;
 use think\facade\Log;
 use app\backend\Business\GetData as GetDataBusiness;
-use app\backend\Controller\Finance;
+use app\backend\controller\Finance;
 use app\backend\Lib\GetData as GetDataLib;
 use app\backend\service\Crypt3Des;
 use think\validate\ValidateRule;
