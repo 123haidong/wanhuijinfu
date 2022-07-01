@@ -347,17 +347,17 @@ class GetData extends Finance
         $data = $_POST['data'];
         $des = new Crypt3Des($this->key);
         $business = new GetDataBusiness();
-        try {
+//        try {
             $data = str_ireplace("-", "+", $data);
             $data = str_ireplace("_", "/", $data);
             $datas = $business->des3Decryption($this->key, base64_decode($data));
             $datas = json_decode($datas, true);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = false;
-            return json_encode($result);
-        }
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0001";
+//            $result['msg'] = false;
+//            return json_encode($result);
+//        }
         var_dump($datas);
         die;
         try {
