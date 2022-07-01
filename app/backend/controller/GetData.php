@@ -395,4 +395,43 @@ class GetData extends Finance
     }
 
 
+    /**
+     *杉德接收数据
+     * @return bool|\think\response\Json
+     */
+    public function getChineseFirData()
+    {
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->chineseFirDecrypt($data);
+            $datas = json_decode($datas, true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = "0001";
+            $result['msg'] = false;
+            return json_encode($result);
+        }
+        try {
+            if ($datas['transStat'] == 'S') {
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataGenTong($datas);
+
+                $res = $this->uploadflashdata($datas);
+            }
+            $result['code'] = "0000";
+            $result['msg'] = true;
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "0002";
+            $result['msg'] = false;
+        }
+        return json_encode($result);
+    }
+
+
 }

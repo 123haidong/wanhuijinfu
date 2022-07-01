@@ -247,5 +247,27 @@ rTI/kZaVLC7q
         return $ret;
     }
 
+    /**
+     * @param $key
+     * @param $value
+     * @return false|string
+     */
+    public function chineseFirDecrypt($value)
+    {
+        header("Content-type:text/html;charset=UTF-8");
+        // DES 测试结果
+        $method = 'DES-ECB';//加密方法
+        $passwd = 'AFFC9F3E0C9773C570CFF4119526BBA3';//密钥
+        $options = 3;//数据格式选项（可选）
+        $iv = '';//加密初始化向量（可选）
+//// 解密
+        $acctDataDecrypt =  openssl_decrypt(hex2bin($value), $method, hex2bin($passwd), $options);
+// 解密转码
+        return '['.iconv("gbk","utf-8",$acctDataDecrypt).']\n';
+    }
+
+
+
+
 
 }
