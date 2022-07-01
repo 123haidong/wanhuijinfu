@@ -214,12 +214,26 @@ rTI/kZaVLC7q
      */
     private function pkcs5_unpad($text)
     {
-        $pad = ord($text{strlen($text) - 1});
+        @$pad = ord($text[strlen($text) - 1]);
         if ($pad > strlen($text)) {
             return false;
         }
         return substr($text, 0, -1 * $pad);
     }
+
+//    function pkcs5_unpad($text) {
+//        $byte_len = strlen($text);
+//        $pad = @ord($text{$byte_len-1});
+//        if($pad > $byte_len) {
+//            return false;
+//        }
+//        // int strspn ( string $subject , string $mask [, int $start [, int $length ]] )
+//        // 计算字符串 $subject 中全部字符都存在于指定字符集合 $mask 中的第一段子串的长度
+//        if(strspn($text, chr($pad), $byte_len - $pad) != $pad) {
+//            return false;
+//        }
+//        return substr($text, 0, -1 * $pad);
+//    }
 
     /**
      * 3des解密

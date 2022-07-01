@@ -2,9 +2,8 @@
 
 namespace app\backend\Lib;
 
-use think\Model;
 
-class GetData extends Model
+class GetData
 {
     /**
      * 乐付数据转换
@@ -117,10 +116,9 @@ class GetData extends Model
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['flowId'];
         $brush['merchantid'] = $data['customerNo'];
-        $brush['card_type'] = $data['cardType'];
         $brush['tran_time'] = $data['createTime'];
-        $brush['amount'] = $data['amount'] * 100;
-        $brush['service_charge_fee'] = $data['orderHandFee'] * 100;
+        $brush['amount'] = $data['amount'];
+        $brush['service_charge_fee'] = $data['orderHandFee'];
         //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
         if ($data['payType'] == 1 || $data['payType'] == 2) {//云闪付
             $brush['fee_type'] = "YM";
@@ -131,14 +129,17 @@ class GetData extends Model
         } elseif ($data['payType'] == 5) {//扫码
             $brush['fee_type'] = "Q";
         }
+        if ($data['cardType'] == 1){
+            $brush['card_type'] = 0;
+        }else{
+            $brush['card_type'] = 1;
+        }
         $brush['status'] = $data['transStatus'];
         $brush['pos_sn'] = $data['posTusn'];
         $brush['merchant_name'] = $data['customerName'];
-        $brush['category'] = 2;
-        if ($data['isActive'] == 1){
-            $brush['category'] = 1;
-        }
-        return $brush;
+        $brush['category'] = 1;
+        $datas[0] = $brush;
+        return $datas;
     }
 
 }

@@ -153,11 +153,14 @@ class FinanceBase
             try {
                 //操作用户自己的账单
                 $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->Inc('remaining_integral', $integral)->update();
-                $re['t2'] = Db::name("partner")->where("id", $superior_id)->Inc('actmoney', $superior_cashback)->update();
+                if ($superior_cashback > 0){
+                    $re['t2'] = Db::name("partner")->where("id", $superior_id)->Inc('actmoney', $superior_cashback)->update();
+                    $re['t5'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $superior_id, 'type' => 2, 'price' => $superior_cashback, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
+                }
                 $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $superior_cashback + $money)->update();
                 $re['t4'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 2, 'price' => $money, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
-                $re['t5'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $superior_id, 'type' => 2, 'price' => $superior_cashback, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 $re['t6'] = Db::name("integral_water")->insert(['partner_id' => $pos['partner_id'], 'type' => 1, 'integral' => $integral, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
+                $re['t7'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 2, 'update_time' => time()]);
                 if (isset($re)) {
                     //任意一个表写入失败都会抛出异常：
                     if (in_array(0, $re)) {
@@ -193,11 +196,11 @@ class FinanceBase
             $months = date("Y_m", time());
             $month_date = date("Ymd", time());
             //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
-            $re['t1'] = Db::name("partne")->where(['id' => $pos['partner_id']])->Inc('personalmoney', $income)->update();
+            $re['t1'] = Db::name("partner")->where(['id' => $pos['partner_id']])->Inc('personalmoney', $income)->update();
             $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $income)->update();
             $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
             $re['t4'] = Db::name("agent_mcount_".$month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
-            $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 1, 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time'=>$data['tran_time'],'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount'=>$data['amount'],'service_charge_fee'=>$data['service_charge_fee'],'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time'=>$data['tran_time'],'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
             //任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
                 Db::rollback();
