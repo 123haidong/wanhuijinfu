@@ -6,6 +6,7 @@ use Monolog\Handler\IFTTTHandler;
 use think\facade\Db;
 use app\backend\Model\Finance as FinanceModel;
 use util\Filter;
+use app\backend\Business\FinanceBase;
 use function Composer\Autoload\includeFile;
 
 class Finance extends FinanceBase
