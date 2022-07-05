@@ -85,7 +85,7 @@ class GetData
         } elseif ($data['transType'] == "WXQRPAY" || $data['transType'] == "ALIQRPAY" || $data['transType'] == "UNIONQRPAY") {//扫码交易
             $datas['ProductType'] = 41;
             $datas['fee_type'] = "Q";
-        } elseif ($data['transType'] == "VIPPAY" || $data['transType'] == "CARDPAY") {
+        } elseif ($data['transType'] == "VIPPAY" || $data['transType'] == "CARDPAY"|| $data['transType'] == "CASH") {
             if ($data['gatherType'] == "VIP") {//标准
                 $datas['ProductType'] = 0;
                 $datas['fee_type'] = "B";
