@@ -346,13 +346,20 @@ class GetData extends Finance
         //获取三方的数据
         $data = $_POST['data'];
         Log::record($data);
+        $des = new Crypt3Des($this->key);
         $business = new GetDataBusiness();
         try {
             $data = str_ireplace("-", "+", $data);
             $data = str_ireplace("_", "/", $data);
+
+
             $datas = $business->decrypt($this->key, base64_decode($data));
-//            $datas = rtrim($datas, "");
+//            var_dump($datas);
+//            die;
+//            $datas = rtrim($datas, "");
             $datas = json_decode($datas, true);
+//            var_dump($datas);
+//            die;
         } catch (\Exception $e) {
             //这里需要加控制，
             $result['code'] = "0001";

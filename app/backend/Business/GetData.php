@@ -243,8 +243,21 @@ rTI/kZaVLC7q
      */
     public function decrypt($key, $value)
     {
-        $ret = openssl_decrypt($value, 'des-ede3', $key, OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING);
+        $ret = openssl_decrypt($value, 'des-ede3', $key, OPENSSL_RAW_DATA);
         return $ret;
+    }
+
+    function des_decrypt($str, $key) {
+        $str = mcrypt_decrypt(MCRYPT_DES, $key, $str, MCRYPT_MODE_ECB);
+
+        $len = strlen($str);
+
+        $block = mcrypt_get_block_size('des', 'ecb');
+
+        $pad = ord($str[$len - 1]);
+
+        return substr($str, 0, $len - $pad);
+
     }
 
     /**
