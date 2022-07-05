@@ -345,6 +345,7 @@ class GetData extends Finance
     {
         //获取三方的数据
         $data = $_POST['data'];
+        Log::record($data);
         $business = new GetDataBusiness();
         try {
             $data = str_ireplace("-", "+", $data);
