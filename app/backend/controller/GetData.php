@@ -351,7 +351,7 @@ class GetData extends Finance
             $data = str_ireplace("-", "+", $data);
             $data = str_ireplace("_", "/", $data);
             $datas = $business->decrypt($this->key, base64_decode($data));
-            $datas = rtrim($datas, "");
+//            $datas = rtrim($datas, "");
             $datas = json_decode($datas, true);
         } catch (\Exception $e) {
             //这里需要加控制，
