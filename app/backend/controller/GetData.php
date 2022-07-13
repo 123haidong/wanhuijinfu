@@ -422,19 +422,19 @@ class GetData extends Finance
             $result['msg'] = false;
             return json_encode($result);
         }
-        try {
+//        try {
             //这里处理用户逻辑
             $lib = new GetDataLib();
             $datas = $lib->ChineseFirData($datas);
             $res = $this->uploadflashdata($datas);
             $result['code'] = "0000";
-            $result['msg'] = true;
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-            $result['msg'] = false;
-        }
+//            $result['msg'] = true;
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//            $result['msg'] = false;
+//        }
         return json_encode($result);
     }
 

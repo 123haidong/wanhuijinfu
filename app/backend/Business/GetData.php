@@ -277,7 +277,7 @@ rTI/kZaVLC7q
 //// 解密
         $acctDataDecrypt =  openssl_decrypt(hex2bin($value), $method, hex2bin($passwd), $options);
 // 解密转码
-        return '['.iconv("gbk","utf-8",$acctDataDecrypt).']\n';
+        return iconv("gbk","utf-8",$acctDataDecrypt);
     }
 
 

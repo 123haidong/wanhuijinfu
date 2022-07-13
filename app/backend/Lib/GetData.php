@@ -3,9 +3,6 @@
 namespace app\backend\Lib;
 
 
-use Monolog\Handler\IFTTTHandler;
-use function Composer\Autoload\includeFile;
-
 class GetData
 {
     /**
@@ -99,11 +96,11 @@ class GetData
         }
         $datas['category'] = 1;
 
-        if ($data['isActive'] == 1){
+        if ($data['isActive'] == 1) {
             $datas['category'] = 2;
         }
 
-        if (isset($data['isSim']) && $data['isSim']>0){
+        if (isset($data['isSim']) && $data['isSim'] > 0) {
             $datas['category'] = 3;
         }
         $datas['traceno'] = "";
@@ -138,9 +135,9 @@ class GetData
         } elseif ($data['payType'] == 5) {//扫码
             $brush['fee_type'] = "Q";
         }
-        if ($data['cardType'] == 1){
+        if ($data['cardType'] == 1) {
             $brush['card_type'] = 0;
-        }else{
+        } else {
             $brush['card_type'] = 1;
         }
         $brush['status'] = $data['transStatus'];
@@ -162,23 +159,27 @@ class GetData
     public function ChineseFirData($data)
     {
         $brush = [];
+        $data = $this->jsonFormatting($data);
+        $data = preg_replace('/[\x00-\x1F\x80-\x9F]/u', '', trim($data));
+        $data = json_decode($data, true);
+
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['tradeNumber'];
         $brush['merchantid'] = $data['mercNum'];
         $brush['tran_time'] = $data['tradeTime'];
-        $brush['amount'] = $data['money']/100;
+        $brush['amount'] = $data['money'] / 100;
         $brush['service_charge_fee'] = $data['fee'];
         //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
         if ($data['tradeType'] == "tradeType") {//扫码
             $brush['fee_type'] = "Q";
         } elseif ($data['tradeType'] == "yun_pay" || $data['tradeType'] == "wrnt") {//云闪付
             $brush['fee_type'] = "YM";
-        } else{//扫码
+        } else {//扫码
             $brush['fee_type'] = "B";
         }
         $brush['card_type'] = 1;
-        if (isset($data['cardType'])){
-            if ($data['cardType'] == '00'){
+        if (isset($data['cardType'])) {
+            if ($data['cardType'] == '00') {
                 $brush['card_type'] = 0;
             }
         }
@@ -190,6 +191,47 @@ class GetData
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
+    }
+
+    public function jsonFormatting($data)
+    {
+        // 将urlencode的内容进行urldecode
+        $data = urldecode($data);
+
+        // 缩进处理
+        $ret = '';
+        $pos = 0;
+        $length = strlen($data);
+        $indent = isset($indent) ? $indent : '    ';
+        $newline = "\n";
+        $prevchar = '';
+        $outofquotes = true;
+        for ($i = 0; $i <= $length; $i++) {
+            $char = substr($data, $i, 1);
+            if ($char == '"' && $prevchar != '\\') {
+                $outofquotes = !$outofquotes;
+            } elseif (($char == '}' || $char == ']') && $outofquotes) {
+                $ret .= $newline;
+                $pos--;
+                for ($j = 0; $j < $pos; $j++) {
+                    $ret .= $indent;
+                }
+            }
+            $ret .= $char;
+            if (($char == ',' || $char == '{' || $char == '[') && $outofquotes) {
+                $ret .= $newline;
+                if ($char == '{' || $char == '[') {
+                    $pos++;
+                }
+
+                for ($j = 0; $j < $pos; $j++) {
+                    $ret .= $indent;
+                }
+            }
+
+            $prevchar = $char;
+        }
+        return $ret;
     }
 
 
