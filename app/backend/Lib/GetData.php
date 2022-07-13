@@ -162,11 +162,13 @@ class GetData
         $data = $this->jsonFormatting($data);
         $data = preg_replace('/[\x00-\x1F\x80-\x9F]/u', '', trim($data));
         $data = json_decode($data, true);
+        var_dump($data);
+        die;
 
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['tradeNumber'];
         $brush['merchantid'] = $data['mercNum'];
-        $brush['tran_time'] = $data['tradeTime'];
+        $brush['tran_time'] = date('Y-m-d H:i:s',$data['tradeTime']);
         $brush['amount'] = $data['money'] / 100;
         $brush['service_charge_fee'] = $data['fee'];
         //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
