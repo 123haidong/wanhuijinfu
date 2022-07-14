@@ -162,9 +162,6 @@ class GetData
         $data = $this->jsonFormatting($data);
         $data = preg_replace('/[\x00-\x1F\x80-\x9F]/u', '', trim($data));
         $data = json_decode($data, true);
-        var_dump($data);
-        die;
-
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['tradeNumber'];
         $brush['merchantid'] = $data['mercNum'];
