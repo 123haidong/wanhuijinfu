@@ -5,8 +5,58 @@ namespace app\backend\Lib;
 
 class GetData
 {
+
+
     /**
-     * 乐付数据转换
+     * 乐付畅捷数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataChangjie($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['orderTime'];
+        $datas['amount'] = $data['orderAmount'];
+        $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
+        switch ($data['cardType']) {
+            case 1:
+                $datas['card_type'] = 1;
+                break;
+            case 0 || 2 || 3 || 4 || 5 || 6:
+                $datas['card_type'] = 2;
+                break;
+        }
+        $datas['order_id'] = $data['orderId'];
+        $datas['pos_sn'] = $data['posCode'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
+
+
+        if ($data['payType'] == 1 || $data['payType'] == 3) {//标准
+            if ($data['nfcMobilePayFlag'] == 1) {
+                $datas['fee_type'] = "B";
+            } else {//云闪付
+                $datas['fee_type'] = "YM";
+            }
+            $data['payType'] = 1;
+        } elseif ($data['payType'] == 4) {//快捷
+            $data['payType'] = 6;
+            $datas['fee_type'] = "QK";
+        } elseif ($data['payType'] == 5) {//
+            $data['payType'] = 1;
+            $datas['fee_type'] = "Q";
+        }
+        if ($data['settleState'] == 2) {
+            $datas['status'] = 5;
+            return $datas;
+        } else {
+            return false;
+        }
+
+    }
+    /**
+     * 乐榕付数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -150,6 +200,47 @@ class GetData
         return $datas;
     }
 
+    public function jsonFormatting($data)
+    {
+        // 将urlencode的内容进行urldecode
+        $data = urldecode($data);
+
+        // 缩进处理
+        $ret = '';
+        $pos = 0;
+        $length = strlen($data);
+        $indent = isset($indent) ? $indent : '    ';
+        $newline = "\n";
+        $prevchar = '';
+        $outofquotes = true;
+        for ($i = 0; $i <= $length; $i++) {
+            $char = substr($data, $i, 1);
+            if ($char == '"' && $prevchar != '\\') {
+                $outofquotes = !$outofquotes;
+            } elseif (($char == '}' || $char == ']') && $outofquotes) {
+                $ret .= $newline;
+                $pos--;
+                for ($j = 0; $j < $pos; $j++) {
+                    $ret .= $indent;
+                }
+            }
+            $ret .= $char;
+            if (($char == ',' || $char == '{' || $char == '[') && $outofquotes) {
+                $ret .= $newline;
+                if ($char == '{' || $char == '[') {
+                    $pos++;
+                }
+
+                for ($j = 0; $j < $pos; $j++) {
+                    $ret .= $indent;
+                }
+            }
+
+            $prevchar = $char;
+        }
+        return $ret;
+    }
+
 
     /**
      * 杉德数据转换
@@ -192,46 +283,311 @@ class GetData
         return $datas;
     }
 
-    public function jsonFormatting($data)
+
+    /**
+     * 联动数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataLinkage($data)
     {
-        // 将urlencode的内容进行urldecode
-        $data = urldecode($data);
-
-        // 缩进处理
-        $ret = '';
-        $pos = 0;
-        $length = strlen($data);
-        $indent = isset($indent) ? $indent : '    ';
-        $newline = "\n";
-        $prevchar = '';
-        $outofquotes = true;
-        for ($i = 0; $i <= $length; $i++) {
-            $char = substr($data, $i, 1);
-            if ($char == '"' && $prevchar != '\\') {
-                $outofquotes = !$outofquotes;
-            } elseif (($char == '}' || $char == ']') && $outofquotes) {
-                $ret .= $newline;
-                $pos--;
-                for ($j = 0; $j < $pos; $j++) {
-                    $ret .= $indent;
-                }
-            }
-            $ret .= $char;
-            if (($char == ',' || $char == '{' || $char == '[') && $outofquotes) {
-                $ret .= $newline;
-                if ($char == '{' || $char == '[') {
-                    $pos++;
-                }
-
-                for ($j = 0; $j < $pos; $j++) {
-                    $ret .= $indent;
-                }
-            }
-
-            $prevchar = $char;
+        $datas = [];
+        $datas['tran_time'] = $data['localDate'] . " " . $data['localTime'];
+        $datas['amount'] = $data['amount'] / 100;
+        switch ($data['cardType']) {
+            case 1:
+                $datas['CardType'] = 0;
+                break;
+            case 2:
+                $datas['CardType'] = 1;
+                break;
         }
-        return $ret;
+
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = $data['merNo'];
+        $datas['order_id'] = $data['serial'];
+        $datas['merchant_name'] = $data['merName'];
+        if ($data['isYsf'] == 1) {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        if ($data['payType'] != 0) {
+            $datas['fee_type'] = "Q";
+        }
+        if ($data['merRateType'] == 3) {
+            $datas['fee_type'] = "T";
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
     }
+
+
+    /**
+     * 嘉联
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataJiaLian($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['trans_time'];
+        $datas['amount'] = $data['amount'] / 100;
+        switch ($data['pay_type']) {
+            case 01 || 11 || 12:
+                $datas['card_type'] = 0;
+                $datas['fee_type'] = "B";
+                break;
+            case 02:
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "B";
+                break;
+            case 03 || 30 || 31:
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "Q";
+                break;
+        }
+        $datas['order_id'] = $data['order_id'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = $data['merch_no'];
+        $datas['merchant_name'] = " ";
+        $data_wait[0] = $datas;
+        return $data_wait;
+    }
+
+    /**
+     * 收付呗数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataReceipts($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['tradeDate'];
+        $datas['amount'] = $data['amount'] / 100;
+        switch ($data['cardType']) {
+            case 0:
+                $datas['card_type'] = 0;
+                break;
+            case 2:
+                $datas['CardType'] = 1;
+                break;
+        }
+        $datas['order_id'] = $data['orderCode'];
+        $datas['pos_sn'] = $data['posCode'];
+        $datas['merchantid'] = $data['customerNo'];
+        $datas['merchant_name'] = $data['merchantName'];
+        if ($data['smallTranFlag'] == 1 && $data['nfcMobilePayFlag'] == 1) {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        if ($data['payType'] == 1 || $data['payType'] == 2 || $data['payType'] == 5) {
+            $datas['fee_type'] = "Q";
+        }
+        if ($data['cardType'] == 0 || $data['cardType'] == 2) {
+            $data_wait[0] = $datas;
+            return $data_wait;
+        } else {
+            return false;
+        }
+    }
+
+
+    /**
+     *合利宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataTreasure($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['finishDate'];
+        $datas['amount'] = $data['orderAmount'];
+        switch ($data['posTradeType']) {
+            case 'POS_DEBIT':
+                $datas['card_type'] = 0;
+                $datas['fee_type'] = "B";
+                break;
+            case 'POS_CREDIT':
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "B";
+                break;
+            case 'POS_FLASH':
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "YM";
+                break;
+            case 'WXPAY'||'ALIPAY'||'UNIONPAY':
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "Q";
+                break;
+        }
+        $datas['order_id'] = $data['agentOrderId'];
+        $datas['pos_sn'] = $data['tusn'];
+        $datas['merchantid'] = $data['memberNo'];
+        $datas['merchant_name'] = $data['realName'];
+        if ($data['orderStatus'] == 'SUCCESS'){
+            $data_wait[0] = $datas;
+            return $data_wait;
+        }else{
+            return false;
+        }
+
+    }
+
+
+    /**
+     * 云POS数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataConversion($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['pay_time'];
+        $datas['amount'] = $data['tran_amount'];
+        switch ($data['order_type']) {
+            case 0:
+                $datas['card_type'] = 0;
+                $datas['fee_type'] = "B";
+                break;
+            case 1:
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "B";
+                break;
+            case 2 || 3 || 4:
+                $datas['card_type'] = 2;
+                $datas['fee_type'] = "Q";
+                break;
+        }
+        if ($data['is_ysf'] == 0) {
+            $datas['fee_type'] = "YM";
+        }
+        $datas['order_id'] = $data['order_no'];
+        $datas['pos_sn'] = $data['masn'];
+        $datas['merchantid'] = $data['merc_id'];
+        $datas['merchant_name'] = $data['merc_name'];
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+    }
+
+
+    /**
+     * 易收贝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataEasyAccept($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = date("Y-m-d H:i:s",strtotime($data['createTime']));
+        $datas['amount'] = $data['amount'] / 100;
+        switch ($data['cardType']) {
+            case 1:
+                $datas['card_type'] = 0;
+                break;
+            case 2:
+                $datas['card_type'] = 1;
+                break;
+        }
+        $datas['order_id'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['TUSN'];
+        $datas['merchantid'] = $data['customerNo'];
+        $datas['merchant_name'] = $data['customerName'];
+        if ($data['txnType'] == 7) {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['txnType'] == 5) {
+            $datas['fee_type'] = "Q";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        if ($data['cardType'] == 1 || $data['cardType'] == 2) {
+            $data_wait[0] = $datas;
+            return $data_wait;
+        } else {
+            return false;
+        }
+    }
+
+
+    /**
+     * 直连483互通数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function eachOtherDataConversion($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['host_date'] . $data['host_time'];
+        $datas['amount'] = $data['amnount'];
+        switch ($data['card_type']) {
+            case 1:
+                $datas['card_type'] = 0;
+                $datas['feeType'] = "B";
+                break;
+            case 2 || 3 || 4:
+                $datas['CardType'] = 1;
+                $datas['feeType'] = "B";
+                break;
+            case 5:
+                $datas['CardType'] = 1;
+                $datas['feeType'] = "YM";
+                break;
+            case 7||8:
+                $datas['CardType'] = 2;
+                $datas['ProductType'] = 51;
+                $datas['feeType'] = "Q";
+                break;
+        }
+        $datas['order_id'] = $data['order_no'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchant_name'] = $data['chl_merchant_name'];
+        $datas['merchantid'] = $data['chl_merchant_no'];
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+
+    /**
+     * 优付数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataBestPay($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['createTime'];
+        $datas['amount'] = $data['txnAmount'] * 100;
+        switch ($data['cardType']) {
+            case 1:
+                $datas['card_type'] = 0;
+                break;
+            case 2:
+                $datas['card_type'] = 1;
+                break;
+        }
+
+        if ($data['transTypeInt'] == 3) {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['transTypeInt'] == 2||$data['transTypeInt'] == 4||$data['transTypeInt'] == 5) {
+            $datas['fee_type'] = "Q";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['order_id'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchant_name'] = $data['payMerchantName'];
+        $datas['merchantid'] = $data['payMerchantCode'];
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
 
 
 }

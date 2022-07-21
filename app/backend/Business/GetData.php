@@ -129,6 +129,83 @@ rTI/kZaVLC7q
 
     }
 
+    /**
+     * RSA 私钥解密(密钥传递)
+     * @param $str
+     * @param $pub_key
+     * @return false|mixed
+     */
+    public function encryptedByPrivateKeys($data_content, $key, $withBase64 = true)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+
+        $privateKey = openssl_pkey_get_private($privateKey);
+        $decryptData = '';
+        $result = '';
+        $data_content = base64_decode($data_content, true);
+        foreach (str_split($data_content, 128) as $chunk) {
+            openssl_private_decrypt($chunk, $decryptData, $privateKey);
+            $result .= $decryptData;
+        }
+
+        if ($result) {
+            return $result;
+        } else {
+            return false;
+        }
+    }
+
+
+    /**
+     * 云POS获取签名
+     * @param $data
+     * @param $key
+     * @return string
+     */
+    public function yunSign($data, $key)
+    {
+        //1.申请代扣
+        $sign_wait = $this->cloudSign($data);
+        $sign = strtoupper(md5($sign_wait . "&key=" . $key));
+        return $sign;
+    }
+
+    /**
+     *云POS数据验签（数据整合）
+     */
+    protected function cloudSign($data)
+    {
+        array_walk($data, function (&$v) {
+            if (is_array($v)) {
+                array_walk_recursive($v, function (&$v1) {
+                    if (is_object($v1)) {
+                        $v1 = get_object_vars($v1);
+                        ksort($v1);
+                    }
+                });
+                ksort($v);
+            }
+        });
+        ksort($data);
+        $sign_wait = "";
+        unset($data['sign']);
+        foreach ($data as $k => $val) {
+//            if ($k !== "flow_time"){
+//                $data[$k] = urlencode($val);
+//            }
+            if ($k == "sign") unset($data[$k]);
+            if ($val == "") {
+                unset($data[$k]);
+            }
+        }
+        foreach ($data as $key => $value) {
+            $sign_wait = $sign_wait . "&" . $key . "=" . $value;
+        }
+        $sign_wait = substr($sign_wait, 1);
+        return $sign_wait;
+
+    }
+
 
     /**
      * 乐Epay签名
@@ -279,6 +356,95 @@ rTI/kZaVLC7q
 // 解密转码
         return iconv("gbk","utf-8",$acctDataDecrypt);
     }
+
+    private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
+    /**
+     * 验证 sha256WithRSA 签名
+     * @param $content 待签名字符串
+     * @param $sign 签名
+     * @return bool
+     */
+    function verify($content, $sign)
+    {
+        $publicKey = "-----BEGIN PUBLIC KEY-----\n" .
+            wordwrap($this->public_keys, 64, "\n", true) .
+            "\n-----END PUBLIC KEY-----";
+
+        $key = openssl_get_publickey($publicKey);
+        $ok = openssl_verify($content, base64_decode($sign), $key, 'SHA256');
+        openssl_free_key($key);
+        return $ok === 1 ? true : false;
+    }
+
+
+    private $private_keys = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBALgsqWNgjvMTO2wzThczhiEQrDWSaK2uXvwpJW85hMp98MlFBbMxAD6L/AMGPjmpeajHxx3016busymva5wTmQ5eUExh7hlGJh1tVYkwfLBJgZxVOFQrE3+LvL2Da/R+TLDfjHXabzv3r0SOGUoN0YLZP+xgiR/PoUFf1DSxuKrDAgMBAAECgYBKxZ8TgI0otIMof3/RvZJT9D/mFAW5lZRsjYvsJw75Yr4SCJqy0E8IFa7/z1YN9Pc2hb0aNWAkHr7QSq7Gk9JMKIVr+5Dg1z16tvAVMvQ/9MVooyp8jEZhqjOe8buBgC4SO1a/pj3ujAYicDHpkkN4Ap+7zRYtMPHaVJRrmDUEiQJBAPRaNhKSEefENsBmuEmhWCWz1x0F8TxMW9ajifcmlCTVtFGjxCtY5PxWD3cZemUgOlDe1vpXGSdxK9jrXfcmBvUCQQDA9BwhkmzMNYbrBcWMS2+bR8ljxYMSKCxVEqXPTzoARwABJ+NtZT96E6ExtItQx7zCiMI5CrM8twX761kr46fXAkBgmc1ouBCWFM8kbzeJ/Fwxw5BWbAP7t6BTEaI4cCr/CPFZmSmzjVgxngBNMGhf1EbZs88/dvF901LnVd13GLSFAkEAsK2VKKRz3NTSclc5mQnl6tBjtmi/aJvCZC+MBfRsjp50gZpto9jGs9hPjDzeKByMWbBx71s93cVUxGSupQJyxwJAOXDh3TIa455zjbbIwrZVauEbdmaPo1Yiezd+c2BQbeZMbQaLHFdwfI/hR0SHy6XdMIyItW3Ktb/xvjOYqRCYkw==";
+
+    /**
+     * RSA 私钥解密
+     * @param $str
+     * @param $pub_key
+     * @return false|mixed
+     */
+    public function encryptedByPrivateKey($data_content, $withBase64 = true)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($this->private_keys, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+
+        $privateKey = openssl_pkey_get_private($privateKey);
+        $decryptData = '';
+        $result = '';
+        $data_content = base64_decode($data_content, true);
+        foreach (str_split($data_content, 128) as $chunk) {
+            openssl_private_decrypt($chunk, $decryptData, $privateKey);
+            $result .= $decryptData;
+        }
+
+        if ($result) {
+            return $result;
+        } else {
+            return false;
+        }
+    }
+
+    private $platpublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChsjpm0UJX1cI7JLWOcTfH//h+VFVti8JzItFsVywtkJ2evlW4EwjHnKk7rgneMhQLsHr5GE55lNvEJTNOwxhq5MrJtvhuP4Y1L1dMCBXw0EVgPEhJzV/2140VfhkhKwm8Lp3ujGVNivgnRwNtlNBm5+lKgrMGFRU7UkdIOXUrtwIDAQAB";
+    /**
+     * 平台公钥加密
+     * @param $content
+     * @param $publicKey
+     * @return string
+     */
+    public function encrypt($content)
+    {
+
+
+        $platpublicKey = "-----BEGIN PUBLIC KEY-----\n" .
+            wordwrap($this->platpublicKey, 64, "\n", true) .
+            "\n-----END PUBLIC KEY-----";
+
+        openssl_public_encrypt($content, $encrypted, $platpublicKey, OPENSSL_PKCS1_PADDING);
+
+        return base64_encode($encrypted);
+
+    }
+
+    public static function decryptBestPay($sStr, $sKey)
+    {
+        $sKey = self::_sha1prng($sKey);
+        $iv = '';
+        $decrypted = openssl_decrypt(base64_decode($sStr), 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA, $iv);
+        return $decrypted;
+    }
+
+    /**
+     * SHA1PRNG算法
+     * @param  [type] $key [description]
+     * @return [type]      [description]
+     */
+    private static function _sha1prng($key)
+    {
+        return substr(openssl_digest(openssl_digest($key, 'sha1', true), 'sha1', true), 0, 16);
+    }
+
+
 
 
 
