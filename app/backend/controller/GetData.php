@@ -940,9 +940,8 @@ class GetData extends Finance
     {
         $data = file_get_contents('php://input');
         $wait_data = json_decode($data, true);
-        var_dump($wait_data);
         $business = new GetDataBusiness();
-        $key = "yxhxpypyxhxpypyxyxhxpypyxhxpypyx";
+        $key = "4daec515fec8e6eca5ea66d8ff38b758";
         try {
             $datas = $business->decryptBestPay($wait_data['data'],$key);
             $datas = json_decode($datas, true);
@@ -952,22 +951,26 @@ class GetData extends Finance
             $result['msg'] = "false";
             return json_encode($result);
         }
-
         try {
             if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
                 // 这里需要加控制，
-                $result = "0004";
-                return $result;
+                $result['code'] = "0002";
+                $result['msg'] = "false";
+
+            }else{
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataBestPay($data);
+                $this->uploadflashdata($datas);
+                $result['code'] = "0000";
+                $result['msg'] = "处理成功";
             }
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataBestPay($data);
-            $this->uploadflashdata($datas);
-            $result['code'] = "0000";
+
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
-            $result['code'] = "0002";
+            $result['code'] = "0003";
+            $result['msg'] = "false";
         }
         return json_encode($result);
     }
