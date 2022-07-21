@@ -15,46 +15,21 @@ class GetData
     public function dataChangjie($data)
     {
         $datas = [];
-
-        $datas['tran_time'] = $data['orderTime'];
-        $datas['amount'] = $data['orderAmount'];
-        $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
-        switch ($data['cardType']) {
-            case 1:
-                $datas['card_type'] = 1;
-                break;
-            case 0 || 2 || 3 || 4 || 5 || 6:
-                $datas['card_type'] = 2;
-                break;
+        foreach ($data as $key => $value) {
+            $datas[$key]['tran_time'] = $value['tranTime'];
+            $datas[$key]['amount'] = round((float)$value['amount'] / 100, 2);
+            $datas[$key]['service_charge_fee'] = $value['amount'] - round((float)$value['settleAmount'] / 100, 2);
+            $datas[$key]['card_type'] = $value['cardType'];
+            $datas[$key]['order_id'] = $value['rrn'];
+            $datas[$key]['pos_sn'] = $value['termSn'];
+            $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
+            $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
+            $datas[$key]['fee_type'] = $value['feeType'];
         }
-        $datas['order_id'] = $data['orderId'];
-        $datas['pos_sn'] = $data['posCode'];
-        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
-        $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
-
-
-        if ($data['payType'] == 1 || $data['payType'] == 3) {//标准
-            if ($data['nfcMobilePayFlag'] == 1) {
-                $datas['fee_type'] = "B";
-            } else {//云闪付
-                $datas['fee_type'] = "YM";
-            }
-            $data['payType'] = 1;
-        } elseif ($data['payType'] == 4) {//快捷
-            $data['payType'] = 6;
-            $datas['fee_type'] = "QK";
-        } elseif ($data['payType'] == 5) {//
-            $data['payType'] = 1;
-            $datas['fee_type'] = "Q";
-        }
-        if ($data['settleState'] == 2) {
-            $datas['status'] = 5;
-            return $datas;
-        } else {
-            return false;
-        }
+        return $datas;
 
     }
+
     /**
      * 乐榕付数据转换
      * @param $data
@@ -162,7 +137,7 @@ class GetData
 
 
     /**
-     * 汇付数据转换
+     * 乐Epay数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -256,7 +231,7 @@ class GetData
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['tradeNumber'];
         $brush['merchantid'] = $data['mercNum'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',$data['tradeTime']/1000);
+        $brush['tran_time'] = date('Y-m-d H:i:s', $data['tradeTime'] / 1000);
         $brush['amount'] = $data['money'] / 100;
         $brush['service_charge_fee'] = $data['fee'];
         //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
@@ -294,6 +269,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['localDate'] . " " . $data['localTime'];
         $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = ($data['tradeCharges'] - $data['tradeChargesFj']) / 100;
         switch ($data['cardType']) {
             case 1:
                 $datas['CardType'] = 0;
@@ -334,6 +310,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['trans_time'];
         $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = 0.1;
         switch ($data['pay_type']) {
             case 01 || 11 || 12:
                 $datas['card_type'] = 0;
@@ -366,6 +343,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['tradeDate'];
         $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['tradeRate'] / 10000);
         switch ($data['cardType']) {
             case 0:
                 $datas['card_type'] = 0;
@@ -405,6 +383,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['finishDate'];
         $datas['amount'] = $data['orderAmount'];
+        $datas['service_charge_fee'] = ($data['orderAmount']  * $data['memberFeeRate']);
         switch ($data['posTradeType']) {
             case 'POS_DEBIT':
                 $datas['card_type'] = 0;
@@ -418,7 +397,7 @@ class GetData
                 $datas['card_type'] = 1;
                 $datas['fee_type'] = "YM";
                 break;
-            case 'WXPAY'||'ALIPAY'||'UNIONPAY':
+            case 'WXPAY' || 'ALIPAY' || 'UNIONPAY':
                 $datas['card_type'] = 1;
                 $datas['fee_type'] = "Q";
                 break;
@@ -427,10 +406,10 @@ class GetData
         $datas['pos_sn'] = $data['tusn'];
         $datas['merchantid'] = $data['memberNo'];
         $datas['merchant_name'] = $data['realName'];
-        if ($data['orderStatus'] == 'SUCCESS'){
+        if ($data['orderStatus'] == 'SUCCESS') {
             $data_wait[0] = $datas;
             return $data_wait;
-        }else{
+        } else {
             return false;
         }
 
@@ -447,6 +426,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['pay_time'];
         $datas['amount'] = $data['tran_amount'];
+        $datas['service_charge_fee'] = $data['tran_amount'] * $data['tard_rate'] / 100;
         switch ($data['order_type']) {
             case 0:
                 $datas['card_type'] = 0;
@@ -482,8 +462,9 @@ class GetData
     public function dataEasyAccept($data)
     {
         $datas = [];
-        $datas['tran_time'] = date("Y-m-d H:i:s",strtotime($data['createTime']));
+        $datas['tran_time'] = date("Y-m-d H:i:s", strtotime($data['createTime']));
         $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['txnRate'] / 10000);
         switch ($data['cardType']) {
             case 1:
                 $datas['card_type'] = 0;
@@ -522,6 +503,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
         $datas['amount'] = $data['amnount'];
+        $datas['service_charge_fee'] = $data['addi_amount'];
         switch ($data['card_type']) {
             case 1:
                 $datas['card_type'] = 0;
@@ -535,7 +517,7 @@ class GetData
                 $datas['CardType'] = 1;
                 $datas['feeType'] = "YM";
                 break;
-            case 7||8:
+            case 7 || 8:
                 $datas['CardType'] = 2;
                 $datas['ProductType'] = 51;
                 $datas['feeType'] = "Q";
@@ -551,7 +533,6 @@ class GetData
     }
 
 
-
     /**
      * 优付数据转换
      * @param $data
@@ -562,6 +543,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['createTime'];
         $datas['amount'] = $data['txnAmount'] * 100;
+        $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['txnRate'] / 10000);
         switch ($data['cardType']) {
             case 1:
                 $datas['card_type'] = 0;
@@ -573,7 +555,7 @@ class GetData
 
         if ($data['transTypeInt'] == 3) {
             $datas['fee_type'] = "YM";
-        } elseif ($data['transTypeInt'] == 2||$data['transTypeInt'] == 4||$data['transTypeInt'] == 5) {
+        } elseif ($data['transTypeInt'] == 2 || $data['transTypeInt'] == 4 || $data['transTypeInt'] == 5) {
             $datas['fee_type'] = "Q";
         } else {
             $datas['fee_type'] = "B";
@@ -586,8 +568,6 @@ class GetData
         return $data_wait;
 
     }
-
-
 
 
 }

@@ -56,7 +56,7 @@ class GetData extends Finance
                 //1.0走公用方法进行数据转换
                 //2.0处理核心逻辑
                 $lib = new GetDataLib();
-                $wait_data = $lib->dataHappyPay($data);
+                $wait_data = $lib->dataChangjie($data);
                 $this->uploadflashdata($wait_data);
             } catch (\Exception $e) {
                 //这里需要加控制，
@@ -169,6 +169,7 @@ class GetData extends Finance
      */
     public function getElectricSilverData()
     {
+        Log::record("getElectricSilverData");
         //获取三方的数据
         $data = file_get_contents('php://input');
         $data = explode("&", $data);
@@ -233,6 +234,7 @@ class GetData extends Finance
      */
     public function getHappyPayData()
     {
+        Log::record("getHappyPayData");
         //获取三方的数据
         $data = $_POST['data'];
         $business = new GetDataBusiness();
@@ -293,7 +295,9 @@ class GetData extends Finance
     public function getDataEpay()
     {
         $datas = file_get_contents('php://input');
+        Log::record("getDataEpay");
         Log::record($datas);
+
         $business = new GetDataBusiness();
         //获取三方的数据
 //        $data = $_POST['data'];
