@@ -41,9 +41,10 @@ class Finance extends BaseController
             /**
              * 1.0判断是否走流量卡逻辑
              */
-//            if ($data['category'] == 2) {//走流量卡分润逻辑
-//
-//            }
+            $business = new FinanceBusiness();
+            if ($data['category'] == 2) {//走流量卡分润逻辑
+                $business->operating_split($data);
+            }
             /**
              * 2.0 取数据表字段
              */
@@ -69,7 +70,7 @@ class Finance extends BaseController
             /**
              * 3.0判定卡类型优化
              */
-            $business = new FinanceBusiness();
+
             $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
 
 
@@ -103,14 +104,12 @@ class Finance extends BaseController
              */
             //(2.0用户)
             $business->addMerchantsWater($pos,$data);
-
             /**
              * 9.0操作分润（2.0）
              */
             $business->operationFenRun($pos,$data);
 
         }
-
-
     }
+
 }
