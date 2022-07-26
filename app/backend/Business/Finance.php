@@ -405,69 +405,7 @@ class Finance extends FinanceBase
             }
 
             if ($role['role_id'] == 3 || $role['role_id'] == 4){
-                //一、操作用户得流量卡分成
-                //1.查询出用户的所有上级ID，包括自己
-                $superiorids = $this->getSuperiorId_special($pos['partner_id'], 1);
-                $array_id = array('parent_id' => $pos['partner_id']);
-                if (!$superiorids) {
-                    $superiorids = array();
-                }
-                array_unshift($superiorids, $array_id);//把用户自己的ID追加上
-                $traffic_cash = 0;
-                //2.查询出所有上级
-                foreach ($superiorids as $keys => $values) {
-                    //3.根据用户ID查询出用户的流量卡分成金额
-                    $settlement = $this->getSettlementRatio($values['parent_id'], $pos['receive_type']);
-                    if ($settlement && $settlement['traffic_cash'] >= 0) {//如果分润大于等于0，跳出分润循环
-                        $traffic_cash = $settlement['traffic_cash'];
-                        $id_fenrun = $values['parent_id'];//将当前用户的id作为此交易的直属。
-                        break;
-                    }
-                }
 
-                //根据用户ID查询出用户的层级
-                $partner_name = Db::name("partner")->where('id', $id_fenrun)->field('user_level')->find();
-                //3.操作用户流量卡分成
-                $hierarchy = $this->getHierarchy($partner_name['user_level']);
-                Db::name("pos")->where("pos_sn", $data['posSn'])->setInc('traffic_deduction_count');
-
-                if (floatval($traffic_cash) > 0.01) {
-                    //根据用户的等级得到层级和层级分润参数
-                    if ($this->operation_split($id_fenrun, $traffic_cash, $month, 1, $unique, 1, $data['posSn'], 2, $hierarchy, 1) === false) {
-                        return false;
-                    }
-                }
-
-                //4.操作用户上级的流量卡分成
-                //根据用户的id查询他上级的id
-                $superiorid = $this->getSuperiorId_special($id_fenrun, 1);
-                if (!$superiorid) {
-                    $superiorid = array();
-                }
-                $array_id = array('parent_id' => $id_fenrun);
-                array_unshift($superiorid, $array_id);
-                if ($superiorid) {//如果上级的用户的id存在，那么遍历它。
-                    foreach ($superiorid as $key => $value) {
-                        //根据上级用户的id查询出上级用户的结算比例和返现数据
-                        $superior_settlement = $this->getSettlementRatio($value['parent_id'], $id['receive_type']);//结算比例
-                        //直属下级结算比例
-                        $superior_earnings = 0;
-                        $superior_settlement_value = 0;
-                        if (isset($superiorid[$key - 1])) {
-                            $settlement_instead = $this->getSettlementRatio($superiorid[$key - 1]['parent_id'], $id['receive_type']);
-                            $lower_traffic_cash = $settlement_instead['traffic_cash'];//直属下级的流量卡分成
-                            $superior_traffic_cash = $superior_settlement['traffic_cash'];//上级的流量卡分成
-                            $superior_earnings = $superior_traffic_cash - $lower_traffic_cash;
-                        }
-                        $user_levels = array();
-                        $superior_hierarchy = array();
-                        $user_levels = Db::name("partner")->where('id', $value['parent_id'])->field('user_level')->find();
-                        $superior_hierarchy = $this->getHierarchy($user_levels['user_level']);
-                        if ($superior_earnings > 0.01) {
-                            $this->operation_split($value['parent_id'], (float)$superior_earnings, $month, 1, $unique, 1, $data['posSn'], 2, $superior_hierarchy, 1); //操作用户上级金额
-                        }
-                    }
-                }
 
             }
 
@@ -507,7 +445,7 @@ class Finance extends FinanceBase
             $re['t6'] = Db::name("partner")->where("id", $id)->setInc('accumulated_earnings', $income);
             //操作机构总分润金额
 //            $re['t6'] = Db::name("adminuser")->where("id", $institutions_id)->setInc('fenrun', $income);
-            $re['t7'] = Db::name("adminuser")->where("id", $institutions_id)->setInc('partner_earnings', $income);
+            $re['t7'] = Db::name("adminuser")->where("id", $id)->setInc('partner_earnings', $income);
             $time = time();
             //插入月账单明细表
 //            $sql = "INSERT INTO cj_bill_detail_" . $month . " (type,add_time,rrn,card_type,pos_sn," . $hierarchy['partnerid'] . "," . $hierarchy['fenrun'] . ") VALUES ( 20 ,'" . $time . "','" . $unique . "','" . $type_card . "','" . $pos_sn . "','" . $id . "','" . $income . "') ON DUPLICATE KEY UPDATE " . $hierarchy['partnerid'] . "='" . $id . "'," . $hierarchy['fenrun'] . "='" . $income . "'";
