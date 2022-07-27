@@ -504,24 +504,17 @@ class GetData
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
         $datas['amount'] = $data['amnount'];
         $datas['service_charge_fee'] = $data['addi_amount'];
-        switch ($data['card_type']) {
-            case 1:
-                $datas['card_type'] = 0;
-                $datas['fee_type'] = "B";
-                break;
-            case 2 || 3 || 4:
-                $datas['card_type'] = 1;
-                $datas['fee_type'] = "B";
-                break;
-            case 5:
-                $datas['card_type'] = 1;
-                $datas['fee_type'] = "YM";
-                break;
-            case 7 || 8:
-                $datas['card_type'] = 2;
-                $datas['fee_type'] = "Q";
-                break;
+        if ($data['card_type'] == 1){
+            $datas['card_type'] = 0;
+        }else{
+            $datas['card_type'] = 1;
         }
+        if ($data['trans_type'] == 185 || $data['trans_type'] == 287){
+            $datas['fee_type'] = "Q";
+        }else{
+            $datas['fee_type'] = "B";
+        }
+
         $datas['order_id'] = $data['order_no'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchant_name'] = $data['chl_merchant_name'];
