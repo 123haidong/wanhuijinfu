@@ -507,19 +507,19 @@ class GetData
         switch ($data['card_type']) {
             case 1:
                 $datas['card_type'] = 0;
-                $datas['feeType'] = "B";
+                $datas['fee_type'] = "B";
                 break;
             case 2 || 3 || 4:
                 $datas['card_type'] = 1;
-                $datas['feeType'] = "B";
+                $datas['fee_type'] = "B";
                 break;
             case 5:
                 $datas['card_type'] = 1;
-                $datas['feeType'] = "YM";
+                $datas['fee_type'] = "YM";
                 break;
             case 7 || 8:
                 $datas['card_type'] = 2;
-                $datas['feeType'] = "Q";
+                $datas['fee_type'] = "Q";
                 break;
         }
         $datas['order_id'] = $data['order_no'];
