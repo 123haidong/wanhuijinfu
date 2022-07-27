@@ -919,27 +919,11 @@ class GetData extends Finance
 //            //这里处理用户逻辑
         try {
             if (isset($data['tran_sim'])) {
-                if ($data['tran_sim'] == 1) {
-                    //1.4.操作流量卡分成
-                    $traffics = array(
-                        "posSn" => $data['pos_sn'],
-                        "guaranteeCash" => $data['sim_amt'],
-                        "actTime" => date("Y-m-d H:i:s", time()),
-                        "customerNo" => "",
-                        "brandNo" => "8362899668",
-                        "brandNoRelation" => "8360822033,8362899668"
-                    );
-                    $traffics = json_encode($traffics);
-                    $res = $this->operating_split($traffics);
-                    $result['ret_code'] = "0";
-                    $result['ret_msge'] = "接收成功";
-                } else {
-                    $lib = new GetDataLib();
-                    $datas = $lib->eachOtherDataConversion($data);
-                    $this->uploadflashdata($datas);
-                    $result['ret_code'] = "0";
-                    $result['ret_msge'] = "接收成功";
-                }
+                $lib = new GetDataLib();
+                $datas = $lib->eachOtherDataConversion($data);
+                $this->uploadflashdata($datas);
+                $result['ret_code'] = "0";
+                $result['ret_msge'] = "接收成功";
             } else {
                 $lib = new GetDataLib();
                 $datas = $lib->eachOtherDataConversion($data);
@@ -968,7 +952,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $key = "4daec515fec8e6eca5ea66d8ff38b758";
         try {
-            $datas = $business->decryptBestPay($wait_data['data'],$key);
+            $datas = $business->decryptBestPay($wait_data['data'], $key);
             $datas = json_decode($datas, true);
         } catch (\Exception $e) {
             //这里需要加控制，
@@ -982,7 +966,7 @@ class GetData extends Finance
                 $result['code'] = "0002";
                 $result['msg'] = "false";
 
-            }else{
+            } else {
                 //这里处理用户逻辑
                 $lib = new GetDataLib();
                 $datas = $lib->dataBestPay($data);

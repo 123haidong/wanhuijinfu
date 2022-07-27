@@ -131,6 +131,20 @@ class FinanceBase
 
     }
 
+    /**
+     * 根据机构ID和产品ID查询用户设置的返现规则
+     */
+    public function getActCash($partner_id, $goods_id)
+    {
+        //根据用户的ID和传入的类型
+        $act_cashback = Db::name("cashback")->where(array('partner_id' => $partner_id, 'goods_id' => $goods_id))->find();
+        if (!$act_cashback) {
+            return false;
+        }
+        return $act_cashback;
+
+    }
+
 
     /**
      * @param $pos
@@ -179,6 +193,50 @@ class FinanceBase
     }
 
     /**
+     * 操作流量卡分润
+     * @param $id
+     * @param $income
+     * @param $month
+     * @param $unique
+     * @param $type_card
+     * @param $pos
+     * @return false|void
+     * @throws \think\exception\PDOException
+     */
+    public function operation_split($id, $income, $month, $unique, $type_card, $pos)
+    {
+//        //启动事务
+        Db::startTrans();
+        try {
+            //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
+            $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
+            $re['t2'] = Db::name("partner")->where("id", $id)->setInc('accumulated_earnings', $income);
+            //插入月账单
+            $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos['pos_sn']]);
+            //操作机构总分润金额
+            $re['t4'] = Db::name("adminuser")->where("id", $id)->setInc('partner_earnings', $income);
+            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+            if ($state['traffic_state_id'] == 1) {
+                $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
+            }
+            $re['t6'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+            //任意一个表写入失败都会抛出异常：
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                // 提交事务
+                Db::commit();
+//                return true;
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
+    }
+
+    /**
      * 操作分润
      * @param $pos
      * @param $income
@@ -201,6 +259,7 @@ class FinanceBase
             $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
             $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
             $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+
             //任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
                 Db::rollback();
@@ -562,5 +621,16 @@ class FinanceBase
                 Db::name('pos')->where('partner_id', $val['id'])->update(['optimize_amount' => $value['optimize_amount'], 'optimize_number' => $value['optimize_number']]);
             }
         }
+    }
+    /**
+     * 根据用户ID和平台查询
+     */
+    public function getSettlementRatio($id, $type_settlement)
+    {
+        $settlement_ratio = Db::name("settlement_cost")->where(array('user_id' => $id, 'receive_type' => $type_settlement))->find();
+        if (!$settlement_ratio) {
+            return false;
+        }
+        return $settlement_ratio;
     }
 }

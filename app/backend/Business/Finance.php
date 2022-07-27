@@ -247,7 +247,7 @@ class Finance extends FinanceBase
             }
         } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
             $active = $this->getCashback($pos['affiliation'], $pos['goods_id']);//返现数据
-            if ($active){
+            if ($active) {
                 if ($data['category'] == 2) {
                     $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id']);
                 }
@@ -372,7 +372,9 @@ class Finance extends FinanceBase
 
             //根据pos机的SN查询用户的id
             $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
-            if ($pos['receive_type'] !=11){
+            $uniqueness = date("Ymdhis", strtotime($data['tranTime']));
+            $unique = substr($uniqueness, -8) . $data['order'];
+            if ($pos['receive_type'] != 11) {
                 $apply['investment'] = $pos['investment'];
                 $apply['affiliation'] = $pos['affiliation'];
                 $apply['partner_id'] = $pos['partner_id'];
@@ -383,8 +385,6 @@ class Finance extends FinanceBase
                 $apply['add_time'] = date("Y-m-d H:i:s");
                 $apply['withholding_cash'] = $data['guaranteeCash'];
                 $apply['pos_sn'] = $pos['pos_sn'];
-                $uniqueness = date("Ymdhis", strtotime($data['tranTime']));
-                $unique = substr($uniqueness, -8) . $data['order'];
                 $apply['rrn'] = $unique;
                 Db::name('traffic_withholding_water')->insert($apply);
             }
@@ -399,80 +399,64 @@ class Finance extends FinanceBase
                 $data['partner_id'] = $pos['partner_id'];
             }
 
-            if ($role['role_id'] == 5 || $role['role_id'] == 8){
+            if ($role['role_id'] == 5 || $role['role_id'] == 8) {
                 Db::name("pos")->where("pos_sn", $data['posSn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
                 return true;
             }
 
-            if ($role['role_id'] == 3 || $role['role_id'] == 4){
+            if ($role['role_id'] == 3 || $role['role_id'] == 4) {
                 $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
                 $hierarchy = [];
                 $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();
                 $hierarchy = array_values($hierarchy);
+                //2.查询出所有上级
+                foreach ($hierarchy as $keys => $values) {
+                    //3.根据用户ID查询出用户的流量卡分成金额
+                    $active = $this->getActCash($pos['partner_id'], $pos['goods_id']);//返现数据
+                    if ($active && $active['traffic_cash'] >= 0) {//如果分润大于等于0，跳出分润循环
+                        $traffic_cash = $active['traffic_cash'];
+                        $id_fenrun = $values;//将当前用户的id作为此交易的直属。
+                        break;
+                    }
+                }
 
+                if (floatval($traffic_cash) > 0.01) {
+                    //根据用户的等级得到层级和层级分润参数
+                    if ($this->operation_split($id_fenrun, $traffic_cash, $month, $unique, 1, $pos) === false) {
+                        return false;
+                    }
+                }
+                if ($hierarchy) {
+                    foreach ($hierarchy as $key => $value) {
+                        if ($value == 0) {
+                            break;
+                        }
+                        if ($key == 0) {
+                            $superior_id = 0;
+                        } else {
+                            $superior_id = $hierarchy[$key - 1];
+                        }
+                        //根据上级用户的id查询出上级用户的结算比例和返现数据
+                        $superior_active = $this->getActCash($value, $pos['goods_id']);//返现成本
+                        //直属下级结算比例
+                        $superior_earnings = 0;
+                        $superior_settlement_value = 0;
+                        if (isset($superiorid[$key - 1])) {
+                            $active_instead = $this->getActCash($superiorid[$key - 1], $pos['goods_id']);
+                            $lower_traffic_cash = $active_instead['traffic_cash'];//直属下级的流量卡分成
+                            $superior_traffic_cash = $superior_active['traffic_cash'];//上级的流量卡分成
+                            $superior_earnings = $superior_traffic_cash - $lower_traffic_cash;
+                        }
+                        $unique = $unique . $value;
+                        if ($superior_earnings > 0.01) {
+                            $this->operation_split($value, (float)$superior_earnings, $month, $unique, 1, $pos); //操作用户上级金额
+                        }
 
+                    }
+                }
             }
-
-
         }
     }
 
-
-    /**
-     * 操作流量卡分润
-     * @param $id
-     * @param $income
-     * @param $month
-     * @param $operation_type
-     * @param $unique
-     * @param $type_card
-     * @param $pos_sn
-     * @param $type_fenrun
-     * @param $hierarchy
-     * @param $type
-     * @return false|void
-     * @throws \think\exception\PDOException
-     */
-    public function operation_split($id, $income, $month, $operation_type, $unique, $type_card, $pos_sn, $type_fenrun, $hierarchy, $type)
-    {
-//        //启动事务
-        Db::startTrans();
-        try {
-            //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
-            $re['t1'] = Db::name('partner')->where(['id' => $id])->setInc('money', $income);
-            $re['t2'] = Db::name("partner")->where("id", $id)->setInc('traffic', $income);
-            $re['t3'] = Db::name("partner")->where("id", $id)->setInc('accumulated_earnings', $income);
-            //插入总账单
-            // $re['t4'] = Db::name('bill')->insert(['partner_id' => $id, 'type' => 20, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos_sn]);
-            //插入月账单
-            $re['t5'] = Db::name('bill_' . $month)->insert(['partner_id' => $id, 'type' => 20, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos_sn]);
-            $re['t6'] = Db::name("partner")->where("id", $id)->setInc('accumulated_earnings', $income);
-            //操作机构总分润金额
-//            $re['t6'] = Db::name("adminuser")->where("id", $institutions_id)->setInc('fenrun', $income);
-            $re['t7'] = Db::name("adminuser")->where("id", $id)->setInc('partner_earnings', $income);
-            $time = time();
-            //插入月账单明细表
-//            $sql = "INSERT INTO cj_bill_detail_" . $month . " (type,add_time,rrn,card_type,pos_sn," . $hierarchy['partnerid'] . "," . $hierarchy['fenrun'] . ") VALUES ( 20 ,'" . $time . "','" . $unique . "','" . $type_card . "','" . $pos_sn . "','" . $id . "','" . $income . "') ON DUPLICATE KEY UPDATE " . $hierarchy['partnerid'] . "='" . $id . "'," . $hierarchy['fenrun'] . "='" . $income . "'";
-//            $re['t8'] = Db::execute($sql);
-//            if ($type == 1){
-            $state = Db::name("pos")->where("pos_sn", $pos_sn)->field('traffic_state_id')->find();
-            if ($state['traffic_state_id'] == 1) {
-                $re['t9'] = Db::name("pos")->where("pos_sn", $pos_sn)->update(array('traffic_state_id' => 2, 'update_time' => time()));
-            }
-            //任意一个表写入失败都会抛出异常：
-            if (in_array(0, $re)) {
-                Db::rollback();
-                return false;
-            } else {
-                // 提交事务
-                Db::commit();
-//                return true;
-            }
-        } catch (\Exception $e) {
-            // 回滚事务
-            Db::rollback();
-            return false;
-        }
-    }
 
 }

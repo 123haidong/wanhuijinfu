@@ -516,12 +516,14 @@ class GetData
         }
 
         $datas['order_id'] = $data['order_no'];
+        $datas['rrn'] = $data['order_no'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchant_name'] = $data['chl_merchant_name'];
         $datas['merchantid'] = $data['chl_merchant_no'];
         $datas['category'] = 1;
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
+
         $data_wait[0] = $datas;
         return $data_wait;
 
