@@ -897,7 +897,7 @@ class GetData extends Finance
             return $result;
         }
 //            //这里处理用户逻辑
-//        try {
+        try {
             if (isset($data['tran_sim'])) {
                 if ($data['tran_sim'] == 1) {
                     //1.4.操作流量卡分成
@@ -927,11 +927,11 @@ class GetData extends Finance
                 $result['ret_code'] = "0";
                 $result['ret_msge'] = "接收成功";
             }
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-//            $result['ret_code'] = "01";
-//            $result['ret_msge'] = "系统繁忙，请稍后再试~~~";
-//        }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result['ret_code'] = "01";
+            $result['ret_msge'] = "系统繁忙，请稍后再试~~~";
+        }
         return json_encode($result);
     }
 
