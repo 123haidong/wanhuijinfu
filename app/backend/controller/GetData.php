@@ -351,6 +351,7 @@ class GetData extends Finance
     {
         //获取三方的数据
         $data = $_POST['data'];
+        Log::record('getGenTongData');
         Log::record($data);
         $des = new Crypt3Des($this->key);
         $business = new GetDataBusiness();
@@ -415,6 +416,7 @@ class GetData extends Finance
      */
     public function getChineseFirData()
     {
+        Log::record('getChineseFirData');
         //获取三方的数据
         $data = file_get_contents('php://input');
         Log::record($data);
@@ -451,6 +453,7 @@ class GetData extends Finance
      */
     public function getLinkageData()
     {
+        Log::record('getLinkageData');
         //获取三方的数据
         $data = file_get_contents('php://input');
         // $data['data'] = "bzbVhU2URH8Kv4lxvmOuFeWZMjF3rP3kPSIIHHCRUPZmmxDcsVutkee/+3hDpAwvfkUkaEVCTtInOz+FBK9wW68bLnbVRD5zZNLBMCVqdgDjyulw2PZNLLqEfbvcyrRV2fUpMZDKFvItQiGhLwVC8c9pqAh7C/FLW4wqnN/bz92FPo7e1CbfjBs3vqzjttC3FhQNWSVe7tG5wP942LEzdNZjfzYCsn07FVUWEeuZf/WpdS01ZhdoqSAlWZGN8ngGK631C8nKIDH5lLHWyBgoUp5xQd6DMUc0F2M8cy84dxqHwCSqv7bN8WAqaqDnqXpK9FPvYoesQXgPr06rX56RAldBggcuwMW/sWXPwzL60eVMycGO5vGTO6a93YqOlDlHlbkHbj9ykuGkYAajNR3co2bVMMjy4iSK33nL2lU9/QiTZw6cXxdhVcD7zEFviwr/I/drfzBiNXCNNgOI92eAjQ+qwcTXY9Uyb6tj/uRxEDSffRWxQHOervaWfIpsW9jFg1HokgqzBF971OvWIwpUj9ps2TBtgS3fEXuOQXbfyeKLm5FCD4sCzmf5+uA8OCRO6f4ZvKkvX0JO95p98Qw6YCcZmOBbfwG6uzFGFopWUWDVEMXE+eb+1Gdbv+MvxHmgygdMUrDq0Y2KtN+IeeEoxh2kleTUPHSdYm6CmGAsRzQ=";
@@ -535,6 +538,7 @@ class GetData extends Finance
 //        var_dump($data);
 //        die;
         $data = file_get_contents('php://input');
+        Log::record('getJiaLianData');
         $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
         try {
@@ -566,6 +570,7 @@ class GetData extends Finance
      */
     public function getReceiptsData()
     {
+        Log::record('getReceiptsData');
 //        $data = array (
 //            'data' => '{"amount":"98000","belongTo":"1","cardType":"2","customerNo":"2331010254","directAgentId":"2563935","directAgentName":"龙岩卡融信息技术有限公司","merchantName":"商户_张权鸿","nfcMobilePayFlag":0,"orderCode":"2204191134170331","payType":"0","posCode":"962004182907104","smallTranFlag":"0","t0TranFlag":"0","topAgentId":"2563935","tradeDate":"2022-04-19 11:34:16","tradeRate":"58"}',
 //            'sign' => 'MWVjMTRkODBiM2RiZDdmYWJkZDFkZTg5YWU0YzdhMDM4NDNlYThmMWNhNTk4OTA3NWU1YTE0OWY1MDRmOGNjMw==');
@@ -598,6 +603,7 @@ class GetData extends Finance
 
     public function getTreasureData()
     {
+        Log::record('getTreasureData');
 //        $data = array (
 //            'agentName' => '黑龙江禾略技术服务有限公司',
 //            'agentNo' => 'Ag00188252',
@@ -667,6 +673,7 @@ class GetData extends Finance
      */
     public function getCloudData()
     {
+        Log::record('getCloudData');
         //获取三方的数据
 //        $data = request()->post();
         $data = file_get_contents('php://input');
@@ -746,6 +753,7 @@ class GetData extends Finance
      */
     public function getConversionData()
     {
+        Log::record('getConversionData');
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
@@ -821,6 +829,7 @@ class GetData extends Finance
      */
     public function getEasyData()
     {
+        Log::record('getEasyData');
         $data = file_get_contents('php://input');
         $wait_data = json_decode($data, true);
 
@@ -849,6 +858,7 @@ class GetData extends Finance
      */
     public function eachOtherDataConversion()
     {
+        Log::record('eachOtherDataConversion');
         //获取三方的数据
 //        $data = request()->post();
         $data = file_get_contents('php://input');
