@@ -405,6 +405,10 @@ class Finance extends FinanceBase
             }
 
             if ($role['role_id'] == 3 || $role['role_id'] == 4){
+                $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+                $hierarchy = [];
+                $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();
+                $hierarchy = array_values($hierarchy);
 
 
             }

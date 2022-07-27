@@ -847,7 +847,7 @@ class GetData extends Finance
      * 接收青岛互通数据
      * @return bool|\think\response\Json
      */
-    public function getEachOtherData()
+    public function eachOtherDataConversion()
     {
         //获取三方的数据
 //        $data = request()->post();
