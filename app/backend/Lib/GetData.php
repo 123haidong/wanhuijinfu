@@ -510,16 +510,15 @@ class GetData
                 $datas['feeType'] = "B";
                 break;
             case 2 || 3 || 4:
-                $datas['CardType'] = 1;
+                $datas['card_type'] = 1;
                 $datas['feeType'] = "B";
                 break;
             case 5:
-                $datas['CardType'] = 1;
+                $datas['card_type'] = 1;
                 $datas['feeType'] = "YM";
                 break;
             case 7 || 8:
-                $datas['CardType'] = 2;
-                $datas['ProductType'] = 51;
+                $datas['card_type'] = 2;
                 $datas['feeType'] = "Q";
                 break;
         }
