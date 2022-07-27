@@ -41,7 +41,7 @@ class Finance extends BaseController
             /**
              * 1.0判断是否走流量卡逻辑
              */
-//            $business = new FinanceBusiness();
+            $business = new FinanceBusiness();
 //            if ($data['category'] == 2) {//走流量卡分润逻辑
 //                $business->operating_split($data);
 //            }
