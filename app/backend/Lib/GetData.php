@@ -528,7 +528,7 @@ class GetData
         $datas['merchantid'] = $data['chl_merchant_no'];
         $datas['category'] = 1;
         $datas['sys_resp_code'] = "success";
-
+        $datas['traceno'] = "";
         $data_wait[0] = $datas;
         return $data_wait;
 
