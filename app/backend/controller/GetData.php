@@ -27,6 +27,7 @@ class GetData extends Finance
     {
         //获取三方的数据
         $data = file_get_contents('php://input');
+        Log::record($data);
         $business = new GetDataBusiness();
         $data = json_decode($data, true);
         try {
@@ -102,6 +103,7 @@ class GetData extends Finance
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
+        Log::record($data);
         $data = json_decode($data, true);
         try {
             $sign = $data['sign'];
@@ -172,6 +174,7 @@ class GetData extends Finance
         Log::record("getElectricSilverData");
         //获取三方的数据
         $data = file_get_contents('php://input');
+        Log::record($data);
         $data = explode("&", $data);
         $sign = array_pop($data);
         $data_sign = implode('&', $data);
@@ -237,6 +240,7 @@ class GetData extends Finance
         Log::record("getHappyPayData");
         //获取三方的数据
         $data = $_POST['data'];
+        Log::record($data);
         $business = new GetDataBusiness();
         $datas = Log::record($data);
         $sign = $business->signbrush($data, "happy_curl");
@@ -457,7 +461,7 @@ class GetData extends Finance
         //获取三方的数据
         $data = file_get_contents('php://input');
         // $data['data'] = "bzbVhU2URH8Kv4lxvmOuFeWZMjF3rP3kPSIIHHCRUPZmmxDcsVutkee/+3hDpAwvfkUkaEVCTtInOz+FBK9wW68bLnbVRD5zZNLBMCVqdgDjyulw2PZNLLqEfbvcyrRV2fUpMZDKFvItQiGhLwVC8c9pqAh7C/FLW4wqnN/bz92FPo7e1CbfjBs3vqzjttC3FhQNWSVe7tG5wP942LEzdNZjfzYCsn07FVUWEeuZf/WpdS01ZhdoqSAlWZGN8ngGK631C8nKIDH5lLHWyBgoUp5xQd6DMUc0F2M8cy84dxqHwCSqv7bN8WAqaqDnqXpK9FPvYoesQXgPr06rX56RAldBggcuwMW/sWXPwzL60eVMycGO5vGTO6a93YqOlDlHlbkHbj9ykuGkYAajNR3co2bVMMjy4iSK33nL2lU9/QiTZw6cXxdhVcD7zEFviwr/I/drfzBiNXCNNgOI92eAjQ+qwcTXY9Uyb6tj/uRxEDSffRWxQHOervaWfIpsW9jFg1HokgqzBF971OvWIwpUj9ps2TBtgS3fEXuOQXbfyeKLm5FCD4sCzmf5+uA8OCRO6f4ZvKkvX0JO95p98Qw6YCcZmOBbfwG6uzFGFopWUWDVEMXE+eb+1Gdbv+MvxHmgygdMUrDq0Y2KtN+IeeEoxh2kleTUPHSdYm6CmGAsRzQ=";
-
+        Log::record($data);
         $key = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKd+J7Gyoq6buSQgBeYR5gKJLiZTzdSfrh2EXioB4m55nWjg2BqOD8YL1URatJAMNz9TXB7Lf0ldxniFGG0sL6UWANQKD/m5Sx6lztr/A9DVaUup9uSVOOMnP8pXBjYJFwySEz7nsubhCSfgFCgw6aSzrWWLDZWipI4wKaJ04uurAgMBAAECgYAudR2JemUJTYRC8ubv89L6rRYx51jWOxxOb6K2wCMQRYdVydfnNbRGWI3lEcu3kMvaMsMAf61kqjAcyb4GuhTUoI8NfCWFlxc+XiXjUJhfX9f3i0kJGIRChpdMA1S83ZcWIljGZPcktlsS2lKZWYT09eDEbQkL3KCN/E1gIqsbgQJBANkw7zJXemEuf3RJ6QYmiAd2hPPMpnIQLwOUgGjIm7g3L9usRLN/h+uMqz47kDUlg63Qpw5ZbtGv/NAnkJaPBIsCQQDFa9kUoR+ZgFY5X77fUoLoYJNY9LGm7aAEUquZ5ryBNTVxcHV2K/fEHUwVKkBUV/cSdM692+GPk45K+iYltflhAkEAnGU4WS/U2BX7gWmXeu5UFcuqgURkts4gjJtqvAl42HYk6DJsZjT3Uw7AYNfTR/HzmD4fjZ2oxyXLDrjuzPu/cQJAVwVq8sTzAN6pIzEpGZdtTLEFQjjZ9hLYbg9ixLwIa4vgutgvbp+C31dqqgmtwX/k0KXcW6QIkRkhp7sMBaNpAQJAYIaIWWRDHBtm05/6VaiEI1Tg1YLLU2g5Cp1ZerK356G/k+0e0eDfza5s0DBommwCXQplYJDkYPpF5qhXwZyVwg==";
         //验签操作
         $data = json_decode($data, true);
@@ -539,6 +543,7 @@ class GetData extends Finance
 //        die;
         $data = file_get_contents('php://input');
         Log::record('getJiaLianData');
+        Log::record($data);
         $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
         try {
@@ -580,6 +585,7 @@ class GetData extends Finance
         //获取三方的数据
 //        $data = file_get_contents('php://input');
 //        $data = json_decode($data, true);
+        Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
         try {
             if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
@@ -678,6 +684,7 @@ class GetData extends Finance
 //        $data = request()->post();
         $data = file_get_contents('php://input');
 //        $data = urldecode($data);
+        Log::record($data);
         $data = json_decode($data, true);
         $business = new GetDataBusiness();
         //根据商户号查询对应的密钥
@@ -757,6 +764,7 @@ class GetData extends Finance
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
+        Log::record($data);
         //获取header信息
         foreach ($_SERVER as $name => $value) {
             if (substr($name, 0, 5) == 'HTTP_') {
@@ -831,6 +839,7 @@ class GetData extends Finance
     {
         Log::record('getEasyData');
         $data = file_get_contents('php://input');
+        Log::record($data);
         $wait_data = json_decode($data, true);
 
         try {
@@ -862,6 +871,7 @@ class GetData extends Finance
         //获取三方的数据
 //        $data = request()->post();
         $data = file_get_contents('php://input');
+        Log::record($data);
 //        $data = urldecode($data);
         $data = json_decode($data, true);
 //        $data = [
@@ -953,6 +963,7 @@ class GetData extends Finance
     public function getBestPayData()
     {
         $data = file_get_contents('php://input');
+        Log::record($data);
         $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
         $key = "4daec515fec8e6eca5ea66d8ff38b758";
