@@ -25,6 +25,8 @@ class GetData
             $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
             $datas[$key]['fee_type'] = $value['feeType'];
+            $datas['sys_resp_code'] = "success";
+            $datas['traceno'] = "";
         }
         return $datas;
 
@@ -55,7 +57,8 @@ class GetData
         $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
         $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
 
-
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         if ($data['payType'] == 1 || $data['payType'] == 3) {//标准
             if ($data['nfcMobilePayFlag'] == 1) {
                 $datas['fee_type'] = "B";
@@ -69,6 +72,14 @@ class GetData
         } elseif ($data['payType'] == 5) {//
             $data['payType'] = 1;
             $datas['fee_type'] = "Q";
+        }
+        $datas['category'] = 1;
+        if (isset($data['feeType'])){
+            if ($data['feeType'] == '801'){
+                $datas['category'] = 2;
+            }elseif ($data['feeType'] == '800'){
+                $datas['category'] = 3;
+            }
         }
         if ($data['settleState'] == 2) {
             $datas['status'] = 5;
@@ -128,6 +139,52 @@ class GetData
         if (isset($data['isSim']) && $data['isSim'] > 0) {
             $datas['category'] = 3;
         }
+        $datas['traceno'] = "";
+        $datas['sys_resp_code'] = "success";
+        $data_array[0] = $datas;
+        return $data_array;
+
+    }
+
+
+    /**
+     * 电银数据转换
+     * @param $data
+     * @return array
+     */
+    public function dataElectricSilver($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['CreateTime'];
+        $datas['amount'] = $data['OrderMoney'];
+        $datas['service_charge_fee'] = $datas['serviceChargeFee'];//手续费
+        if ($data['cardType'] == 1) {//1.借记卡(乐刷)
+            $data['card_type'] = 0;//（畅捷）0：借记卡
+        } else {//2.信用卡（乐刷）
+            $data['card_type'] = 1;//（畅捷）1：信用卡
+        }
+
+        if ($data['ProductType'] == 41 || $data['ProductType'] == 51 || $data['ProductType'] == 55 || $data['ProductType'] == 56 || $data['ProductType'] == 57 || $data['ProductType'] == 58) {
+            $datas['fee_type'] = "Q";
+        } elseif ($data['ProductType'] == 100) {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['order_id'] = $data['ReferenceNo'];
+        $datas['pos_sn'] = $data['TerminalSN'];
+        $datas['merchantid'] = $data['MemberCode'];
+        $datas['merchant_name'] = $data['MerchantName'];
+
+        $datas['category'] = 1;
+        if ($datas['OrderType'] == 1) {//代扣
+            $datas['category'] = 2;
+        }
+
+        if ($datas['IsCutCard'] == 1) {//流量卡
+            $datas['category'] = 3;
+        }
+
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
         $data_array[0] = $datas;
@@ -294,6 +351,15 @@ class GetData
         if ($data['merRateType'] == 3) {
             $datas['fee_type'] = "T";
         }
+        $datas['category'] = 1;
+        if ($data['msgType'] == "Y007"){
+            $datas['category'] = 2;
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        if ($data['noSettleType'] == "00"){
+            $datas['category'] = 3;
+        }
         $data_wait[0] = $datas;
         return $data_wait;
 
@@ -329,6 +395,8 @@ class GetData
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchantid'] = $data['merch_no'];
         $datas['merchant_name'] = " ";
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         $data_wait[0] = $datas;
         return $data_wait;
     }
@@ -356,6 +424,8 @@ class GetData
         $datas['pos_sn'] = $data['posCode'];
         $datas['merchantid'] = $data['customerNo'];
         $datas['merchant_name'] = $data['merchantName'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         if ($data['smallTranFlag'] == 1 && $data['nfcMobilePayFlag'] == 1) {
             $datas['fee_type'] = "YM";
         } else {
@@ -406,6 +476,8 @@ class GetData
         $datas['pos_sn'] = $data['tusn'];
         $datas['merchantid'] = $data['memberNo'];
         $datas['merchant_name'] = $data['realName'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         if ($data['orderStatus'] == 'SUCCESS') {
             $data_wait[0] = $datas;
             return $data_wait;
@@ -417,7 +489,7 @@ class GetData
 
 
     /**
-     * 云POS数据转换
+     * 金控、云POS数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -448,6 +520,15 @@ class GetData
         $datas['pos_sn'] = $data['masn'];
         $datas['merchantid'] = $data['merc_id'];
         $datas['merchant_name'] = $data['merc_name'];
+        $datas['category'] = 1;
+        if ($data['is_first'] == 1) {
+            $datas['category'] = 2;
+        }
+        if ($data['is_first'] == 2){
+            $datas['category'] = 3;
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
 
         $data_wait[0] = $datas;
         return $data_wait;
@@ -455,7 +536,7 @@ class GetData
 
 
     /**
-     * 易收贝
+     * 易收呗
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -477,12 +558,21 @@ class GetData
         $datas['pos_sn'] = $data['TUSN'];
         $datas['merchantid'] = $data['customerNo'];
         $datas['merchant_name'] = $data['customerName'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         if ($data['txnType'] == 7) {
             $datas['fee_type'] = "YM";
         } elseif ($data['txnType'] == 5) {
             $datas['fee_type'] = "Q";
         } else {
             $datas['fee_type'] = "B";
+        }
+        $datas['category'] = 1;
+        if ($data['orderType'] == 2) {
+            $datas['category'] = 2;
+        }
+        if ($data['simFlag'] == 1) {
+            $datas['category'] = 3;
         }
         if ($data['cardType'] == 1 || $data['cardType'] == 2) {
             $data_wait[0] = $datas;
@@ -523,6 +613,9 @@ class GetData
         $datas['category'] = 1;
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
+        if ($data['tran_sim'] == 1){
+            $datas['category'] = 3;
+        }
 
         $data_wait[0] = $datas;
         return $data_wait;
@@ -561,12 +654,56 @@ class GetData
         $datas['pos_sn'] = $data['sn'];
         $datas['merchant_name'] = $data['payMerchantName'];
         $datas['merchantid'] = $data['payMerchantCode'];
+        $datas['category'] = 1;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
         $data_wait[0] = $datas;
         return $data_wait;
 
     }
 
 
+    /**
+     * 金控数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataAllTime($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['createTime'];
+        $datas['amount'] = $data['tran_amount']/ 100;
+        $datas['service_charge_fee'] = ($data['customerFee'] - $data['couponUsedAmtTrade'] - $data['reductionFeeAmount'] + $data['merSurchargesFee'] + $data['insuranceAmount']) / 100;
+        if ($data['cardType'] == "00") {
+            $data['card_type'] = 0;//（畅捷）0：借记卡
+        } else {//2.
+            $data['card_type'] = 1;//（畅捷）1：信用卡
+        }
+        if ($data['transType'] == "03" || $data['transType'] == "WX" || $data['transType'] == "AP") {//银联扫码，微信，支付宝
+            $datas['fee_type'] = "Q";
+        } elseif ($data['transType'] == "02") {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+
+        if ($data['settleMethod'] == "E") {
+            $data['ProductType'] = "T";
+        }
+        $datas['order_id'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['posSn'];
+        $datas['merchant_name'] =  " ";
+        $datas['merchantid'] = $data['customerNo'];
+        $datas['category'] = 1;
+        if ($data['terminalDataFlowFee'] >= 36){
+            $datas['category'] = 3;
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
 
 
 }

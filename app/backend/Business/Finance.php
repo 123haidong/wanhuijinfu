@@ -218,6 +218,79 @@ class Finance extends FinanceBase
         }
     }
 
+
+    /**
+     * 1.0用户激活返现
+     * @param $pos
+     * @param $partner
+     * @param $data
+     * @return void
+     * @throws \think\Exception
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\PDOException
+     * @throws \think\exception\PDOException
+     */
+    public function actCashOne($pos, $data, $hierarchy)
+    {
+        if ($pos['state_cash'] == 1 || $pos['state_cash'] == 5) {
+            foreach ($hierarchy as $keys => $values) {
+                //3.根据用户ID查询出用户的流量卡分成金额
+                $active = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//返现数据
+                if ($active && $active['act_money'] >= 0) {//如果分润大于等于0，跳出分润循环
+                    $active_cash = $active['act_money'];
+                    $id = $values;//将当前用户的id作为此交易的直属。
+                    break;
+                }
+            }
+        }
+        $type_style = 2;//激活操作
+
+        if ($pos['state_cash'] == 1) {
+            if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
+                if ($pos['active_cash'] == 2 || $pos['active_cash'] == 5) {//激活30日内
+                    if (intval((time() - $pos['act_time']) / 86400) <= 30) {
+                        $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                    } else {
+                        Db::name('pos')->where(['pos_sn' => $pos['pos']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
+                    }
+                } elseif ($pos['active_cash'] == 1) {
+                    $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                }
+            }
+        } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
+            if ($active) {
+                if ($data['category'] == 2) {
+                    $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                }
+            }
+
+        }
+
+    }
+
+
+    /**
+     * 1.0用户达标返现
+     */
+    public function standardCash($pos)
+    {
+        $standard = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//达标数据
+        if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
+            if ($standard['standard_cash'] > 1) {
+                $type = 3;//达标操作
+                if (time() - $pos['act_time'] <= $standard['day_numbers'] * 3600 * 24) {
+                    $this->act_active($pos['partner_id'], $standard['standard_cash'], $pos, $type);
+                } else {
+                    Db::name('pos')->where(['pos_sn' => $pos['sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
+                }
+            } else {
+                Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
+            }
+        }
+
+
+    }
+
     /**
      * 2.0用户激活返现
      * @param $pos
@@ -335,12 +408,62 @@ class Finance extends FinanceBase
 
     }
 
+    /**
+     * 操作分润逻辑（1.0）
+     * @param $pos
+     * @param $data
+     * @return bool|void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\exception\PDOException
+     */
+    public function operationFenRunTwo($pos, $data, $hierarchy, $partner)
+    {
+        $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+        $hierarchy = [];
+        $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();
+        $hierarchy = array_values($hierarchy);
+        $time_difference = intval((time() - $partner['add_time']) / 86400);
+        //2.查询出所有上级
+        $id_fenrun = $pos['partner_id'];
+        foreach ($hierarchy as $keys => $values) {
+            //3.根据用户ID查询出用户的分润成本
+            $settlement = $this->getSettlementRatio($values, $pos['receive_type']);//分润成本
+            //获取对应交易类型的结算成本
+            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $data,$partner);
+            $their_earnings = $this->get_fenrun($pos['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
+            if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
+                $id_fenrun = $values;//将当前用户的id作为此交易的直属。
+                break;
+            } else {
+                unset($hierarchy[$keys]);
+            }
+            $type_fenrun = 2;
+            if (floatval($their_earnings) > 0.3 && $time_difference > 30) {//查询出用户的分润金额大于0.3
+                //查看数据是否需要优化
+                $type_fenrun = $this->optimizing($id_fenrun);
+            }
+            //3.操作用户自己分润的金额
+            if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
+                //根据用户的等级得到层级和层级分润参数
+                if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data) === false) {
+                    return false;
+                }
+            }
+
+        }
+
+    }
+
 
     /**
      * @param $data
      *
      */
-    public function operating_split($data)
+    public
+    function operating_split($data)
     {
         set_time_limit(0);
 //        $data = array(

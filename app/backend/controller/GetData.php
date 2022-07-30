@@ -206,19 +206,22 @@ class GetData extends Finance
             }
 //            //这里处理用户逻辑
             try {
-                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
-                    //1.4.操作流量卡分成
-                    $traffics = array(
-                        "posSn" => $datas['TerminalSN'],
-                        "guaranteeCash" => $datas['CutCardMoney'],
-                        "actTime" => date("Y-m-d H:i:s", time()),
-                        "customerNo" => $datas['MemberCode'],
-                        "brandNo" => "8362899668",
-                        "brandNoRelation" => "8360822033,8362899668"
-                    );
-                    $traffics = json_encode($traffics);
-//                    $res = $this->operating_split($traffics);
-                }
+//                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
+//                    //1.4.操作流量卡分成
+//                    $traffics = array(
+//                        "posSn" => $datas['TerminalSN'],
+//                        "guaranteeCash" => $datas['CutCardMoney'],
+//                        "actTime" => date("Y-m-d H:i:s", time()),
+//                        "customerNo" => $datas['MemberCode'],
+//                        "brandNo" => "8362899668",
+//                        "brandNoRelation" => "8360822033,8362899668"
+//                    );
+//                    $traffics = json_encode($traffics);
+////                    $res = $this->operating_split($traffics);
+//                }
+                $lib = new GetDataLib();
+                $wait_data = $lib->dataElectricSilver($data);
+                $this->uploadflashdata($wait_data);
             } catch (\Exception $e) {
                 $result = "000003";
                 return $result;
@@ -758,7 +761,7 @@ class GetData extends Finance
      *用户交易通知（金控）
      * @return bool|\think\response\Json
      */
-    public function getConversionData()
+    public function getAllTimeData()
     {
         Log::record('getConversionData');
         //获取三方的数据
@@ -810,7 +813,7 @@ class GetData extends Finance
                     }
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
-                    $datas = $lib->dataConversion($data);
+                    $datas = $lib->dataAllTime($data);
                     $this->uploadflashdata($datas);
                     $result['code'] = "0000";
                     $result = "success";
@@ -874,40 +877,6 @@ class GetData extends Finance
         Log::record($data);
 //        $data = urldecode($data);
         $data = json_decode($data, true);
-//        $data = [
-//            'acp_ret_code' => '00',
-//            'acq_account_no' => '622848****6270',
-//            'acq_certificate' => '513723****933X',
-//            'acq_name' => '严兴',
-//            'addi_amount' => '3.26',
-//            'amnount' => '858',
-//            'auth_code' => '',
-//            'bank_code' => '',
-//            'card_type' => '5',
-//            'chl_date' => '0418',
-//            'chl_merchant_name' => '闺蜜饰品百货店',
-//            'chl_merchant_no' => '1712216531106ow',
-//            'chl_terminal_no' => '50655841',
-//            'chl_time' => '161843',
-//            'enter_mode' => '030',
-//            'fee_name' => '扫码0.38',
-//            'host_date' => '20220418',
-//            'host_ret_code' => '00',
-//            'host_time' => '161903',
-//            'merchant_no' => '100000000102138',
-//            'order_no' => 'BSZF1026774020220418161822000016',
-//            'orgncode' => 'FVNO4578',
-//            'orgnname' => '滨州市优通商贸有限公司',
-//            'pan' => '629925****0000',
-//            'platform_no' => '9406506814341120',
-//            'pos_sn' => '962201123901825',
-//            'pos_trace' => '16',
-//            'retrirefnum' => '220418161843',
-//            'scan_mch_id' => '',
-//            'scan_merchant_no' => '',
-//            'terminal_no' => '10267740',
-//            'trans_type' => '287',
-//        ];
         //验签操作
 //        if ($sign == $data['sign']) {//验签成功
         if (!isset($data['amnount']) || !isset($data['addi_amount']) || !isset($data['card_type']) || !isset($data['trans_type']) || !isset($data['enter_mode']) || !isset($data['pos_sn']) || !isset($data['merchant_no'])) {
