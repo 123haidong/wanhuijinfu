@@ -432,7 +432,7 @@ class Finance extends FinanceBase
             //3.根据用户ID查询出用户的分润成本
             $settlement = $this->getSettlementRatio($values, $pos['receive_type']);//分润成本
             //获取对应交易类型的结算成本
-            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $data,$partner);
+            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $settlement,$data, $partner,$pos);
             $their_earnings = $this->get_fenrun($pos['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
             if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
                 $id_fenrun = $values;//将当前用户的id作为此交易的直属。
@@ -440,20 +440,52 @@ class Finance extends FinanceBase
             } else {
                 unset($hierarchy[$keys]);
             }
-            $type_fenrun = 2;
-            if (floatval($their_earnings) > 0.3 && $time_difference > 30) {//查询出用户的分润金额大于0.3
-                //查看数据是否需要优化
-                $type_fenrun = $this->optimizing($id_fenrun);
-            }
-            //3.操作用户自己分润的金额
-            if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
-                //根据用户的等级得到层级和层级分润参数
-                if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data) === false) {
-                    return false;
-                }
-            }
-
         }
+
+        $type_fenrun = 2;
+        if (floatval($their_earnings) > 0.3 && $time_difference > 30) {//查询出用户的分润金额大于0.3
+            //查看数据是否需要优化
+            $type_fenrun = $this->optimizing($id_fenrun);
+        }
+        //3.操作用户自己分润的金额
+        if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
+            //根据用户的等级得到层级和层级分润参数
+            if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data,$type_fenrun) === false) {
+                return false;
+            }
+        }
+
+
+        if ($hierarchy) {
+            foreach ($hierarchy as $key => $value) {
+                if ($value == 0) {
+                    break;
+                }
+                $superior_earnings = 0;
+                $superior_settlement_value = 0;
+                //根据上级用户的id查询出上级用户的结算比例和返现数据
+                $superior_settlement = $this->getSettlementRatio($value, $pos['receive_type']);//上级用户分润成本
+                $superior_settlement_value = $this->get_settlement_ratio($value, $superior_settlement,$data, $partner,$pos);
+                $superior_cap_values = $superior_settlement['cap_values'];//上级的封顶值
+                //直属下级结算比例
+
+                if (isset($hierarchy[$key - 1])) {
+                    $settlement_instead = $this->getSettlementRatio($hierarchy[$key - 1],  $pos['receive_type']);
+                    $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key - 1], $superior_settlement,$data, $partner,$pos);//直属下级的结算成本
+                    $lower_cap_values = $settlement_instead['cap_values'];//直属下级的封顶值
+                }
+
+                $superior_earnings = $this->get_fenruns($data['card_type'], $data['amount'], $superior_settlement_value, $instead_settlement_value, $superior_cap_values, $lower_cap_values);
+                if ($superior_earnings > 0 && $superior_earnings) {
+                    if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
+                        $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
+                    }
+                }
+
+            }
+        }
+
+
 
     }
 
@@ -462,8 +494,7 @@ class Finance extends FinanceBase
      * @param $data
      *
      */
-    public
-    function operating_split($data)
+    public function operating_split($data)
     {
         set_time_limit(0);
 //        $data = array(
@@ -553,11 +584,6 @@ class Finance extends FinanceBase
                     foreach ($hierarchy as $key => $value) {
                         if ($value == 0) {
                             break;
-                        }
-                        if ($key == 0) {
-                            $superior_id = 0;
-                        } else {
-                            $superior_id = $hierarchy[$key - 1];
                         }
                         //根据上级用户的id查询出上级用户的结算比例和返现数据
                         $superior_active = $this->getActCash($value, $pos['goods_id']);//返现成本

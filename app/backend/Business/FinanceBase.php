@@ -452,6 +452,12 @@ class FinanceBase
         return $result;
     }
 
+    public function get_rules($id)
+    {
+        $result = Db::name('adminuser')->where('id', $id)->field('optimize_share_price')->find();
+        return $result;
+    }
+
     /**
      * 添加月份表
      * @param $month
@@ -733,7 +739,7 @@ class FinanceBase
     public function get_fenrun($type, $amount, $service_charge_fee, $settlement_ratio, $cap_values, $optimizing)
     {
         //用户自己的收益（按照结算比例算）
-        if ($type == 0 && intval($amount) >= 4250) {//借记卡，交易金额大于4250
+        if ($type == 0 && intval($amount) >= 4300) {//借记卡，交易金额大于4250
             //手续费=交易金额-结算金额
             //分润 = 手续费-封顶结算值（咱们设置）
             if ($optimizing == 1) {//优化的数据
@@ -748,6 +754,31 @@ class FinanceBase
             $their_earnings = $service_charge_fee - $amount * $settlement_ratio;//分润
         }
         return $their_earnings;
+    }
+
+
+    /**
+     * @param $type 卡类型
+     * @param $amount 交易金额
+     * @param $superior_settlement_value 上级的结算成本
+     * @param $lower_settlement 下级的结算成本
+     * @param $superior_cap_values 上级的封顶值
+     * @param $lower_cap_values 下级的封顶值
+     * @return bool
+     */
+    public function get_fenruns($type, $amount, $superior_settlement_value, $lower_settlement, $superior_cap_values, $lower_cap_values)
+    {
+        if ($type == 0 && intval($amount) >= 4250) {//借记卡，交易金额大于4250
+            //手续费=交易金额-结算金额
+            //分润 = 手续费-封顶结算值（咱们设置）
+            $superior_earnings = $lower_cap_values - $superior_cap_values;
+        } else {//信用卡或其他 (借记卡，交易金额小于4250)
+            //直属
+            //手续费=交易金额-结算金额
+            //分润 = 手续费-交易金额*结算比例（需要设置的数值）
+            $superior_earnings = (float)($lower_settlement - $superior_settlement_value) * $amount;
+        }
+        return $superior_earnings;
     }
 
     /**
@@ -772,7 +803,6 @@ class FinanceBase
     }
 
 
-
     /**
      * @param $id_fenrun
      * @param $their_earnings
@@ -781,66 +811,44 @@ class FinanceBase
      * @return false|void
      * @throws \think\exception\PDOException
      */
-    public function operation_amount($id_fenrun, $their_earnings, $pos, $data)
+    public function operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun)
     {
-            //启动事务
-            Db::startTrans();
-            try {
-                //根据机构ID获取机构设置的分润优化金额
-                $point = Db::name('adminuser')->where('id', $institutions_id)->field('optimize_amounts,attribution')->find();
-                $incomes = $income;
-                $trading_month = date("Ym", time());
-                if ($type_fenrun == 1) {//需要优化分润数据
-                    //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
+        $incomes = $their_earnings;
+        if ($type_fenrun == 1) {//需要优化，
+            $rules = $this->get_rules($pos['affiliation']);
+            if (!$rules) {
+                $optimize_share_price = 0;
+            } else {
+                $optimize_share_price = $rules['optimize_share_price'];
+            }
+            $incomes = $their_earnings - $optimize_share_price;
+        }
+        $month = date("Ym", time());
+        $date = date('Ymd');
+        $months = date("Y_m", time());
+        $month_date = date("Ymd", time());
 
-                    if ($point && $point['optimize_amounts'] >= 0) {
-                        $incomes = floatval($income - $point['optimize_amounts']);
-                        $re['t1'] = Db::name($table_name)->where(['id' => $id])->setInc('money', $incomes);
-                        $re['t2'] = Db::name($table_name)->where(['id' => $id])->setInc('personalmoney', $incomes);
-                    } else {
-                        $re['t1'] = Db::name($table_name)->where(['id' => $id])->setInc('money', $income);
-                        $re['t2'] = Db::name($table_name)->where(['id' => $id])->setInc('personalmoney', $income);
-                    }
-
-                } else {
-                    //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
-                    $re['t1'] = Db::name($table_name)->where(['id' => $id])->setInc('money', $income);
-                    $re['t2'] = Db::name($table_name)->where(['id' => $id])->setInc('personalmoney', $income);
-                }
-
-                $month_date = date('Ymd', time());
-                //插入总账单
-                //$re['t3'] = Db::name('bill')->insert(['investment_id' => $point['attribution'], 'affiliation' => $institutions_id, 'trading_month' => $trading_month, 'type_partner' => $type_partner, 'partner_id' => $id, 'type' => 1, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos_sn]);
-                //插入月账单
-
-                $re['t4'] = Db::name('bill_' . $month)->insert(['investment_id' => $point['attribution'], 'affiliation' => $institutions_id, 'trading_month' => $trading_month, 'type_partner' => $type_partner, 'partner_id' => $id, 'type' => 1, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos_sn, 'incomes' => $incomes, 'month_date' => $month_date, 'amount' => $amount, 'fee_type' => $feeType]);
-                $re['t5'] = Db::name($table_name)->where("id", $id)->setInc('accumulated_earnings', $income);
-                //操作机构总分润金额
-                $re['t6'] = Db::name("adminuser")->where("id", $institutions_id)->setInc('fenrun', $income);
-                $time = time();
-
-//                //插入月账单明细表
-                $sql = "INSERT INTO cj_bill_detail_" . $month . " (type_partner,type,add_time,rrn,card_type,pos_sn,incomes," . $hierarchy['partnerid'] . "," . $hierarchy['fenrun'] . ") VALUES ($type_partner,1 ,'" . $time . "','" . $unique . "','" . $type_card . "','" . $pos_sn . "','" . $incomes . "','" . $id . "','" . $income . "') ON DUPLICATE KEY UPDATE " . $hierarchy['partnerid'] . "='" . $id . "'," . $hierarchy['fenrun'] . "=" . $income;
-                $re['t7'] = Db::execute($sql);
-                if ($type_partner == 1) {
-                    $filed = "partner_earnings";
-                } else {
-                    $filed = "merchants_earnings";
-                }
-                $re['t8'] = Db::name("adminuser")->where("id", $institutions_id)->setInc($filed, $income);
-                //任意一个表写入失败都会抛出异常：
-                if (in_array(0, $re)) {
-                    Db::rollback();
-                    return false;
-                } else {
-                    // 提交事务
-                    Db::commit();
-                }
-            } catch (\Exception $e) {
-                // 回滚事务
+        //启动事务
+        Db::startTrans();
+        try {
+            $re['t1'] = Db::name("partner")->where(['id' => $pos['partner_id']])->Inc('personalmoney', $incomes)->update();
+            $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
+            $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $incomes)->update();
+            $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $incomes)->update();
+            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            //任意一个表写入失败都会抛出异常：
+            if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
+            } else {
+                // 提交事务
+                Db::commit();
             }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
 
     }
 
@@ -848,13 +856,26 @@ class FinanceBase
     /**
      *根据用户的id查询用户的结算比例
      */
-    public function get_settlement_ratio($id, $data,$partner)
+    public function get_settlement_ratio($id, $settlement, $data, $partner,$pos)
     {
         //根据用户的id查询用户的结算比例
-        if ($data['card_type'] == 0){//借记卡
+        if ($data['card_type'] == 0 && $data['fee_type'] == 'B') {//借记卡
+            $settlement_ratio = $settlement['debit_card'];
+        } elseif($data['card_type'] == 1 && $data['fee_type'] == 'B') {//信用卡
+            $settlement_ratio = $settlement['credit_card'];
+        }
+        if ($data['fee_type'] == 'YM' || $data['fee_type'] == 'YN'){
+            $settlement_ratio = $settlement['cloud'];
+        }elseif ($data['fee_type'] == 'Q'){
+            $settlement_ratio = $settlement['cloud'];
+        }elseif ($data['fee_type'] == 'QK'){
+            $settlement_ratio = $settlement['quick'];
+        }elseif ($data['fee_type'] == 'T'){
+            $settlement_ratio = $settlement['scan_code'];
+        }
 
-        }else{
-
+        if ($data['card_type'] == 1 && $pos['is_optimal'] == 1){
+            $settlement_ratio = $settlement_ratio + $settlement['optimal_credit'];
         }
         return $settlement_ratio;
     }
