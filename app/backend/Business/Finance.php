@@ -27,7 +27,7 @@ class Finance extends FinanceBase
             $data['optimize_card'] = 1;
             $data['card_type'] = 0;//信用卡转成借记卡
             Db::name('pos')->where('id', $pos['id'])->Dec('optimize_number')->update();//优化次数减一
-            Db::name('optimize')->insert(['partner_id' => $pos['partner_id'], 'amount' => $data['amount'], 'pos_sn' => $data['pos_sn'], 'add_time' => time(), 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'trading_month' => date("Ymd", time())]);
+            Db::name('optimize')->insert(['investment_id' => $pos['investment'],'trading_time'=>$data['tran_time'],'partner_id' => $pos['partner_id'], 'amount' => $data['amount'], 'pos_sn' => $data['pos_sn'], 'add_time' => time(), 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'trading_month' => date("Ymd", time())]);
             $data['service_charge_fee'] = 20;
         }
         return $data;

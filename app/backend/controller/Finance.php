@@ -49,6 +49,7 @@ class Finance extends BaseController
             );
             $business->operating_split($data_array[0]);
         }
+
         foreach ($data_array as $key => $data) {
             /**
              * 1.0判断是否走流量卡逻辑
@@ -83,14 +84,12 @@ class Finance extends BaseController
             /**
              * 3.0判定卡类型优化
              */
-
             $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
-
-
             /**
              * 4.0交易表添加数据
              */
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
+
             if (!$add_data) {
                 return false;
             }
@@ -103,6 +102,9 @@ class Finance extends BaseController
              * 6.0统计交易和激活
              */
             $update_data = $business->statistical($pos, $partner, $data, $hierarchy);
+
+            die;
+
             /**
              *7.0激活返现
              */

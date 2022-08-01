@@ -192,6 +192,7 @@ class GetData extends Finance
             return $result;
         }
         $signs = explode("=", $sign);
+
         if (!isset($signs[1])) {
             $result = "000004";
             return $result;
@@ -205,7 +206,7 @@ class GetData extends Finance
                 return $result;
             }
 //            //这里处理用户逻辑
-            try {
+//            try {
 //                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
 //                    //1.4.操作流量卡分成
 //                    $traffics = array(
@@ -220,12 +221,12 @@ class GetData extends Finance
 ////                    $res = $this->operating_split($traffics);
 //                }
                 $lib = new GetDataLib();
-                $wait_data = $lib->dataElectricSilver($data);
+                $wait_data = $lib->dataElectricSilver($datas);
                 $this->uploadflashdata($wait_data);
-            } catch (\Exception $e) {
-                $result = "000003";
-                return $result;
-            }
+//            } catch (\Exception $e) {
+//                $result = "000003";
+//                return $result;
+//            }
             $result = "success";
         } else {
             $result = "000002";

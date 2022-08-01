@@ -155,13 +155,14 @@ class GetData
     public function dataElectricSilver($data)
     {
         $datas = [];
-        $datas['tran_time'] = $data['CreateTime'];
+
+        $datas['tran_time'] = urldecode($data['CreateTime']);
         $datas['amount'] = $data['OrderMoney'];
-        $datas['service_charge_fee'] = $datas['serviceChargeFee'];//手续费
-        if ($data['cardType'] == 1) {//1.借记卡(乐刷)
-            $data['card_type'] = 0;//（畅捷）0：借记卡
+        $datas['service_charge_fee'] = $data['TradeHandlingCharge'];//手续费
+        if ($data['CardType'] == 1) {//1.借记卡(乐刷)
+            $datas['card_type'] = 0;//（畅捷）0：借记卡
         } else {//2.信用卡（乐刷）
-            $data['card_type'] = 1;//（畅捷）1：信用卡
+            $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
 
         if ($data['ProductType'] == 41 || $data['ProductType'] == 51 || $data['ProductType'] == 55 || $data['ProductType'] == 56 || $data['ProductType'] == 57 || $data['ProductType'] == 58) {
@@ -174,14 +175,14 @@ class GetData
         $datas['order_id'] = $data['ReferenceNo'];
         $datas['pos_sn'] = $data['TerminalSN'];
         $datas['merchantid'] = $data['MemberCode'];
-        $datas['merchant_name'] = $data['MerchantName'];
+        $datas['merchant_name'] = urldecode($data['MerchantName']);
 
         $datas['category'] = 1;
-        if ($datas['OrderType'] == 1) {//代扣
+        if ($data['OrderType'] == 1) {//代扣
             $datas['category'] = 2;
         }
 
-        if ($datas['IsCutCard'] == 1) {//流量卡
+        if ($data['IsCutCard'] == 1) {//流量卡
             $datas['category'] = 3;
         }
 
