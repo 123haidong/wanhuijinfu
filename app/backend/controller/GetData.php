@@ -233,6 +233,34 @@ class GetData extends Finance
         return $result;
     }
 
+    public function arrayToJson(){
+        $data =  array (
+            'AliFee' => '0.0038',
+            'CloudCreditFee' => '0.0038',
+            'CloudDebitFee' => '0.0038',
+            'CreditFee' => '0.006',
+            'D0FeeQuota' => '0',
+            'DebitFee' => '0.005',
+            'DebitFeeLimit' => '35',
+            'LimitCreditFee' => '0.006',
+            'LimitDebitFee' => '0.005',
+            'MemberCode' => '711407134801296',
+            'MemberType' => '1',
+            'MobileNumber' => '15818393424',
+            'PushID' => 'BB55488B3C0B4C7189143A606BB977A2',
+            'RegisterTime' => '2022-07-17 21:05:34',
+            'TerminalCode' => '10495498',
+            'TerminalSN' => '00005002682130010251',
+            'UnionCreditFee' => '0.006',
+            'UnionDebitFee' => '0.005',
+            'WxFee' => '0.0038',
+            'Sign' => '5236EF41A1804F29525F3F5782361F9E',
+        );
+        $data = json_encode($data);
+        print_r($data);
+        die;
+    }
+
 
     /**
      *用户绑定终端通知（电银）
