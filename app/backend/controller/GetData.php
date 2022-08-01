@@ -235,6 +235,57 @@ class GetData extends Finance
 
 
     /**
+     *用户绑定终端通知（电银）
+     * @return bool|\think\response\Json
+     */
+    public function terminalBinding()
+    {
+        Log::record("getElectricSilverData");
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        Log::record($data);
+//        $data = urldecode($data);
+        $data = explode("&", $data);
+        $sign = array_pop($data);
+        $data_sign = implode('&', $data);
+        $business = new GetDataBusiness();
+        $datas = array();
+        foreach ($data as $key => $value) {
+            $data_ary = explode("=", $value);
+            $datas[$data_ary[0]] = $data_ary[1];
+        }
+        try {
+            $data_key = $business->getElectricSilversign($data_sign);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "000001";
+            return $result;
+        }
+        $signs = explode("=", $sign);
+        if (!isset($signs[1])) {
+            $result = "000004";
+            return $result;
+        }
+        //验签操作
+        if ($signs[1] == $data_key) {//验签成功
+//            //这里处理用户逻辑
+            try {
+                //1.SN表记录商户名和商户编号
+                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result = "000003";
+                return $result;
+            }
+            $result = "success";
+        } else {
+            $result = "000002";
+        }
+        return $result;
+    }
+
+
+    /**
      * 接收乐榕付数据
      * @return bool|\think\response\Json
      */
