@@ -608,4 +608,42 @@ class Finance extends FinanceBase
     }
 
 
+    /**
+     * 云POS申请代扣（单条）
+     * @return array|bool|float|int|mixed|\stdClass|string|\think\response\Json|null
+     * @throws \think\Exception
+     * @throws \think\exception\PDOException
+     */
+    public function applyWithholdings($data)
+    {
+        //1.0整合公用字段
+        $datas['action'] = "flow_money_apply";
+        $datas['sign_type'] = "MD5";
+        $datas['flow_time'] = date('Y-m-d H:i:s', strtotime("+" . $this->code[$data['traffic_code']]['time'] . " day"));
+        $datas['flow_card_deposit'] = $this->code[$data['traffic_code']]['amount'];
+        //根据机构ID查询机构的密钥
+        $paids = $this->getpaid_keys($data['affiliation'], 4);
+        $datas['mch_no'] = $data['mch_no'];
+        //2.1获取变量
+        $datas['time_stamp'] = date("YmdHis");
+        $datas['masn'] = $data['pos_sn'];
+        //2.2请求三方接口
+        $result = array();
+        $sign_wait = $this->yunSign($datas, $paids['key']);
+        $result = $this->apply_withholding_yun($sign_wait);
+        //2.3判断三方返回数据是否执行成功
+        if ($result['res_code'] != "YQB000000") {
+            return false;
+        } else {//成功
+            $pos = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->count();
+            if ($pos) {//存在，修改数据
+                $list = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->update(['card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'update_time' => date("Y-m-d H:i:s")]);
+            } else {//不存在，添加数据
+                $list = Db::name('withholding_yunpos')->insert(['adminuser_id' => $data['adminuser_id'], 'pos_id' => $data['pos_id'], 'pos_sn' => $data['pos_sn'], 'card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'add_time' => date("Y-m-d H:i:s")]);
+            }
+            return true;
+        }
+    }
+
+
 }

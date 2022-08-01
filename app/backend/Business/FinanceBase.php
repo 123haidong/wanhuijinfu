@@ -879,4 +879,295 @@ class FinanceBase
         }
         return $settlement_ratio;
     }
+
+    private $baseurl = 'https://acq-pos.furongyun.cn';//生产环境
+    /**
+     * 申请代扣
+     */
+    protected function apply_withholding($affiliation, $pos_sn, $traffic_card_id, $data, $type, $partner_id, $is_manual, $wid, $goods_id)
+    {
+
+        $agent = $this->getpaid_keys($affiliation, 3);
+        //1.申请代扣
+        //1.1获取token
+        $token['agentId'] = $agent['merchants'];
+        $token['tokenType'] = "2083";
+        $token['sign'] = $this->signs($token, $agent['key']);
+        $gettoken_url = "/api/acq-channel-gateway/v1/acq-channel-auth-service/tokens/token";
+        $token = json_encode($token);
+        $token_result = $this->curl_post($this->baseurl . $gettoken_url, $token);
+        $token_result = json_decode($token_result, true);
+        if (!isset($token_result['code']) || $token_result['code'] !== "00") {
+            return false;
+        } else {
+            //1.2获取用户设置的代扣金额
+            $withhold_cost = $this->get_withholding($affiliation, $goods_id);
+
+            if ($type == 1) {//POS服务费
+                $withhold['posCharge'] = $withhold_cost['pos_service'];
+//                $withhold['vipCharge'] = $withhold_cost['vip_charge'];
+                $withhold['simCharge'] = 0;
+//                $withhold['smsCode'] = $withhold_cost['pos_sms_id'];
+                $price = $withhold_cost['pos_service'];
+            } else {//sim卡服务费
+                $withhold['posCharge'] = 0;
+//                $withhold['vipCharge'] = $withhold_cost['vip_charge'];
+                $withhold['simCharge'] = $withhold_cost['sim_charge'];
+//                $withhold['smsCode'] = $withhold_cost['sim_sms_id'];
+                $price = $withhold_cost['sim_charge'];
+            }
+            //1.3申请POS服务费代扣或者SIM服务费
+            $withhold['agentId'] = $agent['merchants'];
+            $withhold['token'] = $token_result['data']['token'];
+            $uniqueness = date("Ymdhis", time());
+            $withhold['traceNo'] = $rrn = substr($uniqueness, -8) . $traffic_card_id . $type;
+            $withhold['merchId'] = $data['merchantId'];
+            $withhold['directAgentId'] = $agent['direct_agent'];
+            $withhold['sn'] = $data['termSn'];
+//            $withhold['smsSend'] = "1";
+
+            $withhold['sign'] = $this->signs($withhold, $agent['key']);
+            $apply_url = $this->baseurl . "/api/acq-channel-gateway/v1/terminal-service/terms/activityReformV3/amtFrozenNew";
+
+            $withhold = json_encode($withhold);
+
+
+            $apply = $this->curl_post($apply_url, $withhold);
+            $apply = json_decode($apply, true);
+
+            $withholding['partner_id'] = $partner_id;
+            $withholding['adminuser_id'] = $affiliation;
+            $withholding['merchantId'] = $data['merchantId'];
+            $withholding['pos_sn'] = $pos_sn;
+            $withholding['iccid'] = $traffic_card_id;
+            $withholding['add_time'] = time();
+            $withholding['rrn'] = $rrn;
+            $withholding['type'] = $type;
+            $withholding['price'] = $price;
+            $withholding['goods_id'] = $goods_id;
+            if ($apply['code'] !== "00") {
+                if ($type == 1) {//POS服务费，
+                    $pos_count = Db::name("withholding_water")->where(['type' => 1, 'state_id' => 3, 'pos_sn' => $pos_sn])->count();
+                    if ($pos_count == 0) {
+                        Db::name('pos')->where(['pos_sn' => $pos_sn])->update(['pos_service_id' => 3]);
+                        $withholding['message'] = $apply['message'];
+                        $withholding['state_id'] = 3;
+                        //2.记录流水
+                        $water = Db::name("withholding_water")->insert($withholding);
+                    } else {
+                        $water = Db::name("withholding_water")->where(['type' => 1, 'state_id' => 3, 'pos_sn' => $pos_sn])->update(array('message' => $apply['message'], 'update_time' => time()));
+                    }
+                } else {//流量卡服务费
+                    $sim_count = Db::name("withholding_water")->where(['type' => 2, 'state_id' => 3, 'pos_sn' => $pos_sn])->count();
+                    if ($sim_count == 0) {
+                        $withholding['message'] = $apply['message'];
+                        //2.记录流水
+                        $water = Db::name("withholding_water")->insert($withholding);
+                    } else {
+                        $water = Db::name("withholding_water")->where(['type' => 2, 'state_id' => 3, 'pos_sn' => $pos_sn])->update(array('message' => $apply['message'], 'update_time' => time()));
+                    }
+                }
+                return false;
+
+            } else {
+//
+                if ($type == 1) {//POS服务费，
+                    $pos_count = Db::name("withholding_water")->where(['type' => 1, 'state_id' => 3, 'pos_sn' => $pos_sn])->count();
+                    if ($pos_count == 0) {//首次申请
+                        Db::name('pos')->where(['pos_sn' => $pos_sn])->update(['pos_service_id' => 3]);
+                        $withholding['optNo'] = $apply['data']['optNo'];
+                        //2.记录流水
+                        $water = Db::name("withholding_water")->insert($withholding);
+                    } else {//手动申请
+                        $water = Db::name("withholding_water")->where(['type' => 1, 'state_id' => 3, 'pos_sn' => $pos_sn])->update(array('is_select' => 1, 'rrn' => $rrn, 'state_id' => 1, 'optNo' => $apply['data']['optNo']));
+                    }
+                } else {//流量卡服务费
+//                    if ($is_manual == 1) {//手动申请
+//                        $water = Db::name("withholding_water")->where('id', $wid)->update(array('is_select' => 1, 'rrn' => $rrn, 'state_id' => 1, 'optNo' => $apply['data']['optNo']));
+//                    } else {
+                    $sim_count = Db::name("withholding_water")->where(['type' => 2, 'state_id' => 3, 'pos_sn' => $pos_sn])->count();
+                    if ($sim_count == 0) {//首次申请
+                        $withholding['optNo'] = $apply['data']['optNo'];
+                        //2.记录流水
+                        $water = Db::name("withholding_water")->insert($withholding);
+                    } else {
+                        $water = Db::name("withholding_water")->where(['type' => 2, 'state_id' => 3, 'pos_sn' => $pos_sn])->update(array('is_select' => 1, 'rrn' => $rrn, 'state_id' => 1, 'optNo' => $apply['data']['optNo']));
+                    }
+                }
+//                }
+                return true;
+            }
+        }
+    }
+
+
+    /**
+     * @param $agentId
+     * @param $type
+     * @return mixed
+     * 获取代扣密钥
+     */
+    public function getpaid_keys($agentId, $type)
+    {
+        $point = Db::name('paids')->where(array('adminuser_id' => $agentId, 'type' => $type))->field('merchants,key,direct_agent')->find();
+
+        if ($point) {//该机构有自己的代扣，对接公司自己的代扣
+            $result['merchants'] = $point['merchants'];
+            $result['key'] = $point['key'];
+            $result['direct_agent'] = $point['direct_agent'];
+        } else {
+            $points = Db::name('paids')->where(array('adminuser_id' => 1, 'type' => $type))->field('merchants,key,direct_agent')->find();
+            $result['merchants'] = $points['merchants'];
+            $result['key'] = $points['key'];
+            $result['direct_agent'] = $points['direct_agent'];
+        }
+        return $result;
+    }
+
+
+    public function curl_post($url, $data = array())
+    {
+
+        $ch = curl_init();
+
+        curl_setopt($ch, CURLOPT_URL, $url);
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
+
+        // POST数据
+
+        curl_setopt($ch, CURLOPT_POST, 1);
+
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json; charset=utf-8',
+                'Content-Length: ' . strlen($data))
+        );
+
+        // 把post的变量加上
+
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+
+        $output = curl_exec($ch);
+
+        curl_close($ch);
+
+        return $output;
+
+    }
+
+
+    /**
+     * 获取快钱签名
+     * @param $data
+     * @return string
+     */
+    protected function signs($data, $keys)
+    {
+        array_walk($data, function (&$v) {
+            if (is_array($v)) {
+                array_walk_recursive($v, function (&$v1) {
+                    if (is_object($v1)) {
+                        $v1 = get_object_vars($v1);
+                        ksort($v1);
+                    }
+                });
+                ksort($v);
+            }
+        });
+        ksort($data);
+        $sign_wait = "";
+        foreach ($data as $k => $val) {
+            if ($k == "sign") unset($data[$k]);
+        }
+        foreach ($data as $key => $value) {
+            $sign_wait = $sign_wait . $value;
+        }
+
+        $data_key = iconv("UTF-8", "GBK//IGNORE", $keys . $sign_wait);
+        return md5($data_key);
+    }
+
+
+
+    /**
+     * 获取用户的代扣信息
+     */
+    public function get_withholding($id, $goods_id)
+    {
+        $settlement_ratio = Db::name("withholding")->where(array('adminuser_id' => $id, 'goods_id' => $goods_id))->find();
+        if (!$settlement_ratio) {
+            return false;
+        }
+        return $settlement_ratio;
+    }
+
+    /**
+     * 云POS获取签名
+     * @param $data
+     * @param $key
+     * @return string
+     */
+    public function yunSign($data, $key)
+    {
+        //1.申请代扣
+        $sign_wait = $this->cloudSign($data);
+        $sign = strtoupper(md5($sign_wait . "&key=" . $key));
+        return $sign;
+    }
+
+
+    /**
+     * 云POS申请代扣
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function apply_withholding_yun($data)
+    {
+        $url = "http://yunpos.chinaebi.com/dyfplatform/app/payserver/main";
+        $data = json_encode($data);
+        $result_data = $this->curl_post($url, $data);
+        $result_data = json_decode($result_data, true);
+        return $result_data;
+    }
+
+    /**
+     *云POS数据验签（数据整合）
+     */
+    protected function cloudSign($data)
+    {
+        array_walk($data, function (&$v) {
+            if (is_array($v)) {
+                array_walk_recursive($v, function (&$v1) {
+                    if (is_object($v1)) {
+                        $v1 = get_object_vars($v1);
+                        ksort($v1);
+                    }
+                });
+                ksort($v);
+            }
+        });
+        ksort($data);
+        $sign_wait = "";
+        unset($data['sign']);
+        foreach ($data as $k => $val) {
+//            if ($k !== "flow_time"){
+//                $data[$k] = urlencode($val);
+//            }
+            if ($k == "sign") unset($data[$k]);
+            if ($val == "") {
+                unset($data[$k]);
+            }
+        }
+        foreach ($data as $key => $value) {
+            $sign_wait = $sign_wait . "&" . $key . "=" . $value;
+        }
+        $sign_wait = substr($sign_wait, 1);
+        return $sign_wait;
+
+    }
+
 }
