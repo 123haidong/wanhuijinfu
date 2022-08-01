@@ -38,23 +38,22 @@ class Finance extends BaseController
 //        ]];
         $business = new FinanceBusiness();
 
-        if ($data_array[0]['category'] == 3) {//走流量卡分润逻辑
-            $data = array(
-                "posSn" => $data_array[0]['pos_sn'],
-                "guaranteeCash" => 0,
-                "actTime" => date("Y-m-d H:i:s", time()),
-                "customerNo" => $data_array[0]['merchantid'],
-                "brandNo" => "8362899668",
-                "brandNoRelation" => "8360822033,8362899668"
-            );
-            $business->operating_split($data_array[0]);
-        }
+//        if ($data_array[0]['category'] == 3) {//走流量卡分润逻辑
+//            $data = array(
+//                "posSn" => $data_array[0]['pos_sn'],
+//                "guaranteeCash" => 0,
+//                "actTime" => date("Y-m-d H:i:s", time()),
+//                "customerNo" => $data_array[0]['merchantid'],
+//                "brandNo" => "8362899668",
+//                "brandNoRelation" => "8360822033,8362899668"
+//            );
+//            $business->operating_split($data);
+//        }
 
         foreach ($data_array as $key => $data) {
             /**
              * 1.0判断是否走流量卡逻辑
              */
-
 
 //            if ($data['category'] == 2) {//走流量卡分润逻辑
 //                $business->operating_split($data);
@@ -69,14 +68,12 @@ class Finance extends BaseController
                 continue;
             }
             //2.2查询用户表
-            $partner = [];
             $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
             if (!$partner) {
                 continue;
             }
             //2.2查询层级关系
             $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-            $hierarchy = [];
             $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $partner['id']))->field($filed)->find();
             if (!$hierarchy) {
                 continue;
@@ -89,35 +86,34 @@ class Finance extends BaseController
              * 4.0交易表添加数据
              */
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
-
             if (!$add_data) {
                 return false;
             }
-
             /**
              * 5.0修改SN表
              */
-            $pos = $business->updatePos($pos, $data, $hierarchy);//(这里为了覆盖累计交易金额)
+            $business->updatePos($pos, $data, $hierarchy);//(这里为了覆盖累计交易金额)
             /**
              * 6.0统计交易和激活
              */
-            $update_data = $business->statistical($pos, $partner, $data, $hierarchy);
-
-            die;
-
+            $business->statistical($pos, $partner, $data, $hierarchy);
             /**
-             *7.0激活返现
+             * 7.0商户添加流水逻辑、操作积分
              */
+            $business->addMerchantsWater($pos, $data);
+
             //(2.0用户)
-            if ($partner['role_id'] == 5 || $partner['role_id'] == 8) {
-                $act_cash = $business->actCashTwo($pos, $partner, $data);
+            if ($partner['role_id'] == 5 || $partner['role_id'] == 8) {//（2.0用户）
                 /**
-                 * 8.0商户添加流水逻辑、操作积分
+                 *8.0激活返现
                  */
-                //(2.0用户)
-                $business->addMerchantsWater($pos, $data);
+                $business->actCashTwo($pos, $partner, $data);
                 /**
-                 * 9.0操作分润（2.0）
+                 * 9.0达标返现
+                 */
+                $business->standardCashTwo($pos);
+                /**
+                 * 10.0操作分润
                  */
                 $business->operationFenRun($pos, $data);
             } elseif ($partner['role_id'] == 3 || $partner['role_id'] == 4) {//(1.0用户)
@@ -125,18 +121,15 @@ class Finance extends BaseController
                  * 8.0操作用户返现逻辑
                  */
                 $business->actCashOne($pos, $data, $hierarchy);
-
                 /**
                  * 9.0操作用户达标逻辑
                  */
                 $business->standardCash($pos);
                 /**
-                 * 10.操作用户分润
+                 * 10.0操作用户分润
                  */
-                $business->operationFenRunTwo($pos, $data, $hierarchy,$partner);
+                $business->operationFenRunTwo($pos, $data, $hierarchy, $partner);
             }
-
-
         }
     }
 

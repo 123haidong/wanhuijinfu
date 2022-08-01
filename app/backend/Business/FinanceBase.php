@@ -2,7 +2,9 @@
 
 namespace app\backend\business;
 
+use http\Exception\BadQueryStringException;
 use think\facade\Db;
+use think\validate\ValidateRule;
 
 class FinanceBase
 {
@@ -109,9 +111,7 @@ class FinanceBase
     {
         //根据用户的ID和传入的类型
         $act_cashback = Db::name("act_cash")->where(array('partner_id' => $id, 'type' => $type))->find();
-        if (!$act_cashback) {
-            return false;
-        }
+
         return $act_cashback;
 
     }
@@ -159,6 +159,8 @@ class FinanceBase
      */
     public function activate_operation($hierarchy, $id, $pos, $active_cash, $type_style)
     {
+        $hierarchy = array_reverse($hierarchy);
+        $hierarchy = array_values($hierarchy);
         //操作用户的返现金额
         if (floatval($active_cash) > 0) {
             $type = 2;
@@ -166,17 +168,21 @@ class FinanceBase
             //操作用户上级的返现金额
             if ($hierarchy) {
                 foreach ($hierarchy as $k => $v) {
+                    if ($hierarchy[$k + 1] == 0) {
+                        break;
+                    }
                     $cash = 0;
                     $superior_cash = $this->getActivateCashback($v, $pos['goods_id']);//用户上级的返现值
-                    if (isset($superiorids[$k - 1])) {
-                        $instead_cash = $this->getActivateCashback($superiorids[$k - 1], $pos['goods_id']);
+                    if (isset($hierarchy[$k + 1])) {
+                        $instead_cash = $this->getActivateCashback($hierarchy[$k + 1], $pos['goods_id']);
                         if ($type_style == 2) {
                             $cash = (float)$superior_cash['act_money'] - (float)$instead_cash['act_money'];
                         } elseif ($type_style == 3) {
                             $cash = (float)$superior_cash['standard_cash'] - (float)$instead_cash['standard_cash'];
                         }
-                        $this->act_active($id, $cash, $pos, $type);
+                        $this->act_active($v, $cash, $pos, $type);
                     }
+
                 }
             }
         } else {
@@ -208,7 +214,7 @@ class FinanceBase
                 //操作用户自己的账单
                 $re['t1'] = Db::name("partner")->where("id", $id)->Inc('actmoney', $money)->update();
                 $re['t2'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $money)->update();
-                $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => $type, 'price' => $money, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
+                $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => $type, 'price' => $money, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 if ($type == 2) {
                     $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 2, 'update_time' => time()]);
                 } else {

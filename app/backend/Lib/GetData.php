@@ -172,7 +172,7 @@ class GetData
         } else {
             $datas['fee_type'] = "B";
         }
-        $datas['order_id'] = $data['ReferenceNo'];
+        $datas['order_id'] = $data['OrderNumber'];
         $datas['pos_sn'] = $data['TerminalSN'];
         $datas['merchantid'] = $data['MemberCode'];
         $datas['merchant_name'] = urldecode($data['MerchantName']);

@@ -198,7 +198,7 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-        if ($signs[1] == $data_key) {//验签成功
+//        if ($signs[1] == $data_key) {//验签成功
 
             if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
                 // 这里需要加控制，
@@ -220,6 +220,7 @@ class GetData extends Finance
 //                    $traffics = json_encode($traffics);
 ////                    $res = $this->operating_split($traffics);
 //                }
+
                 $lib = new GetDataLib();
                 $wait_data = $lib->dataElectricSilver($datas);
                 $this->uploadflashdata($wait_data);
@@ -228,9 +229,9 @@ class GetData extends Finance
 //                return $result;
 //            }
             $result = "success";
-        } else {
-            $result = "000002";
-        }
+//        } else {
+//            $result = "000002";
+//        }
         return $result;
     }
 

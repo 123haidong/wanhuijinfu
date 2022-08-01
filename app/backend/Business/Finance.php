@@ -27,7 +27,7 @@ class Finance extends FinanceBase
             $data['optimize_card'] = 1;
             $data['card_type'] = 0;//信用卡转成借记卡
             Db::name('pos')->where('id', $pos['id'])->Dec('optimize_number')->update();//优化次数减一
-            Db::name('optimize')->insert(['investment_id' => $pos['investment'],'trading_time'=>$data['tran_time'],'partner_id' => $pos['partner_id'], 'amount' => $data['amount'], 'pos_sn' => $data['pos_sn'], 'add_time' => time(), 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'trading_month' => date("Ymd", time())]);
+            Db::name('optimize')->insert(['investment_id' => $pos['investment'], 'trading_time' => $data['tran_time'], 'partner_id' => $pos['partner_id'], 'amount' => $data['amount'], 'pos_sn' => $data['pos_sn'], 'add_time' => time(), 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'trading_month' => date("Ymd", time())]);
             $data['service_charge_fee'] = 20;
         }
         return $data;
@@ -232,11 +232,16 @@ class Finance extends FinanceBase
      */
     public function actCashOne($pos, $data, $hierarchy)
     {
+        $hierarchy = array_reverse($hierarchy);
+
         if ($pos['state_cash'] == 1 || $pos['state_cash'] == 5) {
             foreach ($hierarchy as $keys => $values) {
+                if ($values == 0) {
+                    continue;
+                }
                 //3.根据用户ID查询出用户的流量卡分成金额
-                $active = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//返现数据
-                if ($active && $active['act_money'] >= 0) {//如果分润大于等于0，跳出分润循环
+                $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
+                if ($active && $active['act_money'] > 1) {//如果分润大于等于0，跳出分润循环
                     $active_cash = $active['act_money'];
                     $id = $values;//将当前用户的id作为此交易的直属。
                     break;
@@ -244,24 +249,17 @@ class Finance extends FinanceBase
             }
         }
         $type_style = 2;//激活操作
-
         if ($pos['state_cash'] == 1) {
             if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
-                if ($pos['active_cash'] == 2 || $pos['active_cash'] == 5) {//激活30日内
-                    if (intval((time() - $pos['act_time']) / 86400) <= 30) {
-                        $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
-                    } else {
-                        Db::name('pos')->where(['pos_sn' => $pos['pos']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
-                    }
-                } elseif ($pos['active_cash'] == 1) {
+                if (intval((time() - $pos['act_time']) / 86400) <= 30) {
                     $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                } else {
+                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
                 }
             }
         } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
-            if ($active) {
-                if ($data['category'] == 2) {
-                    $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
-                }
+            if ($data['category'] == 2) {
+                $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
             }
 
         }
@@ -275,20 +273,39 @@ class Finance extends FinanceBase
     public function standardCash($pos)
     {
         $standard = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//达标数据
-        if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
-            if ($standard['standard_cash'] > 1) {
+        if (!$standard || $standard['standard_cash'] < 1) {
+            Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
+        } else {
+            if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
                 $type = 3;//达标操作
                 if (time() - $pos['act_time'] <= $standard['day_numbers'] * 3600 * 24) {
                     $this->act_active($pos['partner_id'], $standard['standard_cash'], $pos, $type);
                 } else {
-                    Db::name('pos')->where(['pos_sn' => $pos['sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
+                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
                 }
-            } else {
-                Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
             }
         }
+    }
 
 
+    /**
+     * 2.0用户达标返现
+     */
+    public function standardCashTwo($pos)
+    {
+        $standard = $this->getCashback($pos['affiliation'], $pos['goods_id']);//达标数据
+        if (!$standard || $standard['standard_cash'] < 1) {
+            Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
+        } else {
+            if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
+                $type = 3;//达标操作
+                if (time() - $pos['act_time'] <= $standard['day_numbers'] * 3600 * 24) {
+                    $this->act_active($pos['partner_id'], $standard['standard_cash'], $pos, $type);
+                } else {
+                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
+                }
+            }
+        }
     }
 
     /**
@@ -394,7 +411,6 @@ class Finance extends FinanceBase
     {
         if ($data['card_type'] == 1) {//贷记卡
             $merchants_vip = Db::name("rules")->where(array('institutions_id' => $pos['affiliation'], 'level' => 1))->field('level_fenrun')->find();
-
             $their_earnings = $data['amount'] / 10000 * $merchants_vip['level_fenrun'];
             if ($their_earnings > 0.01 && $their_earnings < 100) {
                 //1.5操作商户分润
@@ -432,7 +448,7 @@ class Finance extends FinanceBase
             //3.根据用户ID查询出用户的分润成本
             $settlement = $this->getSettlementRatio($values, $pos['receive_type']);//分润成本
             //获取对应交易类型的结算成本
-            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $settlement,$data, $partner,$pos);
+            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $settlement, $data, $partner, $pos);
             $their_earnings = $this->get_fenrun($pos['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
             if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
                 $id_fenrun = $values;//将当前用户的id作为此交易的直属。
@@ -450,7 +466,7 @@ class Finance extends FinanceBase
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
             //根据用户的等级得到层级和层级分润参数
-            if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data,$type_fenrun) === false) {
+            if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun) === false) {
                 return false;
             }
         }
@@ -461,17 +477,20 @@ class Finance extends FinanceBase
                 if ($value == 0) {
                     break;
                 }
+                if ($key == 0) {
+                    continue;
+                }
                 $superior_earnings = 0;
                 $superior_settlement_value = 0;
                 //根据上级用户的id查询出上级用户的结算比例和返现数据
                 $superior_settlement = $this->getSettlementRatio($value, $pos['receive_type']);//上级用户分润成本
-                $superior_settlement_value = $this->get_settlement_ratio($value, $superior_settlement,$data, $partner,$pos);
+                $superior_settlement_value = $this->get_settlement_ratio($value, $superior_settlement, $data, $partner, $pos);
                 $superior_cap_values = $superior_settlement['cap_values'];//上级的封顶值
                 //直属下级结算比例
 
                 if (isset($hierarchy[$key - 1])) {
-                    $settlement_instead = $this->getSettlementRatio($hierarchy[$key - 1],  $pos['receive_type']);
-                    $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key - 1], $superior_settlement,$data, $partner,$pos);//直属下级的结算成本
+                    $settlement_instead = $this->getSettlementRatio($hierarchy[$key - 1], $pos['receive_type']);
+                    $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key - 1], $superior_settlement, $data, $partner, $pos);//直属下级的结算成本
                     $lower_cap_values = $settlement_instead['cap_values'];//直属下级的封顶值
                 }
 
@@ -484,7 +503,6 @@ class Finance extends FinanceBase
 
             }
         }
-
 
 
     }
@@ -584,6 +602,9 @@ class Finance extends FinanceBase
                     foreach ($hierarchy as $key => $value) {
                         if ($value == 0) {
                             break;
+                        }
+                        if ($key == 0) {
+                            continue;
                         }
                         //根据上级用户的id查询出上级用户的结算比例和返现数据
                         $superior_active = $this->getActCash($value, $pos['goods_id']);//返现成本
