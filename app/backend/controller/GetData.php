@@ -944,6 +944,7 @@ class GetData extends Finance
      */
     public function getBestPayData()
     {
+        Log::record('getBestPayData');
         $data = file_get_contents('php://input');
         Log::record($data);
         $wait_data = json_decode($data, true);
@@ -990,6 +991,7 @@ class GetData extends Finance
     public function getDataBrush()
     {
         //获取三方的数据
+        Log::record('getDataBrush');
         $data = $_POST['data'];
         Log::record($data);
         $business = new GetDataBusiness();
