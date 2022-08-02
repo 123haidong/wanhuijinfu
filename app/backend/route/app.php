@@ -44,10 +44,10 @@ Route::post('getdatas', 'backend/GetData/getQuick');
 Route::post('getDataBrush', 'backend/GetData/getDataBrush');
 //电银
 Route::post('getElectricSilverData', 'backend/GetData/getElectricSilverData');
-//青岛互通
-Route::post('getEachOtherData', 'backend/GetData/eachOtherDataConversion');
+////青岛互通
+//Route::post('getEachOtherData', 'backend/GetData/eachOtherDataConversion');
 //汇付
-Route::post('getRemittanceData', 'backend/GetData/getGenTongData');
+//Route::post('getRemittanceData', 'backend/GetData/getGenTongData');
 //易收贝
 Route::post('getEasyAcceptData', 'backend/GetData/getEasyData');
 //嘉联
@@ -93,3 +93,20 @@ Route::post('getDataEpay', 'backend/GetData/getDataEpay');
  */
 Route::post('getHappyPayData', 'backend/GetData/getHappyPayData');
 //Route::post('bindingHappyPay', 'backend/GetData/getChangjie');
+
+/**
+ * 直连
+ */
+Route::post('getData/eachOtherDataConversion', 'backend/GetData/eachOtherDataConversion');
+/**
+ * 杉德
+ */
+Route::post('getData/getChineseFirData', 'backend/GetData/getChineseFirData');
+/**
+ * 汇付
+ */
+Route::post('getData/getGenTongData', 'backend/GetData/getGenTongData');
+/**
+ * Epay
+ */
+Route::post('getData/getDataEpay', 'backend/GetData/getDataEpay');
