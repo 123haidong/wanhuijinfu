@@ -38,26 +38,39 @@ class Finance extends BaseController
 //        ]];
         $business = new FinanceBusiness();
 
-//        if ($data_array[0]['category'] == 3) {//走流量卡分润逻辑
-//            $data = array(
-//                "posSn" => $data_array[0]['pos_sn'],
-//                "guaranteeCash" => 0,
-//                "actTime" => date("Y-m-d H:i:s", time()),
-//                "customerNo" => $data_array[0]['merchantid'],
-//                "brandNo" => "8362899668",
-//                "brandNoRelation" => "8360822033,8362899668"
-//            );
-//            $business->operating_split($data);
-//        }
 
         foreach ($data_array as $key => $data) {
             /**
              * 1.0判断是否走流量卡逻辑
              */
-
-//            if ($data['category'] == 2) {//走流量卡分润逻辑
+//            if ($data['category'] == 3) {//走流量卡分润逻辑
+//                $data = array(
+//                    "posSn" => $data['pos_sn'],
+//                    "guaranteeCash" => 0,
+//                    "actTime" => date("Y-m-d H:i:s", time()),
+//                    "customerNo" =>$data['merchantid'],
+//                    "brandNo" => "8362899668",
+//                    "brandNoRelation" => "8360822033,8362899668",
+//                    "tran_time"       => $data['tran_time'],
+//                    "order_id"        => $data['order_id']
+//                );
 //                $business->operating_split($data);
 //            }
+            /**
+             * 1.1判断是否走代扣逻辑
+             */
+            if ($data['category'] == 2) {
+                $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
+                $pos['mch_no'] = $data['merchantid'];
+                $re = $business->applyWithholdings($pos);
+                if ($re) {
+                    $result = "success";
+                } else {
+                    $result = "false";
+                }
+                return $result;
+            }
+            die;
             /**
              * 2.0 取数据表字段
              */
@@ -128,22 +141,23 @@ class Finance extends BaseController
                 /**
                  * 10.0操作用户分润
                  */
-                $business->operationFenRunTwo($pos, $data, $hierarchy, $partner);
+                $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
             }
+//            die;
 
-            /**
-             * 公排奖励
-             */
-            if ($data['cardType'] != 0) {
-                $business->male_reward($pos['affiliation']);
-            }
-            /**
-             * 公排排名
-             */
-            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
-            if ($is_binding != 0) {//机器绑定了商户
-                $business->male_line($pos['merchants_id'], $pos['affiliation'], $pos['pos_sn']);
-            }
+//            /**
+//             * 公排奖励
+//             */
+//            if ($data['card_type'] != 0) {
+//                $business->male_reward($pos['affiliation']);
+//            }
+//            /**
+//             * 公排排名
+//             */
+//            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
+//            if ($is_binding != 0) {//机器绑定了商户
+//                $business->male_line($pos['merchants_id'], $pos['affiliation'], $pos['pos_sn']);
+//            }
         }
     }
 

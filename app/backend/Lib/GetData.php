@@ -15,10 +15,10 @@ class GetData
     public function dataChangjie($data)
     {
         $datas = [];
-        foreach ($data as $key => $value) {
+        foreach ($data['dataList'] as $key => $value) {
             $datas[$key]['tran_time'] = $value['tranTime'];
             $datas[$key]['amount'] = round((float)$value['amount'] / 100, 2);
-            $datas[$key]['service_charge_fee'] = $value['amount'] - round((float)$value['settleAmount'] / 100, 2);
+            $datas[$key]['service_charge_fee'] = $datas[$key]['amount'] - round((float)$value['settleAmount'] / 100, 2);
             $datas[$key]['card_type'] = $value['cardType'];
             $datas[$key]['order_id'] = $value['rrn'];
             $datas[$key]['rrn'] = $value['rrn'];
@@ -26,8 +26,9 @@ class GetData
             $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
             $datas[$key]['fee_type'] = $value['feeType'];
-            $datas['sys_resp_code'] = "success";
-            $datas['traceno'] = "";
+            $datas[$key]['sys_resp_code'] = "success";
+            $datas[$key]['category'] = 1;
+            $datas[$key]['traceno'] = "";
         }
         return $datas;
 
@@ -76,10 +77,10 @@ class GetData
             $datas['fee_type'] = "Q";
         }
         $datas['category'] = 1;
-        if (isset($data['feeType'])){
-            if ($data['feeType'] == '801'){
+        if (isset($data['feeType'])) {
+            if ($data['feeType'] == '801') {
                 $datas['category'] = 2;
-            }elseif ($data['feeType'] == '800'){
+            } elseif ($data['feeType'] == '800') {
                 $datas['category'] = 3;
             }
         }
@@ -174,6 +175,9 @@ class GetData
             $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
+        }
+        if ($data['IsNfcPay'] == 1) {
+            $datas['fee_type'] = "YM";
         }
         $datas['order_id'] = $data['OrderNumber'];
         $datas['pos_sn'] = $data['TerminalSN'];
@@ -359,12 +363,12 @@ class GetData
             $datas['fee_type'] = "T";
         }
         $datas['category'] = 1;
-        if ($data['msgType'] == "Y007"){
+        if ($data['msgType'] == "Y007") {
             $datas['category'] = 2;
         }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if ($data['noSettleType'] == "00"){
+        if ($data['noSettleType'] == "00") {
             $datas['category'] = 3;
         }
         $data_wait[0] = $datas;
@@ -462,7 +466,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['finishDate'];
         $datas['amount'] = $data['orderAmount'];
-        $datas['service_charge_fee'] = ($data['orderAmount']  * $data['memberFeeRate']);
+        $datas['service_charge_fee'] = ($data['orderAmount'] * $data['memberFeeRate']);
         switch ($data['posTradeType']) {
             case 'POS_DEBIT':
                 $datas['card_type'] = 0;
@@ -532,10 +536,10 @@ class GetData
         $datas['merchantid'] = $data['merc_id'];
         $datas['merchant_name'] = $data['merc_name'];
         $datas['category'] = 1;
-        if ($data['is_first'] == 1) {
+        if ($data['action'] == "machine_bind") {
             $datas['category'] = 2;
         }
-        if ($data['is_first'] == 2){
+        if ($data['is_first'] == 2) {
             $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";
@@ -606,14 +610,14 @@ class GetData
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
         $datas['amount'] = $data['amnount'];
         $datas['service_charge_fee'] = $data['addi_amount'];
-        if ($data['card_type'] == 1){
+        if ($data['card_type'] == 1) {
             $datas['card_type'] = 0;
-        }else{
+        } else {
             $datas['card_type'] = 1;
         }
-        if ($data['trans_type'] == 185 || $data['trans_type'] == 287){
+        if ($data['trans_type'] == 185 || $data['trans_type'] == 287) {
             $datas['fee_type'] = "Q";
-        }else{
+        } else {
             $datas['fee_type'] = "B";
         }
 
@@ -626,7 +630,7 @@ class GetData
         $datas['category'] = 1;
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if ($data['tran_sim'] == 1){
+        if ($data['tran_sim'] == 1) {
             $datas['category'] = 3;
         }
 
@@ -686,7 +690,7 @@ class GetData
     {
         $datas = [];
         $datas['tran_time'] = $data['createTime'];
-        $datas['amount'] = $data['tran_amount']/ 100;
+        $datas['amount'] = $data['tran_amount'] / 100;
         $datas['service_charge_fee'] = ($data['customerFee'] - $data['couponUsedAmtTrade'] - $data['reductionFeeAmount'] + $data['merSurchargesFee'] + $data['insuranceAmount']) / 100;
         if ($data['cardType'] == "00") {
             $data['card_type'] = 0;//（畅捷）0：借记卡
@@ -707,10 +711,10 @@ class GetData
         $datas['order_id'] = $data['orderNo'];
         $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['posSn'];
-        $datas['merchant_name'] =  " ";
+        $datas['merchant_name'] = " ";
         $datas['merchantid'] = $data['customerNo'];
         $datas['category'] = 1;
-        if ($data['terminalDataFlowFee'] >= 36){
+        if ($data['terminalDataFlowFee'] >= 36) {
             $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";

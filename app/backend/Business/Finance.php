@@ -22,7 +22,7 @@ class Finance extends FinanceBase
     public function optimizeCard($partner, $pos, $data)
     {
         //如果优化得次数大于0、这笔交易是信用卡、交易金额大于等于优化金额、优化数据开启状态,用户的注册时间大于一个月
-        $optimize_card = 2;
+        $data['optimize_card'] = 2;
         if (intval($pos['optimize_number']) > 0 && $data['card_type'] == 1 && intval($data['amount']) >= intval($pos['optimize_amount']) && intval($partner['switch_card']) == 1) {
             $data['optimize_card'] = 1;
             $data['card_type'] = 0;//信用卡转成借记卡
@@ -435,21 +435,31 @@ class Finance extends FinanceBase
      * @throws \think\exception\DbException
      * @throws \think\exception\PDOException
      */
-    public function operationFenRunTwo($pos, $data, $hierarchy, $partner)
+    public function operationFenRunOne($pos, $data, $hierarchy, $partner)
     {
-        $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-        $hierarchy = [];
-        $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();
+        $hierarchy = array_reverse($hierarchy);
         $hierarchy = array_values($hierarchy);
-        $time_difference = intval((time() - $partner['add_time']) / 86400);
+        if ($pos['act_time'] == NULL || $pos['act_time'] == " ") {
+            $time_difference = 0;
+        } else {
+            $time_difference = intval((time() - $pos['act_time']) / 86400);
+        }
+
         //2.查询出所有上级
         $id_fenrun = $pos['partner_id'];
         foreach ($hierarchy as $keys => $values) {
+            if ($values == 0) {
+                continue;
+            }
             //3.根据用户ID查询出用户的分润成本
             $settlement = $this->getSettlementRatio($values, $pos['receive_type']);//分润成本
+            if (!$settlement) {
+                continue;
+            }
             //获取对应交易类型的结算成本
-            $settlement_ratio = $this->get_settlement_ratio($pos['partner_id'], $settlement, $data, $partner, $pos);
-            $their_earnings = $this->get_fenrun($pos['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
+            $settlement_ratio = $this->get_settlement_ratio($values, $settlement, $data, $partner, $pos);
+
+            $their_earnings = $this->get_fenrun($data['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
             if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
                 $id_fenrun = $values;//将当前用户的id作为此交易的直属。
                 break;
@@ -458,8 +468,9 @@ class Finance extends FinanceBase
             }
         }
 
+
         $type_fenrun = 2;
-        if (floatval($their_earnings) > 0.3 && $time_difference > 30) {//查询出用户的分润金额大于0.3
+        if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
             //查看数据是否需要优化
             $type_fenrun = $this->optimizing($id_fenrun);
         }
@@ -471,32 +482,39 @@ class Finance extends FinanceBase
             }
         }
 
+        $hierarchy = array_reverse($hierarchy);
 
         if ($hierarchy) {
             foreach ($hierarchy as $key => $value) {
-                if ($value == 0) {
+                if ($hierarchy[$key + 1] == 0) {
                     break;
-                }
-                if ($key == 0) {
-                    continue;
                 }
                 $superior_earnings = 0;
                 $superior_settlement_value = 0;
                 //根据上级用户的id查询出上级用户的结算比例和返现数据
                 $superior_settlement = $this->getSettlementRatio($value, $pos['receive_type']);//上级用户分润成本
+                if (!$superior_settlement) {
+                    continue;
+                }
+
                 $superior_settlement_value = $this->get_settlement_ratio($value, $superior_settlement, $data, $partner, $pos);
                 $superior_cap_values = $superior_settlement['cap_values'];//上级的封顶值
-                //直属下级结算比例
 
-                if (isset($hierarchy[$key - 1])) {
-                    $settlement_instead = $this->getSettlementRatio($hierarchy[$key - 1], $pos['receive_type']);
-                    $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key - 1], $superior_settlement, $data, $partner, $pos);//直属下级的结算成本
-                    $lower_cap_values = $settlement_instead['cap_values'];//直属下级的封顶值
+                //直属下级结算比例
+                $settlement_instead = $this->getSettlementRatio($hierarchy[$key + 1], $pos['receive_type']);
+                if (!$settlement_instead) {
+                    continue;
                 }
+                $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key + 1], $settlement_instead, $data, $partner, $pos);//直属下级的结算成本
+                $lower_cap_values = $settlement_instead['cap_values'];//直属下级的封顶值
 
                 $superior_earnings = $this->get_fenruns($data['card_type'], $data['amount'], $superior_settlement_value, $instead_settlement_value, $superior_cap_values, $lower_cap_values);
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
+                        //查看数据是否需要优化
+                        if ($time_difference > 30 && $pos['act_time'] > 0) {
+                            $type_fenrun = $this->optimizing($value);
+                        }
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
                     }
                 }
@@ -533,8 +551,6 @@ class Finance extends FinanceBase
 //            "brandNoRelation" => "8360822033,8362899668"
 //        );
 
-//        //获取交易时间的年月，用于记录每月流水
-        $data = json_decode($data, true);
         //1.根据SN和激活时间查询表中是否存在该条数据
         $traffic = Db::name('pos')->where(['pos_sn' => $data['posSn'], 'act_time' => $data['actTime']])->count();
 
@@ -543,9 +559,9 @@ class Finance extends FinanceBase
             $this->operating_table($month);
 
             //根据pos机的SN查询用户的id
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
-            $uniqueness = date("Ymdhis", strtotime($data['tranTime']));
-            $unique = substr($uniqueness, -8) . $data['order'];
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
+            $uniqueness = date("Ymdhis", strtotime($data['tran_time']));
+            $unique = substr($uniqueness, -8) . $data['order_id'];
             if ($pos['receive_type'] != 11) {
                 $apply['investment'] = $pos['investment'];
                 $apply['affiliation'] = $pos['affiliation'];
@@ -580,17 +596,26 @@ class Finance extends FinanceBase
                 $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
                 $hierarchy = [];
                 $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();
+                $hierarchy = array_reverse($hierarchy);
                 $hierarchy = array_values($hierarchy);
+                $traffic_cash = 0;
                 //2.查询出所有上级
                 foreach ($hierarchy as $keys => $values) {
+                    if ($values == 0) {
+                        continue;
+                    }
                     //3.根据用户ID查询出用户的流量卡分成金额
-                    $active = $this->getActCash($pos['partner_id'], $pos['goods_id']);//返现数据
-                    if ($active && $active['traffic_cash'] >= 0) {//如果分润大于等于0，跳出分润循环
+                    $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
+                    if (!$active){
+                        continue;
+                    }
+                    if ($active && $active['traffic_cash'] > 0) {//如果分润大于等于0，跳出分润循环
                         $traffic_cash = $active['traffic_cash'];
                         $id_fenrun = $values;//将当前用户的id作为此交易的直属。
                         break;
                     }
                 }
+
 
                 if (floatval($traffic_cash) > 0.01) {
                     //根据用户的等级得到层级和层级分润参数
@@ -598,30 +623,32 @@ class Finance extends FinanceBase
                         return false;
                     }
                 }
+                $hierarchy = array_reverse($hierarchy);
                 if ($hierarchy) {
                     foreach ($hierarchy as $key => $value) {
-                        if ($value == 0) {
+                        if ($hierarchy[$key + 1] == 0) {
                             break;
                         }
-                        if ($key == 0) {
+                        //根据上级用户的id查询出上级用户的结算比例和返现数据
+                        $superior_active = $this->getActivateCashback($value, $pos['goods_id']);//返现成本
+                        if (!$superior_active){
                             continue;
                         }
-                        //根据上级用户的id查询出上级用户的结算比例和返现数据
-                        $superior_active = $this->getActCash($value, $pos['goods_id']);//返现成本
                         //直属下级结算比例
                         $superior_earnings = 0;
                         $superior_settlement_value = 0;
-                        if (isset($superiorid[$key - 1])) {
-                            $active_instead = $this->getActCash($superiorid[$key - 1], $pos['goods_id']);
-                            $lower_traffic_cash = $active_instead['traffic_cash'];//直属下级的流量卡分成
-                            $superior_traffic_cash = $superior_active['traffic_cash'];//上级的流量卡分成
-                            $superior_earnings = $superior_traffic_cash - $lower_traffic_cash;
+                        $active_instead = $this->getActivateCashback($hierarchy[$key + 1], $pos['goods_id']);
+                        if (!$active_instead){
+                            continue;
                         }
+                        $lower_traffic_cash = $active_instead['traffic_cash'];//直属下级的流量卡分成
+
+                        $superior_traffic_cash = $superior_active['traffic_cash'];//上级的流量卡分成
+                        $superior_earnings = $superior_traffic_cash - $lower_traffic_cash;
                         $unique = $unique . $value;
                         if ($superior_earnings > 0.01) {
                             $this->operation_split($value, (float)$superior_earnings, $month, $unique, 1, $pos); //操作用户上级金额
                         }
-
                     }
                 }
             }
@@ -658,9 +685,9 @@ class Finance extends FinanceBase
         } else {//成功
             $pos = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->count();
             if ($pos) {//存在，修改数据
-                $list = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->update(['card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'update_time' => date("Y-m-d H:i:s")]);
+                Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->update(['card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'update_time' => date("Y-m-d H:i:s")]);
             } else {//不存在，添加数据
-                $list = Db::name('withholding_yunpos')->insert(['adminuser_id' => $data['adminuser_id'], 'pos_id' => $data['pos_id'], 'pos_sn' => $data['pos_sn'], 'card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'add_time' => date("Y-m-d H:i:s")]);
+                Db::name('withholding_yunpos')->insert(['adminuser_id' => $data['adminuser_id'], 'pos_id' => $data['pos_id'], 'pos_sn' => $data['pos_sn'], 'card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'add_time' => date("Y-m-d H:i:s")]);
             }
             return true;
         }

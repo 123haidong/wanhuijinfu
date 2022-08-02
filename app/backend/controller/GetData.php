@@ -105,6 +105,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         Log::record($data);
         $data = json_decode($data, true);
+
         try {
             $sign = $data['sign'];
             $encryption = $data;
@@ -124,41 +125,44 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-        if ($sign == $data_key) {//验签成功
-            //这里处理用户逻辑
-            try {
-                //1.0走公用方法进行数据转换
-                //2.0处理核心逻辑
-//                $this->uploadflashdata($data);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $re['configAgentId'] = $data['configAgentId'];
-                $re['dataType'] = $data['dataType'];
-                $re['revTime'] = $data['sendTime'];
-                $re['responseCode'] = "01";
-                $re['responseDesc'] = "通知失败";
-                $re['sendBatchNo'] = $data['sendBatchNo'];
-                $re['sign'] = $business->sign($re);
-                $result = json_encode($re);
-                $result = iconv("UTF-8", "GBK//IGNORE", $result);
-                return $result;
-            }
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "00";
-            $re['responseDesc'] = "通知成功";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-        } else {
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "01";
-            $re['responseDesc'] = "通知失败";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-        }
+//        if ($sign == $data_key) {//验签成功
+        //这里处理用户逻辑
+//            try {
+        //1.0走公用方法进行数据转换
+        //2.0处理核心逻辑
+        $lib = new GetDataLib();
+        $wait_data = $lib->dataChangjie($data);
+        $this->uploadflashdata($wait_data);
+        die;
+//            } catch (\Exception $e) {
+//                //这里需要加控制，
+//                $re['configAgentId'] = $data['configAgentId'];
+//                $re['dataType'] = $data['dataType'];
+//                $re['revTime'] = $data['sendTime'];
+//                $re['responseCode'] = "01";
+//                $re['responseDesc'] = "通知失败";
+//                $re['sendBatchNo'] = $data['sendBatchNo'];
+//                $re['sign'] = $business->sign($re);
+//                $result = json_encode($re);
+//                $result = iconv("UTF-8", "GBK//IGNORE", $result);
+//                return $result;
+//            }
+        $re['configAgentId'] = $data['configAgentId'];
+        $re['dataType'] = $data['dataType'];
+        $re['revTime'] = $data['sendTime'];
+        $re['responseCode'] = "00";
+        $re['responseDesc'] = "通知成功";
+        $re['sendBatchNo'] = $data['sendBatchNo'];
+        $re['sign'] = $business->sign($re);
+//        } else {
+//            $re['configAgentId'] = $data['configAgentId'];
+//            $re['dataType'] = $data['dataType'];
+//            $re['revTime'] = $data['sendTime'];
+//            $re['responseCode'] = "01";
+//            $re['responseDesc'] = "通知失败";
+//            $re['sendBatchNo'] = $data['sendBatchNo'];
+//            $re['sign'] = $business->sign($re);
+//        }
         $result = json_encode($re);
         $result = iconv("UTF-8", "GBK//IGNORE", $result);
         return $result;
@@ -302,7 +306,7 @@ class GetData extends Finance
 //            //这里处理用户逻辑
         try {
             //1.SN表记录商户名和商户编号
-            Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'creditcard_rate' => $datas['CreditFee'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+            Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'telephone' => $datas['MobileNumber'], 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'creditcard_rate' => $datas['CreditFee'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "000003";
@@ -791,41 +795,23 @@ class GetData extends Finance
 
 //            //这里处理用户逻辑
             try {
-                if ($data['action'] == "machine_bind") {
-                    try {
-                        $pos = Db::name('pos')->where('pos_sn', $data['masn'])->field('id,pos_sn,affiliation,traffic_code')->find();
-                        $pos['mch_no'] = $data['mch_no'];
-                        $re = $this->applyWithholdings($pos);
-                        if ($re) {
-                            $result = "success";
-                        } else {
-                            $result = "false";
-                        }
-                    } catch (\Exception $e) {
-                        // 这里需要加控制，
-                        $result = "false";
-                        return $result;
-                    }
-                } else {
-                    if ($data['is_first'] == '2' || $data['is_first'] == 2) {
-                        //1.4.操作流量卡分成
-                        $traffics = array(
-                            "posSn" => $data['masn'],
-                            "guaranteeCash" => $data['frozen_money'],
-                            "actTime" => date("Y-m-d H:i:s", time()),
-                            "customerNo" => $data['merc_id'],
-                            "brandNo" => "8362899668",
-                            "brandNoRelation" => "8360822033,8362899668"
-                        );
-                        $traffics = json_encode($traffics);
+                if ($data['is_first'] == '2' || $data['is_first'] == 2) {
+                    //1.4.操作流量卡分成
+                    $traffics = array(
+                        "posSn" => $data['masn'],
+                        "guaranteeCash" => $data['frozen_money'],
+                        "actTime" => date("Y-m-d H:i:s", time()),
+                        "customerNo" => $data['merc_id'],
+                        "brandNo" => "8362899668",
+                        "brandNoRelation" => "8360822033,8362899668"
+                    );
+                    $traffics = json_encode($traffics);
 //                        $res = $this->operating_split($traffics);
-                    } else {
-                        $lib = new GetDataLib();
-                        $datas = $lib->dataConversion($data);
-                        $this->uploadflashdata($datas);
-                    }
+                } else {
+                    $lib = new GetDataLib();
+                    $datas = $lib->dataConversion($data);
+                    $this->uploadflashdata($datas);
                 }
-
                 $result = "success";
             } catch (\Exception $e) {
                 // 这里需要加控制，

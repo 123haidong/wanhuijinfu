@@ -173,15 +173,13 @@ class FinanceBase
                     }
                     $cash = 0;
                     $superior_cash = $this->getActivateCashback($v, $pos['goods_id']);//用户上级的返现值
-                    if (isset($hierarchy[$k + 1])) {
-                        $instead_cash = $this->getActivateCashback($hierarchy[$k + 1], $pos['goods_id']);
-                        if ($type_style == 2) {
-                            $cash = (float)$superior_cash['act_money'] - (float)$instead_cash['act_money'];
-                        } elseif ($type_style == 3) {
-                            $cash = (float)$superior_cash['standard_cash'] - (float)$instead_cash['standard_cash'];
-                        }
-                        $this->act_active($v, $cash, $pos, $type);
+                    $instead_cash = $this->getActivateCashback($hierarchy[$k + 1], $pos['goods_id']);
+                    if ($type_style == 2) {
+                        $cash = (float)$superior_cash['act_money'] - (float)$instead_cash['act_money'];
+                    } elseif ($type_style == 3) {
+                        $cash = (float)$superior_cash['standard_cash'] - (float)$instead_cash['standard_cash'];
                     }
+                    $this->act_active($v, $cash, $pos, $type);
 
                 }
             }
@@ -300,19 +298,20 @@ class FinanceBase
 //        //启动事务
         Db::startTrans();
         try {
-            //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
-            $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
-            $re['t2'] = Db::name("partner")->where("id", $id)->setInc('accumulated_earnings', $income);
-            //插入月账单
-            $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20, 'price' => $income, 'add_time' => time(), 'rrn' => $unique, 'card_type' => $type_card, 'pos_sn' => $pos['pos_sn']]);
-            //操作机构总分润金额
-            $re['t4'] = Db::name("adminuser")->where("id", $id)->setInc('partner_earnings', $income);
-            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-            if ($state['traffic_state_id'] == 1) {
-                $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
-            }
-            $re['t6'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
-            //任意一个表写入失败都会抛出异常：
+        //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
+        $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
+        //插入月账单
+        $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20,'type_partner'=>1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
+        //操作机构总分润金额
+        $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
+        $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+        if ($state['traffic_state_id'] == 1) {
+            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
+        }
+        $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+//        var_dump($re);
+//        die;
+       // 任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
@@ -461,7 +460,7 @@ class FinanceBase
 
     public function get_rules($id)
     {
-        $result = Db::name('adminuser')->where('id', $id)->field('optimize_share_price')->find();
+        $result = Db::name('adminuser_rule')->where('id', $id)->field('optimize_share_price')->find();
         return $result;
     }
 
@@ -803,6 +802,7 @@ class FinanceBase
     {
         //查询一级代理的优化状态
         $switch = $this->get_switch($id);
+        $type_fenrun = 2;
         if ($switch['switch_fenrun'] == 1) {//分润优化开关开启
             $type_fenrun = 1;
         }
@@ -824,7 +824,7 @@ class FinanceBase
         if ($type_fenrun == 1) {//需要优化，
             $rules = $this->get_rules($pos['affiliation']);
             if (!$rules) {
-                $optimize_share_price = 0;
+                $optimize_share_price = 0.1;
             } else {
                 $optimize_share_price = $rules['optimize_share_price'];
             }
@@ -838,10 +838,10 @@ class FinanceBase
         //启动事务
         Db::startTrans();
         try {
-            $re['t1'] = Db::name("partner")->where(['id' => $pos['partner_id']])->Inc('personalmoney', $incomes)->update();
+            $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
             $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
-            $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $incomes)->update();
-            $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $incomes)->update();
+            $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $incomes)->update();
+            $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $incomes)->update();
             $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
             //任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
@@ -862,31 +862,32 @@ class FinanceBase
     /**
      *根据用户的id查询用户的结算比例
      */
-    public function get_settlement_ratio($id, $settlement, $data, $partner,$pos)
+    public function get_settlement_ratio($id, $settlement, $data, $partner, $pos)
     {
         //根据用户的id查询用户的结算比例
         if ($data['card_type'] == 0 && $data['fee_type'] == 'B') {//借记卡
             $settlement_ratio = $settlement['debit_card'];
-        } elseif($data['card_type'] == 1 && $data['fee_type'] == 'B') {//信用卡
+        } elseif ($data['card_type'] == 1 && $data['fee_type'] == 'B') {//信用卡
             $settlement_ratio = $settlement['credit_card'];
         }
-        if ($data['fee_type'] == 'YM' || $data['fee_type'] == 'YN'){
+        if ($data['fee_type'] == 'YM' || $data['fee_type'] == 'YN') {
             $settlement_ratio = $settlement['cloud'];
-        }elseif ($data['fee_type'] == 'Q'){
-            $settlement_ratio = $settlement['cloud'];
-        }elseif ($data['fee_type'] == 'QK'){
+        } elseif ($data['fee_type'] == 'Q') {
+            $settlement_ratio = $settlement['sweep'];
+        } elseif ($data['fee_type'] == 'QK') {
             $settlement_ratio = $settlement['quick'];
-        }elseif ($data['fee_type'] == 'T'){
+        } elseif ($data['fee_type'] == 'T') {
             $settlement_ratio = $settlement['scan_code'];
         }
 
-        if ($data['card_type'] == 1 && $pos['is_optimal'] == 1){
+        if ($data['card_type'] == 1 && $pos['is_optimal'] == 1) {
             $settlement_ratio = $settlement_ratio + $settlement['optimal_credit'];
         }
         return $settlement_ratio;
     }
 
     private $baseurl = 'https://acq-pos.furongyun.cn';//生产环境
+
     /**
      * 申请代扣
      */
@@ -1096,7 +1097,6 @@ class FinanceBase
         $data_key = iconv("UTF-8", "GBK//IGNORE", $keys . $sign_wait);
         return md5($data_key);
     }
-
 
 
     /**
