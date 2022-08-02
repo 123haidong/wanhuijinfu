@@ -25,8 +25,8 @@ Route::post('qiniu/:func','api/Qiniu/:func');
 ///**
 // * finance
 // */
-Route::post('finance/:func','backend/Finance/:func');
-
+//Route::post('finance/:func','backend/Finance/:func');
+//
 ///**
 // * getData
 // */
