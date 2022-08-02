@@ -569,7 +569,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = date("Y-m-d H:i:s", strtotime($data['createTime']));
         $datas['amount'] = $data['amount'] / 100;
-        $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['txnRate'] / 10000);
+        $datas['service_charge_fee'] = ($data['amount'] * $data['txnRate'] / 10000);
         switch ($data['cardType']) {
             case 1:
                 $datas['card_type'] = 0;
