@@ -102,6 +102,8 @@ class GetData extends Finance
     public function getQuick()
     {
         Log::record("getQuick");
+        var_dump(5555);
+        die;
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
