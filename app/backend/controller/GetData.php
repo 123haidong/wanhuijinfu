@@ -25,6 +25,7 @@ class GetData extends Finance
      */
     public function getChangjie()
     {
+        Log::record("getChangjie");
         //获取三方的数据
         $data = file_get_contents('php://input');
         Log::record($data);
@@ -100,6 +101,7 @@ class GetData extends Finance
      */
     public function getQuick()
     {
+        Log::record("getQuick");
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
@@ -275,7 +277,7 @@ class GetData extends Finance
      */
     public function terminalBinding()
     {
-        Log::record("getElectricSilverData");
+        Log::record("terminalBinding");
         //获取三方的数据
         $data = file_get_contents('php://input');
         Log::record($data);
