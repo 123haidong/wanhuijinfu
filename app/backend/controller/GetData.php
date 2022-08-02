@@ -558,38 +558,26 @@ class GetData extends Finance
         try {
             $datas = $business->encryptedByPrivateKeys($data['data'], $key);
             $datas = json_decode($datas, true);
+            $results = $datas;
         } catch (\Exception $e) {
             //这里需要加控制，
             $result['code'] = "0001";
             $result['msg'] = "false";
             return json_encode($result);
         }
+
         try {
             if ($datas['status'] == 0) {
-                if ($datas['msgType'] == 'S007' && $datas['noSettleType'] == '00') {
-                    //1.4.操作流量卡分成
-                    $traffics = array(
-                        "posSn" => $datas['sn'],
-                        "guaranteeCash" => 0,
-                        "actTime" => date("Y-m-d H:i:s", time()),
-                        "customerNo" => $datas['merNo'],
-                        "brandNo" => "8362899668",
-                        "brandNoRelation" => "8360822033,8362899668"
-                    );
-                    $traffics = json_encode($traffics);
-                    //执行流量卡分成
-//                    $res = $finance->operating_split($traffics);
-                } else {
-                    if ($datas['msgType'] == 'H007') {
-                        //这里处理用户逻辑
-                        $lib = new GetDataLib();
-                        $datas = $lib->dataLinkage($datas);
-                        $this->uploadflashdata($datas);
-                    }
+                if ($datas['msgType'] == 'H007') {
+                    //这里处理用户逻辑
+                    $lib = new GetDataLib();
+                    $datas = $lib->dataLinkage($datas);
+                    $this->uploadflashdata($datas);
                 }
+
             }
             $result['code'] = "0000";
-            $result['rpid'] = $datas['rpid'];
+            $result['rpid'] = $data['rpid'];
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
@@ -848,26 +836,10 @@ class GetData extends Finance
                 $result['code'] = "0000";
                 $result = "success";
             } else {
-
                 try {
-
-                    if ($datas['terminalDataFlowFee'] > 30) {
-                        //1.4.操作流量卡分成
-                        $traffics = array(
-                            "posSn" => $datas['posSn'],
-                            "guaranteeCash" => $datas['terminalDataFlowFee'] / 100,
-                            "actTime" => date("Y-m-d H:i:s", time()),
-                            "customerNo" => $datas['customerNo'],
-                            "brandNo" => "8362899668",
-                            "brandNoRelation" => "8360822033,8362899668"
-                        );
-                        $traffics = json_encode($traffics);
-                        //执行流量卡分成
-//                        $res = $this->operating_split($traffics);
-                    }
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
-                    $datas = $lib->dataAllTime($data);
+                    $datas = $lib->dataAllTime($datas);
                     $this->uploadflashdata($datas);
                     $result['code'] = "0000";
                     $result = "success";
@@ -1038,8 +1010,8 @@ class GetData extends Finance
             //这里处理用户逻辑
 //            try {
             $lib = new GetDataLib();
-                $wait_data = $lib->dataBrush($datas);
-                $res = $this->uploadflashdata($wait_data);
+            $wait_data = $lib->dataBrush($datas);
+            $res = $this->uploadflashdata($wait_data);
 //            } catch (\Exception $e) {
 //                // 这里需要加控制，
 //                $result = "000003";

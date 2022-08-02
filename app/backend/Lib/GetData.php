@@ -339,10 +339,10 @@ class GetData
         $datas['service_charge_fee'] = ($data['tradeCharges'] - $data['tradeChargesFj']) / 100;
         switch ($data['cardType']) {
             case 1:
-                $datas['CardType'] = 0;
+                $datas['card_type'] = 0;
                 break;
             case 2:
-                $datas['CardType'] = 1;
+                $datas['card_type'] = 1;
                 break;
         }
 
@@ -351,6 +351,7 @@ class GetData
         $datas['order_id'] = $data['serial'];
         $datas['rrn'] = $data['serial'];
         $datas['merchant_name'] = $data['merName'];
+
         if ($data['isYsf'] == 1) {
             $datas['fee_type'] = "YM";
         } else {
@@ -368,7 +369,7 @@ class GetData
         }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if ($data['noSettleType'] == "00") {
+        if (isset($data['noSettleType'])&& $data['noSettleType'] == "00") {
             $datas['category'] = 3;
         }
         $data_wait[0] = $datas;
@@ -536,9 +537,14 @@ class GetData
         $datas['merchantid'] = $data['merc_id'];
         $datas['merchant_name'] = $data['merc_name'];
         $datas['category'] = 1;
-        if ($data['action'] == "machine_bind") {
+        if ($data['is_first'] == 1) {
             $datas['category'] = 2;
         }
+
+        if ($data['action'] == "machine_bind") {
+            $datas['is_apply'] = 2;
+        }
+
         if ($data['is_first'] == 2) {
             $datas['category'] = 3;
         }
@@ -688,14 +694,15 @@ class GetData
      */
     public function dataAllTime($data)
     {
+
         $datas = [];
         $datas['tran_time'] = $data['createTime'];
-        $datas['amount'] = $data['tran_amount'] / 100;
+        $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['customerFee'] - $data['couponUsedAmtTrade'] - $data['reductionFeeAmount'] + $data['merSurchargesFee'] + $data['insuranceAmount']) / 100;
         if ($data['cardType'] == "00") {
-            $data['card_type'] = 0;//（畅捷）0：借记卡
+            $datas['card_type'] = 0;//（畅捷）0：借记卡
         } else {//2.
-            $data['card_type'] = 1;//（畅捷）1：信用卡
+            $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
         if ($data['transType'] == "03" || $data['transType'] == "WX" || $data['transType'] == "AP") {//银联扫码，微信，支付宝
             $datas['fee_type'] = "Q";

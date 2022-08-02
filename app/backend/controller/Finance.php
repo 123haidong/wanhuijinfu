@@ -43,7 +43,7 @@ class Finance extends BaseController
              * 1.0判断是否走流量卡逻辑
              */
             if ($data['category'] == 3) {//走流量卡分润逻辑
-                $data = array(
+                $apply = array(
                     "posSn" => $data['pos_sn'],
                     "guaranteeCash" => 0,
                     "actTime" => date("Y-m-d H:i:s", time()),
@@ -53,12 +53,12 @@ class Finance extends BaseController
                     "tran_time"       => $data['tran_time'],
                     "order_id"        => $data['order_id']
                 );
-                $business->operating_split($data);
+                $business->operating_split($apply);
             }
             /**
              * 1.1判断是否走代扣逻辑(云POS)
              */
-            if ($data['category'] == 2) {
+            if (isset($data['is_apply'])&& $data['is_apply'] == 1){
                 $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
                 $pos['mch_no'] = $data['merchantid'];
                 $re = $business->applyWithholdings($pos);
@@ -69,6 +69,7 @@ class Finance extends BaseController
                 }
                 return $result;
             }
+
 
             /**
              * 2.0 取数据表字段
