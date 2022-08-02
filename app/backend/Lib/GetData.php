@@ -755,7 +755,7 @@ class GetData
         $datas['rrn'] = $data['orderId'];
         $datas['pos_sn'] = $data['sn'];
         $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
-        $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
+        $datas['merchant_name'] = isset($data['customerName']) ? $data['customerName'] : "";
         if ($data['payType'] == 1) {
             if ($data['nfcMobilePayFlag'] == 1) {
                 $datas['fee_type'] = "YM";
