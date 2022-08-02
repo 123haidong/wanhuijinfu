@@ -725,4 +725,54 @@ class GetData
     }
 
 
+    /**
+     * 易收呗数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataBrush($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['tradeDate'];
+        $datas['amount'] = round((float)$data['amount'] / 100, 2);
+        $datas['settleAmount'] = round((float)$data['settleAmount'] / 100, 2);
+        $rate = round($data['rate'] / 10000, 4);
+        if ($data['cardType'] == 1 && $data['t0TransactionFlag'] == 0) {//借记卡，按照推送的手续费计算(借记卡并且T1结算)
+            $datas['service_charge_fee'] = round($datas['serviceChargeFee'] / 100, 2);
+        } else {//信用卡
+            $datas['service_charge_fee'] = round($datas['amount'] * $rate, 2);
+        }
+        switch ($data['cardType']) {
+            case 1:
+                $datas['card_type'] = 0;
+                break;
+            case 2:
+                $datas['card_type'] = 1;
+                break;
+        }
+        $datas['order_id'] = $data['orderId'];
+        $datas['rrn'] = $data['orderId'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
+        if ($data['payType'] == 1) {
+            if ($data['nfcMobilePayFlag'] == 1) {
+                $datas['fee_type'] = "YM";
+            } elseif ($data['nfcMobilePayFlag'] == 0) {
+                $datas['fee_type'] = "B";
+            }
+        } else {
+            $datas['fee_type'] = "Q";
+        }
+
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
 }

@@ -38,26 +38,25 @@ class Finance extends BaseController
 //        ]];
         $business = new FinanceBusiness();
 
-
         foreach ($data_array as $key => $data) {
             /**
              * 1.0判断是否走流量卡逻辑
              */
-//            if ($data['category'] == 3) {//走流量卡分润逻辑
-//                $data = array(
-//                    "posSn" => $data['pos_sn'],
-//                    "guaranteeCash" => 0,
-//                    "actTime" => date("Y-m-d H:i:s", time()),
-//                    "customerNo" =>$data['merchantid'],
-//                    "brandNo" => "8362899668",
-//                    "brandNoRelation" => "8360822033,8362899668",
-//                    "tran_time"       => $data['tran_time'],
-//                    "order_id"        => $data['order_id']
-//                );
-//                $business->operating_split($data);
-//            }
+            if ($data['category'] == 3) {//走流量卡分润逻辑
+                $data = array(
+                    "posSn" => $data['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" =>$data['merchantid'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time"       => $data['tran_time'],
+                    "order_id"        => $data['order_id']
+                );
+                $business->operating_split($data);
+            }
             /**
-             * 1.1判断是否走代扣逻辑
+             * 1.1判断是否走代扣逻辑(云POS)
              */
             if ($data['category'] == 2) {
                 $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
@@ -70,7 +69,7 @@ class Finance extends BaseController
                 }
                 return $result;
             }
-            die;
+
             /**
              * 2.0 取数据表字段
              */
