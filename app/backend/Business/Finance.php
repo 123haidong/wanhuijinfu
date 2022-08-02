@@ -666,5 +666,155 @@ class Finance extends FinanceBase
         }
     }
 
+    /**
+     * 公排奖励（排号领取奖励）
+     * @param $affiliation 机构ID
+     * @param $cumulative 机构未加当前交易的金额
+     * @param $amount 机构当前交易金额
+     * @return bool
+     */
+    public function male_reward($affiliation)
+    {
+        //1.根据机构ID查询该机构是否开启了公排
+        $institutions = $this->getInstitutions($affiliation);
+        $cumulative = $institutions['cumulative'];
+        $male = $this->getMaleLine($affiliation);
+        $count = array();
+        if ($male) {
+            if ($male['model_id'] == 1) {//开启了公排模式
+
+                //1.1判断是否设定条件
+//                if ($male['reward_conditions'] == 1) {//没有条件
+                //2.计算出本次交易是否给与排号返现
+                //2.1计算未加交易之前的返现排位数
+//                    $male_last = $cumulative / $male['cashback_amount'];
+                $male_last = Db::name('male_line_water')->where(['affiliation' => $affiliation])->whereIn('state_id', [2, 3])->count();
+
+                //2.2计算加交易之后的返现排位数
+                $male_now = $cumulative / $male['cashback_amount'];
+                //2.3计算本次交易是否触发排位返现
+                $count_male = $male_now - $male_last;
+                if ($count_male >= 1) {//当前交易触发了排位返现
+                    //改变该机构排位流水（条件：1：当前机构2：排位中3：改变一个并且按照条件的第一条数据）
+                    try {
+                        $male_water = Db::name('male_line_water')->where(['affiliation' => $affiliation, 'state_id' => 1])->field('id')->order('id asc')->find();
+                        //2.4操作记录公排流水
+                        $re = Db::name('male_line_water')->where('id', $male_water['id'])->update(array('state_id' => 2, 'receive_time' => time()));
+                    } catch (\Exception $e) {
+                        return false;
+                    }
+                }
+//                } else {//有条件
+//                    //2.查询是否满足条件
+//                    //2.1查询到需要返现的商户ID
+//                    $male_water = Db::name('male_line_water')->where(['affiliation' => $affiliation, 'state_id' => 1])->field('id,merchants_id,pos_sn')->order('id asc')->find();
+//                    //2.2根据商户Id查询近两个月该商户的交易金额
+//                    $years = date('Y', time());
+//                    $years_last_month = date('Ym', time());
+//                    $years_last_month = $this->years_month[$years_last_month];//当月
+//                    $years_last_two_month = date('Ym', strtotime("-1 month"));
+//                    $years_last_two_month = $this->years_month[$years_last_two_month];//上月
+//
+//                    //2.3上月该商户累计交易金额
+//                    $last_month_amount = Db::name('pos_years_' . $years)->where(['pos_sn' => $male_water['pos_sn']])->find();
+//
+//                    $conditions_amount = intval($last_month_amount[$years_last_month]) + intval($last_month_amount[$years_last_two_month]);//近两个月的交易金额总和
+//                    if (intval($conditions_amount) > 10000) {//符合条件
+//                        //3.1计算未加交易之前的返现排位数
+//                        $male_last = $cumulative / $male['cashback_amount'];
+//                        var_dump(intval($male_last));
+//                        //3.2计算加交易之后的返现排位数
+//                        $male_now = ($cumulative + $amount) / $male['cashback_amount'];
+//                        var_dump(intval($male_now));
+//                        //3.3计算本次交易是否触发排位返现
+//                        $count_male = intval($male_now) - intval($male_last);
+//                        var_dump($count_male);
+//                        die;
+//                        if ($count_male >= 1) {//当前交易触发了排位返现
+//                            //改变该机构排位流水（条件：1：当前机构2：排位中3：改变一个并且按照条件的第一条数据）
+//                            $re = Db::name('male_line_water')->where('id', $male_water['id'])->update(array('state_id' => 2, 'receive_time' => time()));
+//                        }
+//                    } else {//该商户绑定的
+//                        $re = Db::name('male_line_water')->where('id', $male_water['id'])->update(array('state_id' => 4, 'receive_time' => time()));
+//                    }
+//                }
+            }
+        }
+    }
+
+    /**
+     *公排模式（取号）
+     */
+    public function male_line($merchants_id, $affiliation, $pos_sn)
+    {
+        //1.根据机构ID查询该机构是否开启了公排
+        $male = $this->getMaleLine($affiliation);
+        $count = array();
+        if ($male) {
+            if ($male['model_id'] == 1) {//开启了公排模式
+                if ($male['active_object'] == 2) {//非白银用户
+                    //根据商户ID查寻出用户等级
+                    $merchants = Db::name('merchants')->where(['id' => $merchants_id])->field('level')->find();
+                    if ($merchants['level'] == 1) {
+                        return true;
+                    }
+                }
+                //2.根据SN查询该SN的公排次数
+                $count = Db::name('pos')->where(['pos_sn' => $pos_sn])->field('daily_number,month_number,daily_amount,month_amount')->find();
+                //3.计算截至当前当日获取的总排位数量
+                $count_receive = intval($count['daily_amount'] / $male['turnover']);//取出整数位
+                //4.查询出当日已经领取的排位数量
+                $today = date("Ymd", time());
+                $month = date("Ym", time());
+                $already_count_receive = Db::name('male_line_water')->where(['pos_sn' => $pos_sn, 'today' => $today])->count();
+                //5.计算出此次交易可以增加公排次数(当日)
+                $to_receive = $count_receive - $already_count_receive;
+                //6.取出当月和当天剩余名额的最小值
+                $min_value = min($count['month_number'], $count['daily_number']);
+                //6.1计算出此次交易的增加的公排数是否大于最小的公排数
+                $difference_value = $to_receive - $min_value;
+
+                if ($difference_value > 0) {
+                    $to_receive = $min_value;
+                }
+                if ($to_receive > 0) {
+                    //7.给用户增加排位数量
+                    for ($i = 1; $i < $to_receive + 1; $i++) {
+                        //查询出当前机构的最靠前排位号码
+                        $qualifying = Db::name('male_line_water')->where(['affiliation' => $affiliation])->count();
+                        $now_qualifying = $qualifying + 1;
+
+//                        //启动事务
+//                        Db::startTrans();
+//                        try {
+                        $counts = 0;
+                        //7.1操作POS表减掉用户的当日和当月次数减一
+                        $counts = Db::name('pos')->where(['pos_sn' => $pos_sn, 'daily_number' => ['>', 0], 'month_number' => ['>', 0]])->count();
+                        if ($counts > 0) {
+                            $re["1"] = Db::name('pos')->where(['pos_sn' => $pos_sn, 'daily_number' => ['>', 0]])->setDec('daily_number');
+                            $re["2"] = Db::name('pos')->where(['pos_sn' => $pos_sn, 'month_number' => ['>', 0]])->setDec('month_number');
+                            //7.2操作记录公排流水
+                            $re["3"] = Db::name('male_line_water')->insert(['affiliation' => $affiliation, 'reward_price' => $male['cashback'], 'merchants_id' => $merchants_id, 'pos_sn' => $pos_sn, 'today' => $today, 'month' => $month, 'add_time' => time(), 'sort' => $now_qualifying]);
+                        }
+//                            var_dump($re);
+//                            die;
+//                            if (in_array(0, $re)) {
+//                                Db::rollback();
+//                                return false;
+//                            } else {
+//                                // 提交事务
+//                                Db::commit();
+//                            }
+//                        } catch (\Exception $e) {
+//                            // 回滚事务
+//                            Db::rollback();
+//                            return false;
+//                        }
+                    }
+                }
+            }
+        }
+    }
+
 
 }

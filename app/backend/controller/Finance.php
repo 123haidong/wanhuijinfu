@@ -130,6 +130,20 @@ class Finance extends BaseController
                  */
                 $business->operationFenRunTwo($pos, $data, $hierarchy, $partner);
             }
+
+            /**
+             * 公排奖励
+             */
+            if ($data['cardType'] != 0) {
+                $business->male_reward($pos['affiliation']);
+            }
+            /**
+             * 公排排名
+             */
+            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
+            if ($is_binding != 0) {//机器绑定了商户
+                $business->male_line($pos['merchants_id'], $pos['affiliation'], $pos['pos_sn']);
+            }
         }
     }
 

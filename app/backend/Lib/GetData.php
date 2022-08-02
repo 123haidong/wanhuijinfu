@@ -21,6 +21,7 @@ class GetData
             $datas[$key]['service_charge_fee'] = $value['amount'] - round((float)$value['settleAmount'] / 100, 2);
             $datas[$key]['card_type'] = $value['cardType'];
             $datas[$key]['order_id'] = $value['rrn'];
+            $datas[$key]['rrn'] = $value['rrn'];
             $datas[$key]['pos_sn'] = $value['termSn'];
             $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
@@ -53,6 +54,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['orderId'];
+        $datas['rrn'] = $data['orderId'];
         $datas['pos_sn'] = $data['posCode'];
         $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
         $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
@@ -109,6 +111,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['ordId'];
+        $datas['rrn'] = $data['ordId'];
         $datas['pos_sn'] = $data['devId'];
         $datas['merchantid'] = $data['merchId'];
         $datas['merchant_name'] = $data['merchName'];
@@ -185,7 +188,7 @@ class GetData
         if ($data['IsCutCard'] == 1) {//流量卡
             $datas['category'] = 3;
         }
-
+        $datas['rrn'] = $data['OrderNumber'];
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
         $data_array[0] = $datas;
@@ -204,6 +207,7 @@ class GetData
         $brush = [];
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['flowId'];
+        $brush['rrn'] = $data['flowId'];
         $brush['merchantid'] = $data['customerNo'];
         $brush['tran_time'] = $data['createTime'];
         $brush['amount'] = $data['amount'];
@@ -288,6 +292,7 @@ class GetData
         $data = json_decode($data, true);
         //Epay 数据转为乐刷数据
         $brush['order_id'] = $data['tradeNumber'];
+        $brush['rrn'] = $data['tradeNumber'];
         $brush['merchantid'] = $data['mercNum'];
         $brush['tran_time'] = date('Y-m-d H:i:s', $data['tradeTime'] / 1000);
         $brush['amount'] = $data['money'] / 100;
@@ -340,6 +345,7 @@ class GetData
         $datas['pos_sn'] = $data['sn'];
         $datas['merchantid'] = $data['merNo'];
         $datas['order_id'] = $data['serial'];
+        $datas['rrn'] = $data['serial'];
         $datas['merchant_name'] = $data['merName'];
         if ($data['isYsf'] == 1) {
             $datas['fee_type'] = "YM";
@@ -393,6 +399,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['order_id'];
+        $datas['rrn'] = $data['order_id'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchantid'] = $data['merch_no'];
         $datas['merchant_name'] = " ";
@@ -422,6 +429,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['orderCode'];
+        $datas['rrn'] = $data['orderCode'];
         $datas['pos_sn'] = $data['posCode'];
         $datas['merchantid'] = $data['customerNo'];
         $datas['merchant_name'] = $data['merchantName'];
@@ -474,6 +482,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['agentOrderId'];
+        $datas['rrn'] = $data['agentOrderId'];
         $datas['pos_sn'] = $data['tusn'];
         $datas['merchantid'] = $data['memberNo'];
         $datas['merchant_name'] = $data['realName'];
@@ -518,6 +527,7 @@ class GetData
             $datas['fee_type'] = "YM";
         }
         $datas['order_id'] = $data['order_no'];
+        $datas['rrn'] = $data['order_no'];
         $datas['pos_sn'] = $data['masn'];
         $datas['merchantid'] = $data['merc_id'];
         $datas['merchant_name'] = $data['merc_name'];
@@ -556,6 +566,7 @@ class GetData
                 break;
         }
         $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['TUSN'];
         $datas['merchantid'] = $data['customerNo'];
         $datas['merchant_name'] = $data['customerName'];
@@ -607,6 +618,7 @@ class GetData
         }
 
         $datas['order_id'] = $data['order_no'];
+
         $datas['rrn'] = $data['order_no'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchant_name'] = $data['chl_merchant_name'];
@@ -652,6 +664,7 @@ class GetData
             $datas['fee_type'] = "B";
         }
         $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['sn'];
         $datas['merchant_name'] = $data['payMerchantName'];
         $datas['merchantid'] = $data['payMerchantCode'];
@@ -692,6 +705,7 @@ class GetData
             $data['ProductType'] = "T";
         }
         $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['posSn'];
         $datas['merchant_name'] =  " ";
         $datas['merchantid'] = $data['customerNo'];

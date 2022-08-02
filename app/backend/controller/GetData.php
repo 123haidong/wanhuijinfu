@@ -200,11 +200,11 @@ class GetData extends Finance
         //验签操作
 //        if ($signs[1] == $data_key) {//验签成功
 
-            if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
-                // 这里需要加控制，
-                $result = "000004";
-                return $result;
-            }
+        if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
+            // 这里需要加控制，
+            $result = "000004";
+            return $result;
+        }
 //            //这里处理用户逻辑
 //            try {
 //                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
@@ -221,22 +221,23 @@ class GetData extends Finance
 ////                    $res = $this->operating_split($traffics);
 //                }
 
-                $lib = new GetDataLib();
-                $wait_data = $lib->dataElectricSilver($datas);
-                $this->uploadflashdata($wait_data);
+        $lib = new GetDataLib();
+        $wait_data = $lib->dataElectricSilver($datas);
+        $this->uploadflashdata($wait_data);
 //            } catch (\Exception $e) {
 //                $result = "000003";
 //                return $result;
 //            }
-            $result = "success";
+        $result = "success";
 //        } else {
 //            $result = "000002";
 //        }
         return $result;
     }
 
-    public function arrayToJson(){
-        $data =  array (
+    public function arrayToJson()
+    {
+        $data = array(
             'AliFee' => '0.0038',
             'CloudCreditFee' => '0.0038',
             'CloudDebitFee' => '0.0038',
@@ -297,20 +298,20 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-        if ($signs[1] == $data_key) {//验签成功
+//        if ($signs[1] == $data_key) {//验签成功
 //            //这里处理用户逻辑
-            try {
-                //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['customer_no' => $datas['MemberCode'],'rate'=>$datas['CreditFee'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "000003";
-                return $result;
-            }
-            $result = "success";
-        } else {
-            $result = "000002";
+        try {
+            //1.SN表记录商户名和商户编号
+            Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'creditcard_rate' => $datas['CreditFee'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "000003";
+            return $result;
         }
+        $result = "success";
+//        } else {
+//            $result = "000002";
+//        }
         return $result;
     }
 
