@@ -410,6 +410,7 @@ class GetData
         $datas['merchant_name'] = " ";
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
+        $datas['category'] = 1;
         $data_wait[0] = $datas;
         return $data_wait;
     }
@@ -430,7 +431,7 @@ class GetData
                 $datas['card_type'] = 0;
                 break;
             case 2:
-                $datas['CardType'] = 1;
+                $datas['card_type'] = 1;
                 break;
         }
         $datas['order_id'] = $data['orderCode'];
@@ -440,6 +441,7 @@ class GetData
         $datas['merchant_name'] = $data['merchantName'];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
+        $datas['category'] = 1;
         if ($data['smallTranFlag'] == 1 && $data['nfcMobilePayFlag'] == 1) {
             $datas['fee_type'] = "YM";
         } else {
@@ -493,6 +495,7 @@ class GetData
         $datas['merchant_name'] = $data['realName'];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
+        $datas['category'] = 1;
         if ($data['orderStatus'] == 'SUCCESS') {
             $data_wait[0] = $datas;
             return $data_wait;

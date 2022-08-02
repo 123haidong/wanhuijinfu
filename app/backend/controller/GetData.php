@@ -861,7 +861,7 @@ class GetData extends Finance
 
 
     /**
-     *易收贝数据通知
+     *易收呗数据通知
      * @return bool|\think\response\Json
      */
     public function getEasyData()
@@ -879,7 +879,7 @@ class GetData extends Finance
             }
             //这里处理用户逻辑
             $lib = new GetDataLib();
-            $datas = $lib->dataEasyAccept($data);
+            $datas = $lib->dataEasyAccept($wait_data);
             $this->uploadflashdata($datas);
             $result['code'] = "0000";
         } catch (\Exception $e) {
@@ -891,7 +891,7 @@ class GetData extends Finance
     }
 
     /**
-     * 接收青岛互通数据
+     * 接收直连483互通数据
      * @return bool|\think\response\Json
      */
     public function eachOtherDataConversion()
@@ -913,19 +913,19 @@ class GetData extends Finance
         }
 //            //这里处理用户逻辑
         try {
-            if (isset($data['tran_sim'])) {
+//            if (isset($data['tran_sim'])) {
+//                $lib = new GetDataLib();
+//                $datas = $lib->eachOtherDataConversion($data);
+//                $this->uploadflashdata($datas);
+//                $result['ret_code'] = "0";
+//                $result['ret_msge'] = "接收成功";
+//            } else {
                 $lib = new GetDataLib();
                 $datas = $lib->eachOtherDataConversion($data);
                 $this->uploadflashdata($datas);
                 $result['ret_code'] = "0";
                 $result['ret_msge'] = "接收成功";
-            } else {
-                $lib = new GetDataLib();
-                $datas = $lib->eachOtherDataConversion($data);
-                $this->uploadflashdata($datas);
-                $result['ret_code'] = "0";
-                $result['ret_msge'] = "接收成功";
-            }
+//            }
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result['ret_code'] = "01";
