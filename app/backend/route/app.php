@@ -31,3 +31,65 @@ Route::post('finance/:func','backend/Finance/:func');
  * getData
  */
 Route::post('getData/:func','backend/GetData/:func');
+
+/**
+ * 数据接收
+ */
+//畅捷
+Route::post('getdata', 'backend/GetData/getChangjie');
+
+//快钱
+Route::post('getdatas', 'backend/GetData/getQuick');
+//乐刷
+Route::post('getDataBrush', 'backend/GetData/getDataBrush');
+//电银
+Route::post('getElectricSilverData', 'backend/GetData/getElectricSilverData');
+//青岛互通
+Route::post('getEachOtherData', 'backend/GetData/eachOtherDataConversion');
+//汇付
+Route::post('getRemittanceData', 'backend/GetData/getGenTongData');
+//易收贝
+Route::post('getEasyAcceptData', 'backend/GetData/getEasyData');
+//嘉联
+Route::post('getJiaLianData', 'backend/GetData/getJiaLianData');
+//合利宝
+Route::post('zyb-dist/dist/getTreasureData', 'backend/GetData/getTreasureData');
+
+/**
+ * 云获筹
+ */
+//接收数据
+Route::post('getCloudData', 'backend/GetData/getCloudData');
+////申请扣费
+//Route::post('cloudgain/applyWithholding', 'backend/GetData/getChangjie');
+////申请扣费
+//Route::post('cloudgain/depositApply', 'backend/GetData/getChangjie');
+//
+////首页
+//Route::post('cloudgain/index', 'backend/GetData/getChangjie');
+
+
+//时时绑机
+//Route::post('allTime', 'backend/GetData/getChangjie');
+//时时数据推送
+Route::post('uploadAllTime', 'backend/GetData/getAllTimeData');
+//联动通知
+Route::post('linkage/getData', 'backend/GetData/getLinkageData');
+
+/**
+ * 收付呗通知
+ */
+Route::post('receipts/getData', 'backend/GetData/getReceiptsData');
+//Route::post('receipts/getTraffic', 'backend/GetData/getChangjie');
+
+//Epay
+Route::post('getDataEpay', 'backend/GetData/getDataEpay');
+
+//Route::post('getTrafficEpay', 'backend/GetData/getChangjie');
+//Route::post('bindingEpay', 'backend/GetData/getChangjie');
+//Route::post('uploadbrushdata', 'backend/GetData/getChangjie');
+/**
+ * 乐榕付
+ */
+Route::post('getHappyPayData', 'backend/GetData/getHappyPayData');
+//Route::post('bindingHappyPay', 'backend/GetData/getChangjie');
