@@ -22,10 +22,10 @@ Route::get('hello/:name', 'index/hello');
  */
 Route::post('qiniu/:func','api/Qiniu/:func');
 
-/**
- * finance
- */
-Route::post('finance/:func','backend/Finance/:func');
+///**
+// * finance
+// */
+//Route::post('finance/:func','backend/Finance/:func');
 
 /**
  * getData
