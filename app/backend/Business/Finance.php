@@ -655,7 +655,11 @@ class Finance extends FinanceBase
         }
     }
 
-
+    private $code = array(
+        "Y01" => ['time'=>15,'amount'=>36],
+        "Y02" => ['time'=>15,'amount'=>48],
+        "Y03" => ['time'=>15,'amount'=>60],
+    );
     /**
      * 云POS申请代扣（单条）
      * @return array|bool|float|int|mixed|\stdClass|string|\think\response\Json|null
@@ -685,9 +689,9 @@ class Finance extends FinanceBase
         } else {//成功
             $pos = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->count();
             if ($pos) {//存在，修改数据
-                Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->update(['card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'update_time' => date("Y-m-d H:i:s")]);
+                $list = Db::name('withholding_yunpos')->where('pos_id', $data['pos_id'])->update(['card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'update_time' => date("Y-m-d H:i:s")]);
             } else {//不存在，添加数据
-                Db::name('withholding_yunpos')->insert(['adminuser_id' => $data['adminuser_id'], 'pos_id' => $data['pos_id'], 'pos_sn' => $data['pos_sn'], 'card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'add_time' => date("Y-m-d H:i:s")]);
+                $list = Db::name('withholding_yunpos')->insert(['adminuser_id' => $data['adminuser_id'], 'pos_id' => $data['pos_id'], 'pos_sn' => $data['pos_sn'], 'card_money' => $data['amount'], 'flow_time' => $data['flow_time'], 'add_time' => date("Y-m-d H:i:s")]);
             }
             return true;
         }

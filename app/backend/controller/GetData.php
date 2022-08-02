@@ -791,37 +791,23 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-        if ($sign == $data['sign']) {//验签成功
+//        if ($sign == $data['sign']) {//验签成功
 
 //            //这里处理用户逻辑
-            try {
-                if ($data['is_first'] == '2' || $data['is_first'] == 2) {
-                    //1.4.操作流量卡分成
-                    $traffics = array(
-                        "posSn" => $data['masn'],
-                        "guaranteeCash" => $data['frozen_money'],
-                        "actTime" => date("Y-m-d H:i:s", time()),
-                        "customerNo" => $data['merc_id'],
-                        "brandNo" => "8362899668",
-                        "brandNoRelation" => "8360822033,8362899668"
-                    );
-                    $traffics = json_encode($traffics);
-//                        $res = $this->operating_split($traffics);
-                } else {
-                    $lib = new GetDataLib();
-                    $datas = $lib->dataConversion($data);
-                    $this->uploadflashdata($datas);
-                }
-                $result = "success";
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "false";
-                return $result;
-            }
-
-        } else {
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->dataConversion($data);
+            $this->uploadflashdata($datas);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
             $result = "false";
+            return $result;
         }
+
+//        } else {
+//            $result = "false";
+//        }
         return $result;
     }
 
