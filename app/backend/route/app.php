@@ -97,7 +97,7 @@ Route::post('getHappyPayData', 'backend/GetData/getHappyPayData');
 /**
  * 直连
  */
-Route::post('getData/eachOtherDataConversion', 'backend/GetData/eachOtherDataConversion');
+Route::post('eachOtherDataConversion', 'backend/GetData/eachOtherDataConversion');
 /**
  * 杉德
  */
