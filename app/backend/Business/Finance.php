@@ -75,9 +75,10 @@ class Finance extends FinanceBase
     {
         $years = date("Y");
         $update = [];
+        $update['merchants_name'] = $data['merchant_name'];
         if ($pos['state_id'] == 1) {//修改cj_pos表：取三方推送的商户名称、商户编号字段修改cj_pos表的merchants_name、customer_no字段（字段不为空的不修改），同时state_id变为2已激活，deal_month为当前日期，act_time为交易时间
             $update['customer_no'] = $data['merchantid'];
-            $update['merchants_name'] = $data['merchant_name'];
+
             $update['deal_month'] = date("Y_m");
             $pos['act_time'] = $update['act_time'] = time();
             $update['state_id'] = 2;
