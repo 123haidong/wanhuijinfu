@@ -105,7 +105,7 @@ Route::post('getData/getChineseFirData', 'backend/GetData/getChineseFirData');
 /**
  * 汇付
  */
-Route::post('getData/getGenTongData', 'backend/GetData/getGenTongData');
+Route::post('getGenTongData', 'backend/GetData/getGenTongData');
 /**
  * Epay
  */
