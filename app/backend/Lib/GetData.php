@@ -639,7 +639,7 @@ class GetData
         $datas['category'] = 1;
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if ($data['tran_sim'] == 1) {
+        if (isset($data['tran_sim']) && $data['tran_sim'] == 1) {
             $datas['category'] = 3;
         }
 
