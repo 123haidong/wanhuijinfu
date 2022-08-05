@@ -111,6 +111,11 @@ Route::post('getGenTongData', 'backend/GetData/getGenTongData');
  */
 Route::post('getData/getDataEpay', 'backend/GetData/getDataEpay');
 
+/**
+ * 海科
+ */
+Route::post('getData/getDataHeiko', 'backend/GetData/getDataHeiko');
+
 
 /**
  * 电银绑机通知
