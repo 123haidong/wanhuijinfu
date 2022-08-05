@@ -110,3 +110,9 @@ Route::post('getGenTongData', 'backend/GetData/getGenTongData');
  * Epay
  */
 Route::post('getData/getDataEpay', 'backend/GetData/getDataEpay');
+
+
+/**
+ * 电银绑机通知
+ */
+Route::post('terminalBinding', 'backend/GetData/terminalBinding');
