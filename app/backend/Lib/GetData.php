@@ -369,7 +369,7 @@ class GetData
         }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if (isset($data['noSettleType'])&& $data['noSettleType'] == "00") {
+        if (isset($data['noSettleType']) && $data['noSettleType'] == "00") {
             $datas['category'] = 3;
         }
         $data_wait[0] = $datas;
@@ -776,6 +776,44 @@ class GetData
             $datas['fee_type'] = "Q";
         }
 
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
+     * 海科数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataHeiko($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = date('Y-m-d H:i:s');
+        $datas['amount'] = $data['txnAmt'];
+        $datas['service_charge_fee'] = round($datas['mercFeeAmt'] / 100, 2);
+        switch ($data['crdFlg']) {
+            case "00":
+                $datas['card_type'] = 0;
+                break;
+            case "01" || "02" || "03":
+                $datas['card_type'] = 1;
+                break;
+        }
+        $datas['order_id'] = $data['orderId'];
+        $datas['rrn'] = $data['logNo'];
+        $datas['pos_sn'] = $data['snNo'];
+        $datas['merchantid'] = isset($data['agtMercId']) ? $data['agtMercId'] : "";
+        $datas['merchant_name'] = isset($data['agtMercNm']) ? $data['agtMercNm'] : "";
+        if ($data['txnCd'] == "CARDPAY" || $data['txnCd'] == "VIPPAY") {
+            $datas['fee_type'] = "B";
+        } else {
+            $datas['fee_type'] = "Q";
+        }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;

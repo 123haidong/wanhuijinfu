@@ -308,15 +308,15 @@ class GetData extends Finance
         //验签操作
         if ($signs[1] == $data_key) {//验签成功
 //            //这里处理用户逻辑
-        try {
-            //1.SN表记录商户名和商户编号
-            Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'telephone' => $datas['MobileNumber'], 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "000003";
-            return $result;
-        }
-        $result = "success";
+            try {
+                //1.SN表记录商户名和商户编号
+                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'telephone' => $datas['MobileNumber'], 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result = "000003";
+                return $result;
+            }
+            $result = "success";
         } else {
             $result = "000002";
         }
@@ -924,11 +924,11 @@ class GetData extends Finance
 //                $result['ret_code'] = "0";
 //                $result['ret_msge'] = "接收成功";
 //            } else {
-                $lib = new GetDataLib();
-                $datas = $lib->eachOtherDataConversion($data);
-                $this->uploadflashdata($datas);
-                $result['ret_code'] = "0";
-                $result['ret_msge'] = "接收成功";
+            $lib = new GetDataLib();
+            $datas = $lib->eachOtherDataConversion($data);
+            $this->uploadflashdata($datas);
+            $result['ret_code'] = "0";
+            $result['ret_msge'] = "接收成功";
 //            }
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -1023,6 +1023,39 @@ class GetData extends Finance
 //                $result = "000003";
 //                return $result;
 //            }
+        }
+        $result = "000000";
+        return $result;
+    }
+
+
+    /**
+     * 海科heiko
+     * @return string
+     */
+    public function getDataHeiko()
+    {
+        //获取三方的数据
+        Log::record('getDataHeiko');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $business = new GetDataBusiness();
+        Log::record($data);
+        $datas = json_decode($data, true);
+        if (!isset($datas['txnAmt']) || !isset($datas['mercFeeAmt']) || !isset($datas['mercId']) || !isset($datas['mercNm']) || !isset($datas['snNo']) || $datas['crdFlg'] == " " || isset($datas['txnCd'])) {
+            // 这里需要加控制，
+            $result = "000004";
+            return $result;
+        }
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataHeiko($datas);
+            $res = $this->uploadflashdata($wait_data);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "000003";
+            return $result;
         }
         $result = "000000";
         return $result;
