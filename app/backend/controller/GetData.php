@@ -304,7 +304,6 @@ class GetData extends Finance
             $result = "000004";
             return $result;
         }
-        var_dump($datas);
 
         //验签操作
         if ($signs[1] == $data_key) {//验签成功
