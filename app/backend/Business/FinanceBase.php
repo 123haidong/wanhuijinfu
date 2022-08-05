@@ -349,7 +349,7 @@ class FinanceBase
             $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $income)->update();
             $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
             $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
-            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type'=>$pos['receive_type'],'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
 //            var_dump($re);
 //            die;
 //            //任意一个表写入失败都会抛出异常：
@@ -842,7 +842,7 @@ class FinanceBase
             $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
             $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $incomes)->update();
             $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $incomes)->update();
-            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type'=>$pos['receive_type'],'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
             //任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
                 Db::rollback();
