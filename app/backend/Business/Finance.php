@@ -412,6 +412,7 @@ class Finance extends FinanceBase
             $merchants_vip = Db::name("rules")->where(array('institutions_id' => $pos['affiliation'], 'level' => 1))->field('level_fenrun')->find();
             $their_earnings = $data['amount'] / 10000 * $merchants_vip['level_fenrun'];
             if ($their_earnings > 0.01 && $their_earnings < 100) {
+                $their_earnings = floor($their_earnings*100)/100;
                 //1.5操作商户分润
                 if ($this->operation_fenrun($pos, $their_earnings, $data)) {
                     return true;
@@ -475,6 +476,7 @@ class Finance extends FinanceBase
         }
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
+            $their_earnings = floor($their_earnings*100)/100;
             //根据用户的等级得到层级和层级分润参数
             if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun) === false) {
                 return false;
@@ -514,6 +516,7 @@ class Finance extends FinanceBase
                         if ($time_difference > 30 && $pos['act_time'] > 0) {
                             $type_fenrun = $this->optimizing($value);
                         }
+                        $superior_earnings = floor($superior_earnings*100)/100;
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
                     }
                 }

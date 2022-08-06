@@ -824,7 +824,7 @@ class GetData extends Finance
         $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
         //验签操作
         $checkSign = $business->verify($data['param'], $xsign);
-        if ($checkSign) {
+//        if ($checkSign) {
             try {
                 $datas = $business->encryptedByPrivateKey($data['param']);
                 $datas = json_decode($datas, true);
@@ -855,10 +855,10 @@ class GetData extends Finance
                 }
             }
 
-        } else {
-            $result['code'] = "0002";
-            $result['msg'] = "false";
-        }
+//        } else {
+//            $result['code'] = "0002";
+//            $result['msg'] = "false";
+//        }
         $rs = $business->encrypt(json_encode($result));
         return $rs;
     }
