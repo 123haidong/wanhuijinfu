@@ -1045,16 +1045,21 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         Log::record($data);
         $datas = json_decode($data, true);
-        if (!isset($datas['txnAmt']) || !isset($datas['mercFeeAmt']) || !isset($datas['mercId']) || !isset($datas['mercNm']) || !isset($datas['snNo']) || $datas['crdFlg'] == " " || isset($datas['txnCd'])) {
-            // 这里需要加控制，
-            $result = "000004";
-            return $result;
-        }
+        $datas = json_decode($datas['jsonData'],true);
+        $datas = json_decode($datas['orderDataList'],true);
+
+//
+//        if (!isset($datas[0]['txnAmt']) || !isset($datas[0]['mercFeeAmt']) || !isset($datas[0]['mercId']) || !isset($datas[0]['mercNm']) || !isset($datas[0]['snNo']) || $datas[0]['crdFlg'] == " " || isset($datas[0]['txnCd'])) {
+//            // 这里需要加控制，
+//            $result = "000004";
+//            return $result;
+//        }
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataHeiko($datas);
+            $wait_data = $lib->dataHeiko($datas[0]);
             $res = $this->uploadflashdata($wait_data);
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "000003";

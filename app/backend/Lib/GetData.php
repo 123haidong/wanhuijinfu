@@ -795,7 +795,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = date('Y-m-d H:i:s');
         $datas['amount'] = $data['txnAmt'];
-        $datas['service_charge_fee'] = round($datas['mercFeeAmt'] / 100, 2);
+        $datas['service_charge_fee'] = round($data['mercFeeAmt'] / 100, 2);
         switch ($data['crdFlg']) {
             case "00":
                 $datas['card_type'] = 0;
@@ -804,8 +804,8 @@ class GetData
                 $datas['card_type'] = 1;
                 break;
         }
-        $datas['order_id'] = $data['orderId'];
-        $datas['rrn'] = $data['logNo'];
+        $datas['order_id'] = $data['logNo'];
+        $datas['rrn'] = $data['logNo'].date('Ymdhis');
         $datas['pos_sn'] = $data['snNo'];
         $datas['merchantid'] = isset($data['agtMercId']) ? $data['agtMercId'] : "";
         $datas['merchant_name'] = isset($data['agtMercNm']) ? $data['agtMercNm'] : "";

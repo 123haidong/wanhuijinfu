@@ -114,7 +114,7 @@ Route::post('getData/getDataEpay', 'backend/GetData/getDataEpay');
 /**
  * 海科
  */
-Route::post('getData/getDataHeiko', 'backend/GetData/getDataHeiko');
+Route::post('getDataHeiko', 'backend/GetData/getDataHeiko');
 
 
 /**
