@@ -783,23 +783,24 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-//        if ($sign == $data['sign']) {//验签成功
+        if ($sign == $data['sign']) {//验签成功
 
 //            //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->dataConversion($data);
-            $this->uploadflashdata($datas);
-            $result = "success";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "false";
-            return $result;
-        }
+            try {
+                $lib = new GetDataLib();
+                $datas = $lib->dataConversion($data);
 
-//        } else {
-//            $result = "false";
-//        }
+                $this->uploadflashdata($datas);
+                $result = "success";
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result = "false";
+                return $result;
+            }
+
+        } else {
+            $result = "false";
+        }
         return $result;
     }
 
@@ -809,7 +810,7 @@ class GetData extends Finance
      */
     public function getAllTimeData()
     {
-        Log::record('getConversionData');
+        Log::record('getAllTimeData');
         //获取三方的数据
         $data = file_get_contents('php://input');
         $business = new GetDataBusiness();
@@ -824,7 +825,7 @@ class GetData extends Finance
         $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
         //验签操作
         $checkSign = $business->verify($data['param'], $xsign);
-//        if ($checkSign) {
+        if ($checkSign) {
             try {
                 $datas = $business->encryptedByPrivateKey($data['param']);
                 $datas = json_decode($datas, true);
@@ -855,10 +856,11 @@ class GetData extends Finance
                 }
             }
 
-//        } else {
-//            $result['code'] = "0002";
-//            $result['msg'] = "false";
-//        }
+        } else {
+            $result['code'] = "0002";
+            $result['msg'] = "false";
+        }
+
         $rs = $business->encrypt(json_encode($result));
         return $rs;
     }

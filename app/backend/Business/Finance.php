@@ -232,7 +232,7 @@ class Finance extends FinanceBase
     public function actCashOne($pos, $data, $hierarchy)
     {
         $hierarchy = array_reverse($hierarchy);
-
+        $active = [];
         if ($pos['state_cash'] == 1 || $pos['state_cash'] == 5) {
             foreach ($hierarchy as $keys => $values) {
                 if ($values == 0) {
@@ -248,7 +248,7 @@ class Finance extends FinanceBase
             }
         }
         $type_style = 2;//激活操作
-        if ($pos['state_cash'] == 1) {
+        if (!empty($active) && $pos['state_cash'] == 1) {
             if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
                 if (intval((time() - $pos['act_time']) / 86400) <= 30) {
                     $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
