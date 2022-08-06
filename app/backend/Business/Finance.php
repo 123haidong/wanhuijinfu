@@ -57,7 +57,6 @@ class Finance extends FinanceBase
         }
         $res = Db::name('deal_flow_' . $month)->insertAll($insert);
         return $res;
-
     }
 
     /**

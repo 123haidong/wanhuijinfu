@@ -926,6 +926,7 @@ class GetData extends Finance
 //            } else {
             $lib = new GetDataLib();
             $datas = $lib->eachOtherDataConversion($data);
+
             $this->uploadflashdata($datas);
             $result['ret_code'] = "0";
             $result['ret_msge'] = "接收成功";

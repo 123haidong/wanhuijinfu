@@ -632,7 +632,7 @@ class GetData
 
         $datas['order_id'] = $data['order_no'];
 
-        $datas['rrn'] = $data['order_no'];
+        $datas['rrn'] = $data['pos_sn'].$data['host_time'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchant_name'] = $data['chl_merchant_name'];
         $datas['merchantid'] = $data['chl_merchant_no'];
