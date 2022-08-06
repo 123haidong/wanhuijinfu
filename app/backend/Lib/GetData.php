@@ -630,7 +630,7 @@ class GetData
             $datas['fee_type'] = "B";
         }
 
-        $datas['order_id'] = $data['order_no'];
+        $datas['order_id'] = $data['pos_sn'].$data['host_date'].$data['host_time'];
 
         $datas['rrn'] = $data['pos_sn'].$data['host_date'].$data['host_time'];
         $datas['pos_sn'] = $data['pos_sn'];
