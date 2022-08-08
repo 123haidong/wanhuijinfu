@@ -310,7 +310,8 @@ class GetData extends Finance
 //            //这里处理用户逻辑
             try {
                 //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['state_id' => 2, 'telephone' => $datas['MobileNumber'], 'act_time' => time(), 'deal_month' => date('Y_m'), 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['telephone' => $datas['MobileNumber'], 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+
             } catch (\Exception $e) {
                 // 这里需要加控制，
                 $result = "000003";
