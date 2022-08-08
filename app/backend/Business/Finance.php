@@ -564,6 +564,18 @@ class Finance extends FinanceBase
             $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
             $uniqueness = date("Ymdhis", strtotime($data['tran_time']));
             $unique = substr($uniqueness, -8) . $data['order_id'];
+
+
+            //如果查询不到该台机器那么直接返回错误
+            if (!$pos || $pos['traffic_state_id'] == 2|| $pos['traffic_state_id'] == 3) {
+                return false;
+            } else {
+                //查询用户角色
+                $role = Db::name("partner")->where(array('id' => $pos['partner_id']))->field('role_id')->find();
+                $data['goods_id'] = $pos['goods_id'];
+                $data['partner_id'] = $pos['partner_id'];
+            }
+
             if ($pos['receive_type'] != 11) {
                 $apply['investment'] = $pos['investment'];
                 $apply['affiliation'] = $pos['affiliation'];
@@ -577,16 +589,6 @@ class Finance extends FinanceBase
                 $apply['pos_sn'] = $pos['pos_sn'];
                 $apply['rrn'] = $unique;
                 Db::name('traffic_withholding_water')->insert($apply);
-            }
-
-            //如果查询不到该台机器那么直接返回错误
-            if (!$pos || $pos['traffic_state_id'] == 2) {
-                return false;
-            } else {
-                //查询用户角色
-                $role = Db::name("partner")->where(array('id' => $pos['partner_id']))->field('role_id')->find();
-                $data['goods_id'] = $pos['goods_id'];
-                $data['partner_id'] = $pos['partner_id'];
             }
 
             if ($role['role_id'] == 5 || $role['role_id'] == 8) {
