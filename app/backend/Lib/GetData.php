@@ -716,7 +716,7 @@ class GetData
         }
 
         if ($data['settleMethod'] == "E") {
-            $data['ProductType'] = "T";
+            $datas['fee_type'] = "T";
         }
         $datas['order_id'] = $data['orderNo'];
         $datas['rrn'] = $data['orderNo'];
