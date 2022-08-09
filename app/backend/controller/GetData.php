@@ -570,8 +570,7 @@ class GetData extends Finance
             return json_encode($result);
         }
 
-
-//        try {
+        try {
             if ($datas['status'] == 0) {
                 if ($datas['msgType'] == 'H007') {
                     //这里处理用户逻辑
@@ -583,12 +582,12 @@ class GetData extends Finance
             }
             $result['code'] = "0000";
             $result['rpid'] = $data['rpid'];
-//        } catch (\Exception $e) {
-//            //抓取到错误信息，直接返回
-//            // 这里需要加控制，
-//            $result['code'] = "0002";
-//            $result['rpid'] = $data['rpid'];
-//        }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "0002";
+            $result['rpid'] = $data['rpid'];
+        }
 
         return json_encode($result);
     }
@@ -670,11 +669,11 @@ class GetData extends Finance
         Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
         try {
-//            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
-//                // 这里需要加控制，
-//                $result = "0004";
-//                return $result;
-//            }
+            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
+                // 这里需要加控制，
+                $result = "0004";
+                return $result;
+            }
             //这里处理用户逻辑
             $lib = new GetDataLib();
             $datas = $lib->dataReceipts($wait_data);

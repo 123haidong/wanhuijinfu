@@ -172,6 +172,7 @@ class FinanceBase
                         break;
                     }
                     $cash = 0;
+
                     $superior_cash = $this->getActivateCashback($v, $pos['goods_id']);//用户上级的返现值
                     $instead_cash = $this->getActivateCashback($hierarchy[$k + 1], $pos['goods_id']);
                     if ($type_style == 2) {
