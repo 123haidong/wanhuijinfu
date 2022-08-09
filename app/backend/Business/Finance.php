@@ -75,8 +75,10 @@ class Finance extends FinanceBase
         $years = date("Y");
         $update = [];
         if ($pos['state_id'] == 1) {//修改cj_pos表：取三方推送的商户名称、商户编号字段修改cj_pos表的merchants_name、customer_no字段（字段不为空的不修改），同时state_id变为2已激活，deal_month为当前日期，act_time为交易时间
-            $update['customer_no'] = $data['merchantid'];
-            $update['merchants_name'] = $data['merchant_name'];
+            if ($pos['merchants_name'] == ""||$pos['merchants_name'] == " " ){
+                $update['customer_no'] = $data['merchantid'];
+                $update['merchants_name'] = $data['merchant_name'];
+            }
             $update['deal_month'] = date("Y_m");
             $pos['act_time'] = $update['act_time'] = time();
             $update['state_id'] = 2;
@@ -249,8 +251,9 @@ class Finance extends FinanceBase
         }
         $type_style = 2;//激活操作
         if (!empty($active) && $pos['state_cash'] == 1 && $active['act_money'] > 1) {
+
             if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
-                if (intval((time() - $pos['act_time']) / 86400) <= 30) {
+                if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
                     $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
                 } else {
                     Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
@@ -327,7 +330,7 @@ class Finance extends FinanceBase
                 //激活返现
                 $type_style = 1;
                 if ((float)$pos['pos_volume'] >= (float)$active['freeze']) {
-                    if (intval((time() - $pos['act_time']) / 86400) <= 30) {
+                    if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
                         $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id']);
                     } else {
                         Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活

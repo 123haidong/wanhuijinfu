@@ -426,13 +426,9 @@ class GetData
         $datas['tran_time'] = $data['tradeDate'];
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['tradeRate'] / 10000);
-        switch ($data['cardType']) {
-            case 0:
-                $datas['card_type'] = 0;
-                break;
-            case 2:
-                $datas['card_type'] = 1;
-                break;
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == 0){
+            $datas['card_type'] = 0;
         }
         $datas['order_id'] = $data['orderCode'];
         $datas['rrn'] = $data['orderCode'];
@@ -442,7 +438,7 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        if ($data['smallTranFlag'] == 1 && $data['nfcMobilePayFlag'] == 1) {
+        if ($data['smallTranFlag'] == 1) {
             $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
@@ -450,12 +446,9 @@ class GetData
         if ($data['payType'] == 1 || $data['payType'] == 2 || $data['payType'] == 5) {
             $datas['fee_type'] = "Q";
         }
-        if ($data['cardType'] == 0 || $data['cardType'] == 2) {
-            $data_wait[0] = $datas;
-            return $data_wait;
-        } else {
-            return false;
-        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
     }
 
 
@@ -630,9 +623,9 @@ class GetData
             $datas['fee_type'] = "B";
         }
 
-        $datas['order_id'] = $data['pos_sn'].$data['host_date'].$data['host_time'];
+        $datas['order_id'] = $data['pos_sn'] . $data['host_date'] . $data['host_time'];
 
-        $datas['rrn'] = $data['pos_sn'].$data['host_date'].$data['host_time'];
+        $datas['rrn'] = $data['pos_sn'] . $data['host_date'] . $data['host_time'];
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchant_name'] = $data['chl_merchant_name'];
         $datas['merchantid'] = $data['chl_merchant_no'];
@@ -790,34 +783,36 @@ class GetData
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
-    public function dataHeiko($data)
+    public function dataHeiko($datas)
     {
-        $datas = [];
-        $datas['tran_time'] = date('Y-m-d H:i:s');
-        $datas['amount'] = $data['txnAmt'];
-        $datas['service_charge_fee'] = round($data['mercFeeAmt'] / 100, 2);
-        switch ($data['crdFlg']) {
-            case "00":
-                $datas['card_type'] = 0;
-                break;
-            case "01" || "02" || "03":
-                $datas['card_type'] = 1;
-                break;
+
+        foreach ($datas as $key => $data) {
+            $data_array[$key]['tran_time'] = date('Y-m-d H:i:s');
+            $data_array[$key]['amount'] = $data['txnAmt'];
+            $data_array[$key]['service_charge_fee'] = round($data['mercFeeAmt'] / 100, 2);
+            switch ($data['crdFlg']) {
+                case "00":
+                    $data_array[$key]['card_type'] = 0;
+                    break;
+                case "01" || "02" || "03":
+                    $data_array[$key]['card_type'] = 1;
+                    break;
+            }
+            $data_array[$key]['order_id'] = $data['logNo'];
+            $data_array[$key]['rrn'] = $data['logNo'] . date('Ymdhis');
+            $data_array[$key]['pos_sn'] = $data['snNo'];
+            $data_array[$key]['merchantid'] = isset($data['agtMercId']) ? $data['agtMercId'] : "";
+            $data_array[$key]['merchant_name'] = isset($data['agtMercNm']) ? $data['agtMercNm'] : "";
+            if ($data['txnCd'] == "CARDPAY" || $data['txnCd'] == "VIPPAY") {
+                $data_array[$key]['fee_type'] = "B";
+            } else {
+                $data_array[$key]['fee_type'] = "Q";
+            }
+            $data_array[$key]['sys_resp_code'] = "success";
+            $data_array[$key]['traceno'] = "";
+            $data_array[$key]['category'] = 1;
         }
-        $datas['order_id'] = $data['logNo'];
-        $datas['rrn'] = $data['logNo'].date('Ymdhis');
-        $datas['pos_sn'] = $data['snNo'];
-        $datas['merchantid'] = isset($data['agtMercId']) ? $data['agtMercId'] : "";
-        $datas['merchant_name'] = isset($data['agtMercNm']) ? $data['agtMercNm'] : "";
-        if ($data['txnCd'] == "CARDPAY" || $data['txnCd'] == "VIPPAY") {
-            $datas['fee_type'] = "B";
-        } else {
-            $datas['fee_type'] = "Q";
-        }
-        $datas['sys_resp_code'] = "success";
-        $datas['traceno'] = "";
-        $datas['category'] = 1;
-        $data_wait[0] = $datas;
+        $data_wait = $data_array;
         return $data_wait;
 
     }

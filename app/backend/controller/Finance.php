@@ -105,7 +105,7 @@ class Finance extends BaseController
             /**
              * 5.0修改SN表
              */
-            $business->updatePos($pos, $data, $hierarchy);//(这里为了覆盖累计交易金额)
+            $pos = $business->updatePos($pos, $data, $hierarchy);//(这里为了覆盖累计交易金额)
             /**
              * 6.0统计交易和激活
              */
