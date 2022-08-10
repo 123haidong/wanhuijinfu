@@ -195,8 +195,13 @@ class GetData
         $datas['rrn'] = $data['OrderNumber'];
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
-        $data_array[0] = $datas;
-        return $data_array;
+        if ($data['TradeType'] != '55'){
+            $data_array[0] = $datas;
+            return $data_array;
+        }else{
+            return false;
+        }
+
 
     }
 
@@ -614,13 +619,18 @@ class GetData
         $datas['service_charge_fee'] = $data['addi_amount'];
         if ($data['card_type'] == 1) {
             $datas['card_type'] = 0;
-        } else {
+        }else {
             $datas['card_type'] = 1;
         }
-        if ($data['trans_type'] == 185 || $data['trans_type'] == 287) {
+        if ($data['trans_type'] == 185 || $data['trans_type'] == 287 && $data['amnount']<1000) {
             $datas['fee_type'] = "Q";
         } else {
-            $datas['fee_type'] = "B";
+            if ($data['card_type'] == 5 && $data['amnount']<1000){
+                $datas['fee_type'] = "YM";
+            }else{
+                $datas['fee_type'] = "B";
+            }
+
         }
 
         $datas['order_id'] = $data['pos_sn'] . $data['host_date'] . $data['host_time'];
