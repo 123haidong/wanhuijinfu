@@ -79,7 +79,7 @@ class Finance extends FinanceBase
                 $update['customer_no'] = $data['merchantid'];
                 $update['merchants_name'] = $data['merchant_name'];
             }
-            $update['deal_month'] = date("Y_m");
+            $update['deal_month'] = date("Y-m");
             $pos['act_time'] = $update['act_time'] = time();
             $update['state_id'] = 2;
         }
@@ -161,15 +161,15 @@ class Finance extends FinanceBase
             if ($day_count > 0) {//月总统计数据存在
                 if ($value == $pos['partner_id']) {//直属用户
                     if ($pos['state_id'] == 1) {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation')->Inc('proprietary_activation')->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number')->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation',1)->Inc('proprietary_activation',1)->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number',1)->update();
                     } else {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number')->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number',1)->update();
                     }
                 } else {//上级用户
                     if ($pos['state_id'] == 1) {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation')->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation',1)->Inc('trading', $data['amount'])->Inc('trading_number',1)->update();
                     } else {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('trading_number',1)->update();
                     }
                 }
             } else {//月总统计数据不存在
