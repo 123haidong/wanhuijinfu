@@ -1052,12 +1052,6 @@ class GetData extends Finance
         $extSeqId = $datas['extSeqId'];
         $datas = json_decode($datas['orderDataList'],true);
 
-
-//        if (!isset($datas[0]['txnAmt']) || !isset($datas[0]['mercFeeAmt']) || !isset($datas[0]['mercId']) || !isset($datas[0]['mercNm']) || !isset($datas[0]['snNo']) || $datas[0]['crdFlg'] == " " || isset($datas[0]['txnCd'])) {
-//            // 这里需要加控制，
-//            $result = "000004";
-//            return $result;
-//        }
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
@@ -1069,6 +1063,6 @@ class GetData extends Finance
 //            $result = "000003";
             return "false".$extSeqId;
         }
-        return "RECV_ORD_ID_".$extSeqId;;
+        return "RECV_ORD_ID_".$extSeqId;
     }
 }
