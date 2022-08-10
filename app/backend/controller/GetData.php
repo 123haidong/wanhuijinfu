@@ -1043,19 +1043,13 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         $data = urldecode($data);
         $data_json_one = explode('&',$data);
+        $data_json_two = explode('=',$data_json_one[0]);
 
-        var_dump($data_json_one);
-        die;
-
-        Log::record($data);
+        Log::record($data_json_two);
         $business = new GetDataBusiness();
-        Log::record($data);
-        $datas = json_decode($data, true);
-
-        $datas = json_decode($datas['jsonData'],true);
+        $datas = json_decode($data_json_two[1],true);
         $datas = json_decode($datas['orderDataList'],true);
 
-//
 //        if (!isset($datas[0]['txnAmt']) || !isset($datas[0]['mercFeeAmt']) || !isset($datas[0]['mercId']) || !isset($datas[0]['mercNm']) || !isset($datas[0]['snNo']) || $datas[0]['crdFlg'] == " " || isset($datas[0]['txnCd'])) {
 //            // 这里需要加控制，
 //            $result = "000004";

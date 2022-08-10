@@ -438,7 +438,7 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        if ($data['smallTranFlag'] == 1) {
+        if ($data['nfcMobilePayFlag'] == 1) {
             $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
