@@ -1041,6 +1041,7 @@ class GetData extends Finance
         //获取三方的数据
         Log::record('getDataHeiko');
         $data = file_get_contents('php://input');
+        Log::record($data);
         $data = urldecode($data);
         $data_json_one = explode('&',$data);
         $data_json_two = explode('=',$data_json_one[0]);
