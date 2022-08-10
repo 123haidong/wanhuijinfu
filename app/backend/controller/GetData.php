@@ -1059,8 +1059,7 @@ class GetData extends Finance
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataHeiko($datas);
-            var_dump($wait_data);
-            die;
+
             $res = $this->uploadflashdata($wait_data);
 
         } catch (\Exception $e) {
