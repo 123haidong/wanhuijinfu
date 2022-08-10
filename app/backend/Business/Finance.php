@@ -95,6 +95,7 @@ class Finance extends FinanceBase
             }
             //002、pos_volume累计交易增加该金额
             $update['pos_volume'] = $pos['pos_volume'] + $data['amount'];
+            $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
             $years_month = date('m', strtotime($data['tran_time']));
             $years_month = $this->years_month[$years_month];
             $count = Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->count();
@@ -109,7 +110,7 @@ class Finance extends FinanceBase
                 Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
             }
         }
-        $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
+
         $pos['pos_volume'] = $pos['pos_volume'] + $data['amount'];
         return $pos;
     }
