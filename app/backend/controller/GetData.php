@@ -1069,8 +1069,5 @@ class GetData extends Finance
         }
         $result = "000000";
         return $result;
-
     }
-
-
 }
