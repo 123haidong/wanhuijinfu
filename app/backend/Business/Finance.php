@@ -517,6 +517,7 @@ class Finance extends FinanceBase
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
                         //查看数据是否需要优化
+                        $type_fenrun = 2;
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
                             $type_fenrun = $this->optimizing($value);
                         }
