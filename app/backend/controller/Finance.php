@@ -147,7 +147,6 @@ class Finance extends BaseController
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
             }
-//            die;
 
 //            /**
 //             * 公排奖励
@@ -155,13 +154,13 @@ class Finance extends BaseController
 //            if ($data['card_type'] != 0) {
 //                $business->male_reward($pos['affiliation']);
 //            }
-//            /**
-//             * 公排排名
-//             */
-//            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
-//            if ($is_binding != 0) {//机器绑定了商户
-//                $business->male_line($pos['merchants_id'], $pos['affiliation'], $pos['pos_sn']);
-//            }
+            /**
+             * 公排排名
+             */
+            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
+            if ($is_binding != 0) {//机器绑定了商户
+                $business->male_line($pos);
+            }
         }
     }
 
