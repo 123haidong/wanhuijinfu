@@ -964,7 +964,7 @@ class GetData extends Finance
             return json_encode($result);
         }
 
-//        try {
+        try {
 //            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
 //                // 这里需要加控制，
 //                $result['code'] = "0002";
@@ -978,12 +978,12 @@ class GetData extends Finance
                 $result['code'] = "0000";
                 $result['msg'] = "处理成功";
 //            }
-//        } catch (\Exception $e) {
-//            //抓取到错误信息，直接返回
-//            // 这里需要加控制，
-//            $result['code'] = "0003";
-//            $result['msg'] = "false";
-//        }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "0003";
+            $result['msg'] = "false";
+        }
         return json_encode($result);
     }
 
