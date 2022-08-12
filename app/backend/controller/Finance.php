@@ -36,9 +36,13 @@ class Finance extends BaseController
 //            'traceno' => "41454",
 //            'category' => 2,
 //        ]];
+
         $business = new FinanceBusiness();
 
         foreach ($data_array as $key => $data) {
+            if ($data['amount'] > 100000){
+                return false;
+            }
             /**
              * 1.0判断是否走流量卡逻辑
              */
