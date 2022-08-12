@@ -75,7 +75,7 @@ class Finance extends FinanceBase
         $years = date("Y");
         $update = [];
         if ($pos['state_id'] == 1) {//修改cj_pos表：取三方推送的商户名称、商户编号字段修改cj_pos表的merchants_name、customer_no字段（字段不为空的不修改），同时state_id变为2已激活，deal_month为当前日期，act_time为交易时间
-            if ($pos['merchants_name'] == ""||$pos['merchants_name'] == " " ){
+            if ($pos['merchants_name'] == "" || $pos['merchants_name'] == " ") {
                 $update['customer_no'] = $data['merchantid'];
                 $update['merchants_name'] = $data['merchant_name'];
             }
@@ -161,15 +161,15 @@ class Finance extends FinanceBase
             if ($day_count > 0) {//月总统计数据存在
                 if ($value == $pos['partner_id']) {//直属用户
                     if ($pos['state_id'] == 1) {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation',1)->Inc('proprietary_activation',1)->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number',1)->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation', 1)->Inc('proprietary_activation', 1)->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
                     } else {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number',1)->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
                     }
                 } else {//上级用户
                     if ($pos['state_id'] == 1) {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation',1)->Inc('trading', $data['amount'])->Inc('trading_number',1)->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation', 1)->Inc('trading', $data['amount'])->Inc('trading_number', 1)->update();
                     } else {
-                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('trading_number',1)->update();
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('trading_number', 1)->update();
                     }
                 }
             } else {//月总统计数据不存在
@@ -177,9 +177,13 @@ class Finance extends FinanceBase
                 $update_day['superior_id'] = $superior_id;
                 $update_day['trading_number'] = 1;
                 $update_day['partner_id'] = $value;
-                $update_day['activation'] = 1;
+                if ($pos['state_id'] == 1) {
+                    $update_day['activation'] = 1;
+                }
                 if ($value == $pos['partner_id']) {
-                    $update_day['proprietary_activation'] = 1;
+                    if ($pos['state_id'] == 1) {
+                        $update_day['proprietary_activation'] = 1;
+                    }
                     $update_day['proprietary_trading'] = $data['amount'];
                     Db::name("agent_mcount_" . $month)->insert($update_day);
                 } else {
@@ -208,9 +212,14 @@ class Finance extends FinanceBase
                 $update_month['superior_id'] = $superior_id;
                 $update_month['trading_number'] = 1;
                 $update_month['partner_id'] = $value;
-                $update_month['activation'] = 1;
+                if ($pos['state_id'] == 1) {
+                    $update_month['activation'] = 1;
+                }
+
                 if ($value == $pos['partner_id']) {
-                    $update_month['proprietary_activation'] = 1;
+                    if ($pos['state_id'] == 1) {
+                        $update_month['proprietary_activation'] = 1;
+                    }
                     $update_month['proprietary_trading'] = $data['amount'];
                     Db::name("agent_mcount")->insert($update_month);
                 } else {
@@ -219,6 +228,123 @@ class Finance extends FinanceBase
             }
         }
     }
+
+
+    /**
+     * 统计交易和激活
+     * @param $pos
+     * @param $partner
+     * @param $data
+     * @param $hierarchy
+     * @return void
+     * @throws \think\Exception
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\PDOException
+     * @throws \think\exception\PDOException
+     */
+    public function statisticalTrading($pos, $partner, $data, $hierarchy)
+    {
+        $month = date("Ym");
+        $hierarchy = array_values($hierarchy);
+        //循环用户层级数组
+        $update_day = [];
+        $update_month = [];
+        $update_day['investment'] = $pos['investment'];
+        $update_day['affiliation'] = $pos['affiliation'];
+        $update_day['trading'] = $data['amount'];
+        $update_day['date'] = date("Ymd");
+        $update_day['add_time'] = date("Y-m-d H:i:s");
+
+        $update_month['investment'] = $pos['investment'];
+        $update_month['affiliation'] = $pos['affiliation'];
+        $update_month['trading'] = $data['amount'];
+        $update_month['month'] = $month;
+        $update_month['add_time'] = date("Y-m-d H:i:s");
+
+        foreach ($hierarchy as $key => $value) {
+            if ($value == 0) {
+                break;
+            }
+            if ($key == 0) {
+                $superior_id = 0;
+            } else {
+                $superior_id = $hierarchy[$key - 1];
+            }
+            $day_count = 0;
+            $month_count = 0;
+            $day_count = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->count();
+            if ($day_count > 0) {//月总统计数据存在
+                if ($value == $pos['partner_id']) {//直属用户
+                    if ($pos['state_id'] == 1) {
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation', 1)->Inc('proprietary_activation', 1)->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
+                    } else {
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
+                    }
+                } else {//上级用户
+                    if ($pos['state_id'] == 1) {
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation', 1)->Inc('trading', $data['amount'])->Inc('trading_number', 1)->update();
+                    } else {
+                        Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('trading_number', 1)->update();
+                    }
+                }
+            } else {//月总统计数据不存在
+                $update_day['user_level'] = $key + 1;
+                $update_day['superior_id'] = $superior_id;
+                $update_day['trading_number'] = 1;
+                $update_day['partner_id'] = $value;
+                if ($pos['state_id'] == 1) {
+                    $update_day['activation'] = 1;
+                }
+                if ($value == $pos['partner_id']) {
+                    if ($pos['state_id'] == 1) {
+                        $update_day['proprietary_activation'] = 1;
+                    }
+                    $update_day['proprietary_trading'] = $data['amount'];
+                    Db::name("agent_mcount_" . $month)->insert($update_day);
+                } else {
+                    Db::name("agent_mcount_" . $month)->insert($update_day);
+                }
+            }
+            //查看是否存在总统计数据
+            $month_count = Db::name("agent_mcount")->where(array('partner_id' => $value, 'month' => date("Ym")))->count();
+
+            if ($month_count > 0) {//总统计数据存在
+                if ($value == $pos['partner_id']) {//直属用户
+                    if ($pos['state_id'] == 1) {
+                        Db::name("agent_mcount")->where(array('partner_id' => $value, 'month' => $month))->Inc('activation')->Inc('proprietary_activation')->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number')->update();
+                    } else {
+                        Db::name("agent_mcount")->where(array('partner_id' => $value, 'month' => $month))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number')->update();
+                    }
+                } else {//上级用户
+                    if ($pos['state_id'] == 1) {
+                        Db::name("agent_mcount")->where(array('partner_id' => $value, 'month' => $month))->Inc('activation')->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+                    } else {
+
+                        Db::name("agent_mcount")->where(array('partner_id' => $value, 'month' => $month))->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+                    }
+                }
+            } else {//总统计数据不存在
+                $update_month['user_level'] = $key + 1;
+                $update_month['superior_id'] = $superior_id;
+                $update_month['trading_number'] = 1;
+                $update_month['partner_id'] = $value;
+                if ($pos['state_id'] == 1) {
+                    $update_month['activation'] = 1;
+                }
+
+                if ($value == $pos['partner_id']) {
+                    if ($pos['state_id'] == 1) {
+                        $update_month['proprietary_activation'] = 1;
+                    }
+                    $update_month['proprietary_trading'] = $data['amount'];
+                    Db::name("agent_mcount")->insert($update_month);
+                } else {
+                    Db::name("agent_mcount")->insert($update_month);
+                }
+            }
+        }
+    }
+
 
 
     /**
@@ -416,7 +542,7 @@ class Finance extends FinanceBase
             $merchants_vip = Db::name("rules")->where(array('institutions_id' => $pos['affiliation'], 'level' => 1))->field('level_fenrun')->find();
             $their_earnings = $data['amount'] / 10000 * $merchants_vip['level_fenrun'];
             if ($their_earnings > 0.01 && $their_earnings < 100) {
-                $their_earnings = floor($their_earnings*100)/100;
+                $their_earnings = floor($their_earnings * 100) / 100;
                 //1.5操作商户分润
                 if ($this->operation_fenrun($pos, $their_earnings, $data)) {
                     return true;
@@ -480,7 +606,7 @@ class Finance extends FinanceBase
         }
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
-            $their_earnings = floor($their_earnings*100)/100;
+            $their_earnings = floor($their_earnings * 100) / 100;
             //根据用户的等级得到层级和层级分润参数
             if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun) === false) {
                 return false;
@@ -521,7 +647,7 @@ class Finance extends FinanceBase
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
                             $type_fenrun = $this->optimizing($value);
                         }
-                        $superior_earnings = floor($superior_earnings*100)/100;
+                        $superior_earnings = floor($superior_earnings * 100) / 100;
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
                     }
                 }
@@ -572,7 +698,7 @@ class Finance extends FinanceBase
 
 
             //如果查询不到该台机器那么直接返回错误
-            if (!$pos || $pos['traffic_state_id'] == 2|| $pos['traffic_state_id'] == 3) {
+            if (!$pos || $pos['traffic_state_id'] == 2 || $pos['traffic_state_id'] == 3) {
                 return false;
             } else {
                 //查询用户角色
@@ -615,7 +741,7 @@ class Finance extends FinanceBase
                     }
                     //3.根据用户ID查询出用户的流量卡分成金额
                     $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
-                    if (!$active){
+                    if (!$active) {
                         continue;
                     }
                     if ($active && $active['traffic_cash'] > 0) {//如果分润大于等于0，跳出分润循环
@@ -640,14 +766,14 @@ class Finance extends FinanceBase
                         }
                         //根据上级用户的id查询出上级用户的结算比例和返现数据
                         $superior_active = $this->getActivateCashback($value, $pos['goods_id']);//返现成本
-                        if (!$superior_active){
+                        if (!$superior_active) {
                             continue;
                         }
                         //直属下级结算比例
                         $superior_earnings = 0;
                         $superior_settlement_value = 0;
                         $active_instead = $this->getActivateCashback($hierarchy[$key + 1], $pos['goods_id']);
-                        if (!$active_instead){
+                        if (!$active_instead) {
                             continue;
                         }
                         $lower_traffic_cash = $active_instead['traffic_cash'];//直属下级的流量卡分成
@@ -665,10 +791,11 @@ class Finance extends FinanceBase
     }
 
     private $code = array(
-        "Y01" => ['time'=>15,'amount'=>36],
-        "Y02" => ['time'=>15,'amount'=>48],
-        "Y03" => ['time'=>15,'amount'=>60],
+        "Y01" => ['time' => 15, 'amount' => 36],
+        "Y02" => ['time' => 15, 'amount' => 48],
+        "Y03" => ['time' => 15, 'amount' => 60],
     );
+
     /**
      * 云POS申请代扣（单条）
      * @return array|bool|float|int|mixed|\stdClass|string|\think\response\Json|null
