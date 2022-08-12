@@ -984,7 +984,8 @@ class GetData extends Finance
             $result['code'] = "0003";
             $result['msg'] = "false";
         }
-        return json_encode($result);
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
     }
 
 
