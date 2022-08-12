@@ -972,12 +972,11 @@ class GetData extends Finance
             } else {
                 //这里处理用户逻辑
                 $lib = new GetDataLib();
-                $datas = $lib->dataBestPay($data);
+                $datas = $lib->dataBestPay($datas);
                 $this->uploadflashdata($datas);
                 $result['code'] = "0000";
                 $result['msg'] = "处理成功";
             }
-
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
@@ -1043,14 +1042,14 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $data = urldecode($data);
-        $data_json_one = explode('&',$data);
-        $data_json_two = explode('=',$data_json_one[0]);
+        $data_json_one = explode('&', $data);
+        $data_json_two = explode('=', $data_json_one[0]);
 
         Log::record($data_json_two);
         $business = new GetDataBusiness();
-        $datas = json_decode($data_json_two[1],true);
+        $datas = json_decode($data_json_two[1], true);
         $extSeqId = $datas['extSeqId'];
-        $datas = json_decode($datas['orderDataList'],true);
+        $datas = json_decode($datas['orderDataList'], true);
 
         //这里处理用户逻辑
         try {
@@ -1061,8 +1060,8 @@ class GetData extends Finance
         } catch (\Exception $e) {
 //            // 这里需要加控制，
 //            $result = "000003";
-            return "false".$extSeqId;
+            return "false" . $extSeqId;
         }
-        return "RECV_ORD_ID_".$extSeqId;
+        return "RECV_ORD_ID_" . $extSeqId;
     }
 }

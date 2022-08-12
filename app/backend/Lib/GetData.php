@@ -812,7 +812,7 @@ class GetData
             $data_array[$key]['rrn'] = $data['logNo'] . date('Ymdhis');
             $data_array[$key]['pos_sn'] = $data['snNo'];
             $data_array[$key]['merchantid'] = isset($data['agtMercId']) ? $data['agtMercId'] : "";
-            $data_array[$key]['merchant_name'] = isset($data['agtMercNm']) ? $data['agtMercNm'] : "";
+            $data_array[$key]['merchant_name'] = isset($data['MercNm']) ? $data['MercNm'] : "";
             if ($data['txnCd'] == "CARDPAY" || $data['txnCd'] == "VIPPAY") {
                 $data_array[$key]['fee_type'] = "B";
             } else {

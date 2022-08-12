@@ -118,6 +118,11 @@ Route::post('getDataHeiko', 'backend/GetData/getDataHeiko');
 
 
 /**
+ * 联动优付
+ */
+Route::post('getBestPayData', 'backend/GetData/getBestPayData');
+
+/**
  * 电银绑机通知
  */
 Route::post('terminalBinding', 'backend/GetData/terminalBinding');
