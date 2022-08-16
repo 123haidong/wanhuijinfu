@@ -169,7 +169,7 @@ class GetData
             $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
 
-        if ($data['ProductType'] == 41 || $data['ProductType'] == 51 || $data['ProductType'] == 55 || $data['ProductType'] == 56 || $data['ProductType'] == 57 || $data['ProductType'] == 58) {
+        if ($data['ProductType'] == 41 || $data['ProductType'] == 51 || $data['ProductType'] == 55 || $data['ProductType'] == 56) {
             $datas['fee_type'] = "Q";
         } elseif ($data['ProductType'] == 100) {
             $datas['fee_type'] = "YM";
