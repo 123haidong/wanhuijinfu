@@ -195,12 +195,9 @@ class GetData
         $datas['rrn'] = $data['OrderNumber'];
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
-        if ($data['TradeType'] != '55'){
-            $data_array[0] = $datas;
-            return $data_array;
-        }else{
-            return false;
-        }
+
+        $data_array[0] = $datas;
+        return $data_array;
 
 
     }
@@ -371,7 +368,7 @@ class GetData
         $datas['category'] = 1;
         if ($data['msgType'] == "Y007") {
             $datas['category'] = 2;
-        }elseif($data['msgType'] == "S007"){
+        } elseif ($data['msgType'] == "S007") {
             $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";
@@ -432,7 +429,7 @@ class GetData
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['tradeRate'] / 10000);
         $datas['card_type'] = 1;
-        if ($data['cardType'] == 0){
+        if ($data['cardType'] == 0) {
             $datas['card_type'] = 0;
         }
         $datas['order_id'] = $data['orderCode'];
@@ -619,15 +616,15 @@ class GetData
         $datas['service_charge_fee'] = $data['addi_amount'];
         if ($data['card_type'] == 1) {
             $datas['card_type'] = 0;
-        }else {
+        } else {
             $datas['card_type'] = 1;
         }
-        if ($data['trans_type'] == 185 || $data['trans_type'] == 287 && $data['amnount']<1000) {
+        if ($data['trans_type'] == 185 || $data['trans_type'] == 287 && $data['amnount'] < 1000) {
             $datas['fee_type'] = "Q";
         } else {
-            if ($data['card_type'] == 5 && $data['amnount']<1000){
+            if ($data['card_type'] == 5 && $data['amnount'] < 1000) {
                 $datas['fee_type'] = "YM";
-            }else{
+            } else {
                 $datas['fee_type'] = "B";
             }
 
@@ -662,7 +659,7 @@ class GetData
         $datas = [];
 
         $datas['tran_time'] = $data['createTime'];
-        $datas['amount'] = $data['txnAmount'] /100;
+        $datas['amount'] = $data['txnAmount'] / 100;
         $datas['service_charge_fee'] = ($datas['amount'] * $data['txnRate']);
         switch ($data['cardType']) {
             case 1:

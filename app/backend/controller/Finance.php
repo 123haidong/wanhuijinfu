@@ -39,6 +39,7 @@ class Finance extends BaseController
 
         $business = new FinanceBusiness();
 
+
         foreach ($data_array as $key => $data) {
             if ($data['amount'] > 100000){
                 return false;
