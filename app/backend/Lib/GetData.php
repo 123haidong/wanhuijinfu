@@ -339,14 +339,19 @@ class GetData
         $datas['tran_time'] = $data['localDate'] . " " . $data['localTime'];
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['tradeCharges'] - $data['tradeChargesFj']) / 100;
-        switch ($data['cardType']) {
-            case 1:
-                $datas['card_type'] = 0;
-                break;
-            case 2:
-                $datas['card_type'] = 1;
-                break;
+        if (!isset($data['cardType'])){
+            $datas['card_type'] = 1;
+        }else{
+            switch ($data['cardType']) {
+                case 1:
+                    $datas['card_type'] = 0;
+                    break;
+                case 2:
+                    $datas['card_type'] = 1;
+                    break;
+            }
         }
+
 
         $datas['pos_sn'] = $data['sn'];
         $datas['merchantid'] = $data['merNo'];
