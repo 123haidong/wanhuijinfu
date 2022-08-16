@@ -81,8 +81,11 @@ class Finance extends BaseController
             //2.1查询POS表
             $pos = [];
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
-            if (!$pos || $pos['partner_id'] == "") {
-                continue;
+            if (!$pos) {
+                $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
+                if (!$pos || $pos['partner_id'] == ""){
+                    continue;
+                }
             }
             //2.2查询用户表
             $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
