@@ -371,12 +371,12 @@ class GetData
         $datas['category'] = 1;
         if ($data['msgType'] == "Y007") {
             $datas['category'] = 2;
+        }elseif($data['msgType'] == "S007"){
+            $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
-        if (isset($data['noSettleType']) && $data['noSettleType'] == "00") {
-            $datas['category'] = 3;
-        }
+
         $data_wait[0] = $datas;
         return $data_wait;
 
