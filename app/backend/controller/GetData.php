@@ -213,7 +213,7 @@ class GetData extends Finance
             return $result;
         }
 //            //这里处理用户逻辑
-            try {
+        try {
 //                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
 //                    //1.4.操作流量卡分成
 //                    $traffics = array(
@@ -228,13 +228,13 @@ class GetData extends Finance
 ////                    $res = $this->operating_split($traffics);
 //                }
 
-        $lib = new GetDataLib();
-        $wait_data = $lib->dataElectricSilver($datas);
-        $this->uploadflashdata($wait_data);
-            } catch (\Exception $e) {
-                $result = "000003";
-                return $result;
-            }
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataElectricSilver($datas);
+            $this->uploadflashdata($wait_data);
+        } catch (\Exception $e) {
+            $result = "000003";
+            return $result;
+        }
         $result = "success";
 //        } else {
 //            $result = "000002";
@@ -569,15 +569,12 @@ class GetData extends Finance
             $result['msg'] = "false";
             return json_encode($result);
         }
-
         try {
             if ($datas['status'] == 0) {
-                if ($datas['msgType'] == 'H007') {
-                    //这里处理用户逻辑
-                    $lib = new GetDataLib();
-                    $datas = $lib->dataLinkage($datas);
-                    $this->uploadflashdata($datas);
-                }
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataLinkage($datas);
+                $this->uploadflashdata($datas);
 
             }
             $result['code'] = "0000";
@@ -971,12 +968,12 @@ class GetData extends Finance
 //                $result['msg'] = "false";
 //
 //            } else {
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-                $datas = $lib->dataBestPay($datas);
-                $this->uploadflashdata($datas);
-                $result['code'] = "0000";
-                $result['msg'] = "处理成功";
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataBestPay($datas);
+            $this->uploadflashdata($datas);
+            $result['code'] = "0000";
+            $result['msg'] = "处理成功";
 //            }
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
