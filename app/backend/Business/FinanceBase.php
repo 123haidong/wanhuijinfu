@@ -461,7 +461,7 @@ class FinanceBase
 
     public function get_rules($id)
     {
-        $result = Db::name('adminuser_rule')->where('id', $id)->field('optimize_share_price')->find();
+        $result = Db::name('adminuser_rule')->where('adminuser_id', $id)->field('optimize_share_price')->find();
         return $result;
     }
 
