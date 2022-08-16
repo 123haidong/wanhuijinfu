@@ -573,10 +573,12 @@ class GetData extends Finance
             if ($datas['status'] == 0) {
                 //这里处理用户逻辑
                 $lib = new GetDataLib();
+
                 $datas = $lib->dataLinkage($datas);
                 $this->uploadflashdata($datas);
 
             }
+
             $result['code'] = "0000";
             $result['rpid'] = $data['rpid'];
         } catch (\Exception $e) {

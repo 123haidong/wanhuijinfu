@@ -364,8 +364,12 @@ class GetData
         } else {
             $datas['fee_type'] = "B";
         }
-        if ($data['payType'] == 2 || $data['payType'] == 3) {
-            $datas['fee_type'] = "Q";
+        if ($data['payType'] == 2 || $data['payType'] == 3 || $data['payType'] == 1) {
+            if ($data['payType'] == 1 && $datas['amount']>1000){
+                $datas['fee_type'] = "B";
+            }else{
+                $datas['fee_type'] = "Q";
+            }
         }
         if ($data['merRateType'] == 3) {
             $datas['fee_type'] = "T";
