@@ -41,9 +41,9 @@ class Finance extends BaseController
 
 
         foreach ($data_array as $key => $data) {
-            if ($data['amount'] > 100000){
-                return false;
-            }
+//            if ($data['amount'] > 100000){
+//                return false;
+//            }
             /**
              * 1.0判断是否走流量卡逻辑
              */
