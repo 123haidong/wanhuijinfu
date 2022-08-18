@@ -1047,7 +1047,7 @@ class GetData extends Finance
         $data_json_two = explode('=', $data_json_one[0]);
 
         Log::record($data_json_two);
-        $business = new GetDataBusiness();
+//        $business = new GetDataBusiness();
         $datas = json_decode($data_json_two[1], true);
         $extSeqId = $datas['extSeqId'];
         $datas = json_decode($datas['orderDataList'], true);
@@ -1061,8 +1061,8 @@ class GetData extends Finance
         } catch (\Exception $e) {
 //            // 这里需要加控制，
 //            $result = "000003";
-            return "false" . $extSeqId;
+            return json("false" . $extSeqId);
         }
-        return "RECV_ORD_ID_" . $extSeqId;
+        return json("RECV_ORD_ID_" . $extSeqId);
     }
 }
