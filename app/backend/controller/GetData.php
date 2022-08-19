@@ -1053,16 +1053,16 @@ class GetData extends Finance
         $datas = json_decode($datas['orderDataList'], true);
 
         //这里处理用户逻辑
-        try {
+//        try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataHeiko($datas);
             $res = $this->uploadflashdata($wait_data);
 
-        } catch (\Exception $e) {
-//            // 这里需要加控制，
-//            $result = "000003";
-            return json("false" . $extSeqId);
-        }
+//        } catch (\Exception $e) {
+////            // 这里需要加控制，
+////            $result = "000003";
+//            return json("false" . $extSeqId);
+//        }
         return json("RECV_ORD_ID_" . $extSeqId);
     }
 }
