@@ -666,23 +666,22 @@ class GetData
     public function dataBestPay($data)
     {
         $datas = [];
-
         $datas['tran_time'] = $data['createTime'];
         $datas['amount'] = $data['txnAmount'] / 100;
         $datas['service_charge_fee'] = ($datas['amount'] * $data['txnRate']);
-        switch ($data['cardType']) {
-            case 1:
-                $datas['card_type'] = 0;
-                break;
-            case 2:
-                $datas['card_type'] = 1;
-                break;
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == 1){
+            $datas['card_type'] = 0;
         }
 
         if ($data['transTypeInt'] == 3) {
             $datas['fee_type'] = "YM";
         } elseif ($data['transTypeInt'] == 2 || $data['transTypeInt'] == 4 || $data['transTypeInt'] == 5) {
-            $datas['fee_type'] = "Q";
+            if ($data['transTypeInt'] == 2 && $datas['amount']>1000){
+                $datas['fee_type'] = "B";
+            }else{
+                $datas['fee_type'] = "Q";
+            }
         } else {
             $datas['fee_type'] = "B";
         }
@@ -691,7 +690,15 @@ class GetData
         $datas['pos_sn'] = $data['sn'];
         $datas['merchant_name'] = $data['payMerchantName'];
         $datas['merchantid'] = $data['payMerchantCode'];
+
         $datas['category'] = 1;
+        if (isset($data['activeFee']) && $data['activeFee'] > 0){
+            $datas['category'] = 2;
+        }
+
+        if (isset($data['voucherFee']) && $data['voucherFee'] > 0){
+            $datas['category'] = 3;
+        }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $data_wait[0] = $datas;
