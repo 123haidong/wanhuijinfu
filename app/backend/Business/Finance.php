@@ -368,7 +368,7 @@ class Finance extends FinanceBase
                 }
                 //3.根据用户ID查询出用户的流量卡分成金额
                 $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
-                if ($active && $active['act_money'] > 1) {//如果分润大于等于0，跳出分润循环
+                if ($active && $active['act_money'] > 1) {//如果分润大于1，跳出分润循环
                     $active_cash = $active['act_money'];
                     $id = $values;//将当前用户的id作为此交易的直属。
                     break;

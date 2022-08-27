@@ -208,7 +208,7 @@ class FinanceBase
         $month = date("Y_m");
         if ($money > 0) {
             //启动事务
-            Db::startTrans();
+//            Db::startTrans();
             try {
                 //操作用户自己的账单
                 $re['t1'] = Db::name("partner")->where("id", $id)->Inc('actmoney', $money)->update();
@@ -219,18 +219,18 @@ class FinanceBase
                 } else {
                     $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 2, 'standard_time' => date("Y-m-d H:i:s", time())]);
                 }
-                if (isset($re)) {
-                    //任意一个表写入失败都会抛出异常：
-                    if (in_array(0, $re)) {
-                        Db::rollback();
-                    } else {
-                        // 提交事务
-                        Db::commit();
-                    }
-                }
+//                if (isset($re)) {
+//                    //任意一个表写入失败都会抛出异常：
+//                    if (in_array(0, $re)) {
+//                        Db::rollback();
+//                    } else {
+//                        // 提交事务
+//                        Db::commit();
+//                    }
+//                }
             } catch (Exception $e) {
                 // 回滚事务
-                Db::rollback();
+//                Db::rollback();
                 return false;
             }
         }
