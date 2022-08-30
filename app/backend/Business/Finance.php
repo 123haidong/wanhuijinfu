@@ -731,7 +731,7 @@ class Finance extends FinanceBase
                 Db::name("pos")->where("pos_sn", $data['posSn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
                 return true;
             }
-
+            $id_fenrun = $pos['partner_id'];
             if ($role['role_id'] == 3 || $role['role_id'] == 4) {
                 $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
                 $hierarchy = [];
@@ -756,6 +756,9 @@ class Finance extends FinanceBase
                     }
                 }
 
+                $hierarchy = [];
+                $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $id_fenrun))->field($filed)->find();
+                $hierarchy = array_values($hierarchy);
 
                 if (floatval($traffic_cash) > 0.01) {
                     //根据用户的等级得到层级和层级分润参数
