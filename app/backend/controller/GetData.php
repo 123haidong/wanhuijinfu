@@ -25,6 +25,7 @@ class GetData extends Finance
      */
     public function getChangjie()
     {
+
         Log::record("getChangjie");
         //获取三方的数据
         $data = file_get_contents('php://input');
@@ -107,25 +108,24 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         Log::record($data);
         $data = json_decode($data, true);
-
-        try {
-            $sign = $data['sign'];
-            $encryption = $data;
-            unset($encryption['dataList']);
-            $data_key = $business->sign($encryption);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "01";
-            $re['responseDesc'] = "通知失败";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-            $result = json_encode($re);
-            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-            return $result;
-        }
+//        try {
+//            $sign = $data['sign'];
+//            $encryption = $data;
+//            unset($encryption['dataList']);
+//            $data_key = $business->sign($encryption);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $re['configAgentId'] = $data['configAgentId'];
+//            $re['dataType'] = $data['dataType'];
+//            $re['revTime'] = $data['sendTime'];
+//            $re['responseCode'] = "01";
+//            $re['responseDesc'] = "通知失败";
+//            $re['sendBatchNo'] = $data['sendBatchNo'];
+//            $re['sign'] = $business->sign($re);
+//            $result = json_encode($re);
+//            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+//            return $result;
+//        }
         //验签操作
 //        if ($sign == $data_key) {//验签成功
             //这里处理用户逻辑
@@ -135,7 +135,13 @@ class GetData extends Finance
                 $lib = new GetDataLib();
                 $wait_data = $lib->dataChangjie($data);
                 $this->uploadflashdata($wait_data);
-
+                $re['configAgentId'] = $data['configAgentId'];
+                $re['dataType'] = $data['dataType'];
+                $re['revTime'] = $data['sendTime'];
+                $re['responseCode'] = "00";
+                $re['responseDesc'] = "通知成功";
+                $re['sendBatchNo'] = $data['sendBatchNo'];
+                $re['sign'] = $business->sign($re);
             } catch (\Exception $e) {
                 //这里需要加控制，
                 $re['configAgentId'] = $data['configAgentId'];
@@ -149,13 +155,7 @@ class GetData extends Finance
                 $result = iconv("UTF-8", "GBK//IGNORE", $result);
                 return $result;
             }
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "00";
-            $re['responseDesc'] = "通知成功";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
+
 //        } else {
 //            $re['configAgentId'] = $data['configAgentId'];
 //            $re['dataType'] = $data['dataType'];
