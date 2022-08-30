@@ -703,7 +703,7 @@ class Finance extends FinanceBase
 
 
             //如果查询不到该台机器那么直接返回错误
-            if (!$pos || $pos['traffic_state_id'] == 2 || $pos['traffic_state_id'] == 3) {
+            if (!$pos || $pos['traffic_state_id'] <> 1) {
                 return false;
             } else {
                 //查询用户角色
