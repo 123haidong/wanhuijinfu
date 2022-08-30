@@ -152,7 +152,7 @@ class GetData extends Finance
                 $re['responseDesc'] = "通知失败";
                 $re['sendBatchNo'] = $data['sendBatchNo'];
                 $re['sign'] = $business->sign($re);
-                $result = json_encode($re);
+                $result = json($re);
                 $result = iconv("UTF-8", "GBK//IGNORE", $result);
                 return $result;
             }
@@ -166,7 +166,7 @@ class GetData extends Finance
 //            $re['sendBatchNo'] = $data['sendBatchNo'];
 //            $re['sign'] = $business->sign($re);
 //        }
-        $result = json_encode($re);
+        $result = json($re);
         $result = iconv("UTF-8", "GBK//IGNORE", $result);
         return $result;
     }
