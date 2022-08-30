@@ -361,6 +361,7 @@ class Finance extends FinanceBase
     {
         $hierarchy = array_reverse($hierarchy);
         $active = [];
+        $id = $pos['partner_id'];
         if ($pos['state_cash'] == 1 || $pos['state_cash'] == 5) {
             foreach ($hierarchy as $keys => $values) {
                 if ($values == 0) {
@@ -374,23 +375,27 @@ class Finance extends FinanceBase
                     break;
                 }
             }
-        }
-        $type_style = 2;//激活操作
-        if (!empty($active) && $pos['state_cash'] == 1 && $active['act_money'] > 1) {
-
-            if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
-                if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
-                    $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
-                } else {
-                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
+            //2.2查询层级关系
+            $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+            $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $id))->field($filed)->find();
+            $hierarchy = array_reverse($hierarchy);
+            $type_style = 2;//激活操作
+            if (!empty($active) && $pos['state_cash'] == 1 && $active['act_money'] > 1) {
+                if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
+                    if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
+                        $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                    } else {
+                        Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
+                    }
                 }
-            }
-        } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
-            if ($data['category'] == 2) {
-                $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
-            }
+            } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
+                if ($data['category'] == 2) {
+                    $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
+                }
 
+            }
         }
+
 
     }
 
@@ -587,8 +592,8 @@ class Finance extends FinanceBase
             }
             //获取对应交易类型的结算成本
             $settlement_ratio = $this->get_settlement_ratio($values, $settlement, $data, $partner, $pos);
-
             $their_earnings = $this->get_fenrun($data['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
+
             if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
                 $id_fenrun = $values;//将当前用户的id作为此交易的直属。
                 break;
@@ -596,7 +601,6 @@ class Finance extends FinanceBase
                 unset($hierarchy[$keys]);
             }
         }
-
 
         $type_fenrun = 2;
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
@@ -612,7 +616,9 @@ class Finance extends FinanceBase
             }
         }
 
-        $hierarchy = array_reverse($hierarchy);
+        $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+        $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $id_fenrun))->field($filed)->find();
+        $hierarchy = array_values($hierarchy);
 
         if ($hierarchy) {
             foreach ($hierarchy as $key => $value) {
