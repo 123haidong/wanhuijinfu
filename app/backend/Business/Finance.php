@@ -766,7 +766,6 @@ class Finance extends FinanceBase
                         return false;
                     }
                 }
-                $hierarchy = array_reverse($hierarchy);
                 if ($hierarchy) {
                     foreach ($hierarchy as $key => $value) {
                         if ($hierarchy[$key + 1] == 0) {
