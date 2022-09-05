@@ -43,7 +43,9 @@ class Finance extends FinanceBase
     static public function addTransaction($pos, $data, $hierarchy)
     {
         $month = date("Y_m");
+        $result = Db::name('deal_flow')->insert(['partner_id'=>$pos['partner_id'],'pos_sn'=>$pos['pos_sn'],'order_id'=>$data['order_id'],'rrn'=>$data['rrn'],'amount'=>$data['amount'],'tran_time'=>$data['tran_time'],'add_time'=>time()]);
         $insert = [];
+
         //循环用户层级数组
         foreach ($hierarchy as $key => $value) {
             if ($value == 0) {

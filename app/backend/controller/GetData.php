@@ -239,7 +239,7 @@ class GetData extends Finance
 //        } else {
 //            $result = "000002";
 //        }
-        return $result;
+        return json($result);
     }
 
     public function arrayToJson()
