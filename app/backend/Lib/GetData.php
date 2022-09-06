@@ -339,9 +339,9 @@ class GetData
         $datas['tran_time'] = $data['localDate'] . " " . $data['localTime'];
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['tradeCharges'] - $data['tradeChargesFj']) / 100;
-        if (!isset($data['cardType'])){
+        if (!isset($data['cardType'])) {
             $datas['card_type'] = 1;
-        }else{
+        } else {
             switch ($data['cardType']) {
                 case 1:
                     $datas['card_type'] = 0;
@@ -365,9 +365,9 @@ class GetData
             $datas['fee_type'] = "B";
         }
         if ($data['payType'] == 2 || $data['payType'] == 3 || $data['payType'] == 1) {
-            if ($data['payType'] == 1 && $datas['amount']>1000){
+            if ($data['payType'] == 1 && $datas['amount'] > 1000) {
                 $datas['fee_type'] = "B";
-            }else{
+            } else {
                 $datas['fee_type'] = "Q";
             }
         }
@@ -670,19 +670,25 @@ class GetData
         $datas['amount'] = $data['txnAmount'] / 100;
         $datas['service_charge_fee'] = ($datas['amount'] * $data['txnRate']);
         $datas['card_type'] = 1;
-        if ($data['cardType'] == 1){
+        if ($data['cardType'] == 1) {
             $datas['card_type'] = 0;
         }
 
-        if ($data['transTypeInt'] == 3) {
+        if ($data['transTypeInt'] == 3 && $datas['amount'] <= 1000) {
             $datas['fee_type'] = "YM";
         } elseif ($data['transTypeInt'] == 2 || $data['transTypeInt'] == 4 || $data['transTypeInt'] == 5) {
-            if ($data['transTypeInt'] == 2 && $datas['amount']>1000){
+            if ($data['transTypeInt'] == 2 && $datas['amount'] > 1000) {
                 $datas['fee_type'] = "B";
-            }else{
+            } else {
                 $datas['fee_type'] = "Q";
             }
-        } else {
+        } elseif ($data['transTypeInt'] == 6 ){
+            if ($data['txnRate'] < 0.0051){
+                $datas['fee_type'] = "T";
+            }else{
+                $datas['fee_type'] = "B";
+            }
+        }else {
             $datas['fee_type'] = "B";
         }
         $datas['order_id'] = $data['orderNo'];
@@ -692,11 +698,11 @@ class GetData
         $datas['merchantid'] = $data['payMerchantCode'];
 
         $datas['category'] = 1;
-        if (isset($data['activeFee']) && $data['activeFee'] > 0){
+        if (isset($data['activeFee']) && $data['activeFee'] > 0) {
             $datas['category'] = 2;
         }
 
-        if (isset($data['voucherFee']) && $data['voucherFee'] > 0){
+        if (isset($data['voucherFee']) && $data['voucherFee'] > 0) {
             $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";
