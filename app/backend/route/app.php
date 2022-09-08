@@ -130,5 +130,5 @@ Route::post('terminalBinding', 'backend/GetData/terminalBinding');
 /**
  * 电银绑机通知
  */
-Route::post('getConstant', 'backend/GetData/getConstant');
+Route::post('dataConstant', 'backend/GetData/getConstant');
 

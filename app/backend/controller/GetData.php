@@ -680,7 +680,37 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $data = json_decode($data, true);
-
+        $data =
+            {
+                  "frooze_money": "0",
+  "settle_type": "2",
+  "trade_state": "1",
+  "request_type": "trader_back",
+  "batch_number": "800165",
+  "trade_time": "2022-08-22 13:51:19",
+  "frooze_type": 0,
+  "request_no": "IS1012050113734213632",
+  "back_code": "SUCCESS",
+  "switch_number": "000016",
+  "back_message": "推送成功",
+  "trade_order": "7729606116611474798392018412412",
+  "trade_card": "62177****4497",
+  "trade_rate": "0.50",
+  "rect_message": "成功",
+  "pos_sn": "00003102HFT962100000002",
+  "channel_no": "82354090",
+  "rect_code": "HFT000000",
+  "merchant_no": "883451659994628",
+  "trade_total": 25.00,
+  "card_type": "2",
+  "trade_method": "XIN_DEBIT_CARD",
+  "inputMode": "0",
+  "trade_usemon": 24.87,
+  "is_nfc": "false",
+  "trade_type": 2,
+  "mer_name": "李星刚测试",
+  "serid": "0"
+};
         try {
         //这里处理用户逻辑
         $lib = new GetDataLib();
