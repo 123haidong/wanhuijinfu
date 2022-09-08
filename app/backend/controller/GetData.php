@@ -678,7 +678,9 @@ class GetData extends Finance
         Log::record('getConstantData');
         //获取三方的数据
         $data = file_get_contents('php://input');
+        Log::record($data);
         $data = json_decode($data, true);
+
 //        try {
         //这里处理用户逻辑
         $lib = new GetDataLib();
