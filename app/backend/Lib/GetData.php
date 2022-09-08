@@ -66,7 +66,7 @@ class GetData
         $datas['order_id'] = $data['orderId'];
         $datas['rrn'] = $data['orderId'];
         $datas['pos_sn'] = $data['posCode'];
-        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchantid'] = isset($data['merchantId']) ? $data['merchantId'] : "";
         $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
 
         $datas['sys_resp_code'] = "success";
