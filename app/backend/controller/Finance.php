@@ -37,6 +37,7 @@ class Finance extends BaseController
 //            'category' => 2,
 //        ]];
 
+
         $business = new FinanceBusiness();
 
 
@@ -168,7 +169,7 @@ class Finance extends BaseController
             /**
              * 12.0
              */
-            if ($pos['affiliation'] == 1119) {//如果affiliation不为1070，忽略，如果是1070，往下执行
+            if ($pos['affiliation'] == 1070) {//如果affiliation不为1070，忽略，如果是1070，往下执行
                 $business->standardCashThree($pos);
             }
         }

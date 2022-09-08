@@ -93,9 +93,11 @@ class GetData
                 $datas['category'] = 3;
             }
         }
-        if ($data['settleState'] == 2) {
+
+        if ($data['settleState'] == 1) {
             $datas['status'] = 5;
-            return $datas;
+            $data_array[0] = $datas;
+            return $data_array;
         } else {
             return false;
         }

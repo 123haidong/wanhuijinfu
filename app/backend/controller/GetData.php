@@ -341,13 +341,13 @@ class GetData extends Finance
         $datas = $data['data'][0];
         $result = "000000";
         //验签操作
-        if ($sign == $_POST['sign']) {//验签成功
+//        if ($sign == $_POST['sign']) {//验签成功
             if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
                 // 这里需要加控制，
                 $result = "000004";
             }
             //这里处理用户逻辑
-            try {
+//            try {
                 if (isset($datas['feeType'])) {
                     //1.4.操作流量卡分成
                     if ($datas['feeType'] == '800') {
@@ -365,6 +365,7 @@ class GetData extends Finance
                     }
 
                 } else {
+
                     $lib = new GetDataLib();
                     $wait_data = $lib->dataHappyPay($datas);
                     if ($wait_data) {
@@ -373,13 +374,13 @@ class GetData extends Finance
                         $result = "000003";
                     }
                 }
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "000003";
-            }
-        } else {
-            $result = "000002";
-        }
+//            } catch (\Exception $e) {
+//                // 这里需要加控制，
+//                $result = "000003";
+//            }
+//        } else {
+//            $result = "000002";
+//        }
         return $result;
     }
 
