@@ -681,17 +681,17 @@ class GetData extends Finance
         Log::record($data);
         $data = json_decode($data, true);
 
-//        try {
+        try {
         //这里处理用户逻辑
         $lib = new GetDataLib();
         $datas = $lib->dataConstant($data);
         $this->uploadflashdata($datas);
         $result['code'] = "success";
-//        } catch (\Exception $e) {
-//            //抓取到错误信息，直接返回
-//            // 这里需要加控制，
-//            $result['code'] = "false";
-//        }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "false";
+        }
         return json($result);
     }
 
