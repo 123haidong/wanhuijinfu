@@ -592,6 +592,7 @@ class GetData extends Finance
     }
 
 
+
     /**
      *嘉联数据通知
      * @return bool|\think\response\Json
@@ -684,6 +685,32 @@ class GetData extends Finance
             $result['code'] = "0002";
         }
         return json_encode($result);
+    }
+
+
+
+    /**
+     *恒付通数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getConstantData()
+    {
+        Log::record('getConstantData');
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        $data = json_decode($data, true);
+//        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataConstant($data);
+            $this->uploadflashdata($datas);
+            $result['code'] = "success";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "false";
+//        }
+        return json($result);
     }
 
 

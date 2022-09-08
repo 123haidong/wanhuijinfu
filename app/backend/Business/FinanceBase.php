@@ -115,6 +115,21 @@ class FinanceBase
         return $act_cashback;
 
     }
+/**
+* 判断两日期相差月份
+*/
+    public function month_numbers($start_m, $end_m)
+    { //日期格式为2018-8-28
+        $date1 = explode('-', $start_m);
+        $date2 = explode('-', $end_m);
+
+        if ($date1[1] < $date2[1]) { //判断月份大小，进行相应加或减
+            $month_number = abs($date1[0] - $date2[0]) * 12 + abs($date1[1] - $date2[1]);
+        } else {
+            $month_number = abs($date1[0] - $date2[0]) * 12 - abs($date1[1] - $date2[1]);
+        }
+        return $month_number;
+    }
 
 
     /**

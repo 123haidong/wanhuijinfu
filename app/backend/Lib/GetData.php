@@ -26,6 +26,15 @@ class GetData
             $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
             $datas[$key]['fee_type'] = $value['feeType'];
+            if ($datas[$key]['fee_type'] == "Q"){
+                if ($datas[$key]['amount'] > 1000){
+                    $datas[$key]['fee_type'] = "B";
+                }
+            }elseif ($datas[$key]['fee_type'] == "Y"){
+                $datas[$key]['fee_type'] = "T";
+            }else{
+                $datas[$key]['fee_type'] = "B";
+            }
             $datas[$key]['sys_resp_code'] = "success";
             $datas[$key]['category'] = 1;
             $datas[$key]['traceno'] = "";
@@ -48,10 +57,10 @@ class GetData
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         switch ($data['cardType']) {
             case 1:
-                $datas['card_type'] = 1;
+                $datas['card_type'] = 0;
                 break;
             case 0 || 2 || 3 || 4 || 5 || 6:
-                $datas['card_type'] = 2;
+                $datas['card_type'] = 1;
                 break;
         }
         $datas['order_id'] = $data['orderId'];
@@ -63,7 +72,7 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         if ($data['payType'] == 1 || $data['payType'] == 3) {//标准
-            if ($data['nfcMobilePayFlag'] == 1) {
+            if ($data['commission'] > 38) {
                 $datas['fee_type'] = "B";
             } else {//云闪付
                 $datas['fee_type'] = "YM";
@@ -116,12 +125,17 @@ class GetData
         $datas['pos_sn'] = $data['devId'];
         $datas['merchantid'] = $data['merchId'];
         $datas['merchant_name'] = $data['merchName'];
-        if ($data['transType'] == "CLOUDPAY" || $data['transType'] == "SMALLFREEPAY") {//云闪付
+        if ($data['transType'] == "CLOUDPAY" || $data['transType'] == "SMALLFREEPAY" && $datas['amount'] <= 1000) {//云闪付
             $datas['ProductType'] = 100;
             $datas['fee_type'] = "YM";
         } elseif ($data['transType'] == "WXQRPAY" || $data['transType'] == "ALIQRPAY" || $data['transType'] == "UNIONQRPAY") {//扫码交易
-            $datas['ProductType'] = 41;
-            $datas['fee_type'] = "Q";
+            if ($datas['amount'] <= 1000 && $data['transType'] == "UNIONQRPAY") {
+                $datas['ProductType'] = 41;
+                $datas['fee_type'] = "Q";
+            } else {
+                $datas['ProductType'] = 0;
+                $datas['fee_type'] = "B";
+            }
         } elseif ($data['transType'] == "VIPPAY" || $data['transType'] == "CARDPAY") {
             if ($data['gatherType'] == "VIP") {//标准
                 $datas['ProductType'] = 0;
@@ -133,6 +147,8 @@ class GetData
         } elseif ($data['transType'] == "QUICKPAY") {
             $datas['ProductType'] = 57;
             $datas['fee_type'] = "Q";
+        }else{
+            $datas['fee_type'] = "B";
         }
         $datas['category'] = 1;
 
@@ -171,14 +187,10 @@ class GetData
 
         if ($data['ProductType'] == 41 || $data['ProductType'] == 51 || $data['ProductType'] == 55 || $data['ProductType'] == 56) {
             $datas['fee_type'] = "Q";
-        } elseif ($data['ProductType'] == 100) {
-            $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
         }
-        if ($data['IsNfcPay'] == 1) {
-            $datas['fee_type'] = "YM";
-        }
+
         $datas['order_id'] = $data['OrderNumber'];
         $datas['pos_sn'] = $data['TerminalSN'];
         $datas['merchantid'] = $data['MemberCode'];
@@ -219,11 +231,9 @@ class GetData
         $brush['amount'] = $data['amount'];
         $brush['service_charge_fee'] = $data['orderHandFee'];
         //(交易类型，1-云闪付刷卡 2-云闪付快捷 3-刷卡 4-特惠 5-支付宝 6-畅享)(1-POS交易2-微信交易3-支付宝交易4-实名支付5-快捷支付6-银联扫码)
-        if ($data['payType'] == 1 || $data['payType'] == 2) {//云闪付
-            $brush['fee_type'] = "YM";
-        } elseif ($data['payType'] == 3 || $data['payType'] == 6) {//刷卡
+        if ($data['payType'] == 1 || $data['payType'] == 3 || $data['payType'] == 6) {//云闪付
             $brush['fee_type'] = "B";
-        } elseif ($data['payType'] == 4) {//特惠
+        } elseif ($data['payType'] == 4 || $data['payType'] == 2) {//快捷
             $brush['fee_type'] = "QK";
         } elseif ($data['payType'] == 5) {//扫码
             $brush['fee_type'] = "Q";
@@ -329,7 +339,7 @@ class GetData
 
 
     /**
-     * 联动数据转换
+     * 联动（优POS）数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -359,7 +369,7 @@ class GetData
         $datas['rrn'] = $data['serial'];
         $datas['merchant_name'] = $data['merName'];
 
-        if ($data['isYsf'] == 1) {
+        if ($data['isYsf'] == 1 && $datas['amount'] <= 1000) {
             $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
@@ -371,7 +381,7 @@ class GetData
                 $datas['fee_type'] = "Q";
             }
         }
-        if ($data['merRateType'] == 3) {
+        if ($data['merRateType'] == 3 && !isset($data['binBankId'])) {
             $datas['fee_type'] = "T";
         }
         $datas['category'] = 1;
@@ -449,13 +459,65 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        if ($data['nfcMobilePayFlag'] == 1) {
+        if ($data['nfcMobilePayFlag'] == 1 && $data['tradeRate'] == 38) {
             $datas['fee_type'] = "YM";
         } else {
             $datas['fee_type'] = "B";
         }
         if ($data['payType'] == 1 || $data['payType'] == 2 || $data['payType'] == 5) {
-            $datas['fee_type'] = "Q";
+            if($datas['amount'] <= 1000){
+                $datas['fee_type'] = "Q";
+            }else{
+                $datas['fee_type'] = "B";
+            }
+
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
+     * 恒运通数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataConstant($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['trade_time'];
+        $datas['amount'] = $data['trade_total'];
+        $datas['service_charge_fee'] = $data['trade_total'] * $data['trade_rate'] / 10;
+        $datas['card_type'] = 1;
+        if ($data['card_type'] == 2) {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['trade_order'];
+        $datas['rrn'] = $data['trade_order'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = $data['merchant_no'];
+        $datas['merchant_name'] = $data['mer_name'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['trade_type'] == 4 && $data['trade_total'] <= 1000) {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['trade_type'] == 5 || $data['trade_type'] == 6 || $data['trade_type'] == 3) {
+            if ($data['trade_type'] == 3 && $data['trade_total'] > 1000) {
+                $datas['fee_type'] = "B";
+            }else{
+                $datas['fee_type'] = "Q";
+            }
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        if ($data['frooze_type'] == 1) {
+            $datas['category'] = 2;
+        } elseif ($data['frooze_type'] == 2) {
+            $datas['category'] = 3;
+        } elseif ($data['frooze_type'] == 0 || $data['frooze_type'] == 3) {
+            $datas['category'] = 1;
         }
         $data_wait[0] = $datas;
         return $data_wait;
@@ -511,7 +573,7 @@ class GetData
 
 
     /**
-     * 金控、云POS数据转换
+     * 电银云POS数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
@@ -531,11 +593,18 @@ class GetData
                 $datas['fee_type'] = "B";
                 break;
             case 2 || 3 || 4:
-                $datas['card_type'] = 2;
+                $datas['card_type'] = 1;
                 $datas['fee_type'] = "Q";
                 break;
         }
-        if ($data['is_ysf'] == 0) {
+        if ($data['order_type'] == 2) {
+            if ($datas['amount'] <= 1000) {
+                $datas['fee_type'] = "Q";
+            } else {
+                $datas['fee_type'] = "B";
+            }
+        }
+        if ($data['is_ysf'] == 0 && $datas['amount'] <= 1000) {
             $datas['fee_type'] = "YM";
         }
         $datas['order_id'] = $data['order_no'];
@@ -628,7 +697,7 @@ class GetData
         } else {
             $datas['card_type'] = 1;
         }
-        if ($data['trans_type'] == 185 || $data['trans_type'] == 287 && $data['amnount'] < 1000) {
+        if ($data['card_type'] == 7 || $data['card_type'] == 8) {
             $datas['fee_type'] = "Q";
         } else {
             if ($data['card_type'] == 5 && $data['amnount'] < 1000) {
@@ -674,7 +743,7 @@ class GetData
             $datas['card_type'] = 0;
         }
 
-        if ($data['transTypeInt'] == 3 && $datas['amount'] <= 1000) {
+        if ($data['transTypeInt'] == 3 && $datas['txnRate'] < 0.0039) {
             $datas['fee_type'] = "YM";
         } elseif ($data['transTypeInt'] == 2 || $data['transTypeInt'] == 4 || $data['transTypeInt'] == 5) {
             if ($data['transTypeInt'] == 2 && $datas['amount'] > 1000) {
@@ -682,13 +751,13 @@ class GetData
             } else {
                 $datas['fee_type'] = "Q";
             }
-        } elseif ($data['transTypeInt'] == 6 ){
-            if ($data['txnRate'] < 0.0051){
+        } elseif ($data['transTypeInt'] == 6) {
+            if ($data['txnRate'] < 0.0051) {
                 $datas['fee_type'] = "T";
-            }else{
+            } else {
                 $datas['fee_type'] = "B";
             }
-        }else {
+        } else {
             $datas['fee_type'] = "B";
         }
         $datas['order_id'] = $data['orderNo'];
@@ -731,9 +800,19 @@ class GetData
             $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
         if ($data['transType'] == "03" || $data['transType'] == "WX" || $data['transType'] == "AP") {//银联扫码，微信，支付宝
-            $datas['fee_type'] = "Q";
+            if ($datas['amount'] <= 1000 && $data['transType'] == "03") {
+                $datas['fee_type'] = "Q";
+            } else {
+                $datas['fee_type'] = "B";
+            }
         } elseif ($data['transType'] == "02") {
-            $datas['fee_type'] = "YM";
+            if ($datas['amount'] <= 1000) {
+                $datas['fee_type'] = "YM";
+            } else {
+                $datas['fee_type'] = "B";
+            }
+        }elseif ($data['transType'] == "NQ") {
+            $datas['fee_type'] = "QK";
         } else {
             $datas['fee_type'] = "B";
         }
@@ -790,13 +869,13 @@ class GetData
         $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
         $datas['merchant_name'] = isset($data['customerName']) ? $data['customerName'] : "";
         if ($data['payType'] == 1) {
-            if ($data['nfcMobilePayFlag'] == 1) {
+            if ($data['rate'] <= 38) {
                 $datas['fee_type'] = "YM";
-            } elseif ($data['nfcMobilePayFlag'] == 0) {
+            } else {
                 $datas['fee_type'] = "B";
             }
         } else {
-            $datas['fee_type'] = "Q";
+            $datas['fee_type'] = "B";
         }
 
         $datas['sys_resp_code'] = "success";

@@ -43,8 +43,17 @@ class Finance extends FinanceBase
     static public function addTransaction($pos, $data, $hierarchy)
     {
         $month = date("Y_m");
-        $result = Db::name('deal_flow')->insert(['partner_id'=>$pos['partner_id'],'pos_sn'=>$pos['pos_sn'],'order_id'=>$data['order_id'],'rrn'=>$data['rrn'],'amount'=>$data['amount'],'tran_time'=>$data['tran_time'],'add_time'=>time()]);
+        $result = Db::name('deal_flow')->insert(['partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'order_id' => $data['order_id'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => time()]);
         $insert = [];
+        if ($pos['affiliation'] == 1070) {
+            $count_month = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->count();
+            if ($count_month == 0) {
+                Db::name('pos_years')->insert(['partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
+            } else {
+                Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
+            }
+        }
+
 
         //循环用户层级数组
         foreach ($hierarchy as $key => $value) {
@@ -441,6 +450,58 @@ class Finance extends FinanceBase
                 }
             }
         }
+    }
+
+
+    /**
+     * 3.0用户达标返现(连续6个月，每月大于1万返129)
+     */
+    public function standardCashThree($pos)
+    {
+        //pos_volume累计交易小于6万，忽略，如果大于等于6万，往下执行
+        if ($pos['is_two_standard'] == 1 && $this->month_numbers(date("Y-m-d H:i:s", $pos['act_time']), date("Y-m-d H:i:s", time())) == 7 ) {
+            if ($pos['pos_volume'] >= 60000) {
+                //001、deal_month与当前月份差不等于7，忽略
+                //002、deal_month与当前月份差等于7，且is_two_standard为1，往下执行
+                $is_standard = 1;
+                for ($i = 1; $i <= 6; $i++) {
+                    $month = date('Ym', strtotime("-" . $i . "month"));
+                    $trading = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->field('trading')->find();
+                    if (!$trading || $trading['trading'] < 10000) {
+                        $is_standard = 2;
+                        Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 3, 'update_time' => time()]);
+                        break;
+                    }
+                }
+                $month = date('Y_m');
+                if ($is_standard == 1) {
+                    Db::startTrans();
+                    try {
+                        //操作用户自己的账单
+                        $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', 129)->update();
+                        $re['t2'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', 129)->update();
+                        $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 3, 'price' => 129, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
+                        $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 2, 'standard_time' => date("Y-m-d H:i:s", time())]);
+                        if (isset($re)) {
+                            //任意一个表写入失败都会抛出异常：
+                            if (in_array(0, $re)) {
+                                Db::rollback();
+                            } else {
+                                // 提交事务
+                                Db::commit();
+                            }
+                        }
+                    } catch (Exception $e) {
+                        // 回滚事务
+                        Db::rollback();
+                        return false;
+                    }
+                }
+            }else{
+                Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 3, 'update_time' => time()]);
+            }
+        }
+
     }
 
     /**

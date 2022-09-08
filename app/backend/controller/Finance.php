@@ -159,11 +159,17 @@ class Finance extends BaseController
 //                $business->male_reward($pos['affiliation']);
 //            }
             /**
-             * 公排排名
+             * 11.0公排排名
              */
             $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
             if ($is_binding != 0) {//机器绑定了商户
                 $business->male_line($pos);
+            }
+            /**
+             * 12.0
+             */
+            if ($pos['affiliation'] == 1119) {//如果affiliation不为1070，忽略，如果是1070，往下执行
+                $business->standardCashThree($pos);
             }
         }
     }

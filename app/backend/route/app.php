@@ -126,3 +126,9 @@ Route::post('getBestPayData', 'backend/GetData/getBestPayData');
  * 电银绑机通知
  */
 Route::post('terminalBinding', 'backend/GetData/terminalBinding');
+
+/**
+ * 电银绑机通知
+ */
+Route::post('getConstantData', 'backend/GetData/getConstantData');
+
