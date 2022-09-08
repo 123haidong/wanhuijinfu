@@ -54,33 +54,33 @@ class GetData extends Finance
         //验签操作
 //        header("content-type:text/html;charset=gbk");
 //        if ($sign == $data_key) {//验签成功
-            //这里处理用户逻辑
-            try {
-                //1.0走公用方法进行数据转换
-                //2.0处理核心逻辑
-                $lib = new GetDataLib();
-                $wait_data = $lib->dataChangjie($data);
-                $this->uploadflashdata($wait_data);
-                $re['configAgentId'] = $data['configAgentId'];
-                $re['dataType'] = $data['dataType'];
-                $re['revTime'] = $data['sendTime'];
-                $re['responseCode'] = "00";
-                $re['responseDesc'] = "通知成功";
-                $re['sendBatchNo'] = $data['sendBatchNo'];
-                $re['sign'] = $business->sign($re);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $re['configAgentId'] = $data['configAgentId'];
-                $re['dataType'] = $data['dataType'];
-                $re['revTime'] = $data['sendTime'];
-                $re['responseCode'] = "01";
-                $re['responseDesc'] = "通知失败";
-                $re['sendBatchNo'] = $data['sendBatchNo'];
-                $re['sign'] = $business->sign($re);
-                $result = json_encode($re);
-                $result = iconv("UTF-8", "GBK//IGNORE", $result);
-                return $result;
-            }
+        //这里处理用户逻辑
+        try {
+            //1.0走公用方法进行数据转换
+            //2.0处理核心逻辑
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataChangjie($data);
+            $this->uploadflashdata($wait_data);
+            $re['configAgentId'] = $data['configAgentId'];
+            $re['dataType'] = $data['dataType'];
+            $re['revTime'] = $data['sendTime'];
+            $re['responseCode'] = "00";
+            $re['responseDesc'] = "通知成功";
+            $re['sendBatchNo'] = $data['sendBatchNo'];
+            $re['sign'] = $business->sign($re);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $re['configAgentId'] = $data['configAgentId'];
+            $re['dataType'] = $data['dataType'];
+            $re['revTime'] = $data['sendTime'];
+            $re['responseCode'] = "01";
+            $re['responseDesc'] = "通知失败";
+            $re['sendBatchNo'] = $data['sendBatchNo'];
+            $re['sign'] = $business->sign($re);
+            $result = json_encode($re);
+            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+            return $result;
+        }
 
 //        } else {
 //            $re['configAgentId'] = $data['configAgentId'];
@@ -129,33 +129,33 @@ class GetData extends Finance
 //        }
         //验签操作
 //        if ($sign == $data_key) {//验签成功
-            //这里处理用户逻辑
-            try {
-                //1.0走公用方法进行数据转换
-                //2.0处理核心逻辑
-                $lib = new GetDataLib();
-                $wait_data = $lib->dataChangjie($data);
-                $this->uploadflashdata($wait_data);
-                $re['configAgentId'] = $data['configAgentId'];
-                $re['dataType'] = $data['dataType'];
-                $re['revTime'] = $data['sendTime'];
-                $re['responseCode'] = "00";
-                $re['responseDesc'] = "通知成功";
-                $re['sendBatchNo'] = $data['sendBatchNo'];
-                $re['sign'] = $business->sign($re);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $re['configAgentId'] = $data['configAgentId'];
-                $re['dataType'] = $data['dataType'];
-                $re['revTime'] = $data['sendTime'];
-                $re['responseCode'] = "01";
-                $re['responseDesc'] = "通知失败";
-                $re['sendBatchNo'] = $data['sendBatchNo'];
-                $re['sign'] = $business->sign($re);
-                $result = json_encode($re);
-                $result = iconv("UTF-8", "GBK//IGNORE", $result);
-                return $result;
-            }
+        //这里处理用户逻辑
+        try {
+            //1.0走公用方法进行数据转换
+            //2.0处理核心逻辑
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataChangjie($data);
+            $this->uploadflashdata($wait_data);
+            $re['configAgentId'] = $data['configAgentId'];
+            $re['dataType'] = $data['dataType'];
+            $re['revTime'] = $data['sendTime'];
+            $re['responseCode'] = "00";
+            $re['responseDesc'] = "通知成功";
+            $re['sendBatchNo'] = $data['sendBatchNo'];
+            $re['sign'] = $business->sign($re);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $re['configAgentId'] = $data['configAgentId'];
+            $re['dataType'] = $data['dataType'];
+            $re['revTime'] = $data['sendTime'];
+            $re['responseCode'] = "01";
+            $re['responseDesc'] = "通知失败";
+            $re['sendBatchNo'] = $data['sendBatchNo'];
+            $re['sign'] = $business->sign($re);
+            $result = json_encode($re);
+            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+            return $result;
+        }
 
 //        } else {
 //            $re['configAgentId'] = $data['configAgentId'];
@@ -342,42 +342,23 @@ class GetData extends Finance
         $result = "000000";
         //验签操作
 //        if ($sign == $_POST['sign']) {//验签成功
-            if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
-                // 这里需要加控制，
-                $result = "000004";
+        if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
+            // 这里需要加控制，
+            $result = "000004";
+        }
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataHappyPay($datas);
+            if ($wait_data) {
+                $res = $this->uploadflashdata($wait_data);
+            } else {
+                $result = "000003";
             }
-            //这里处理用户逻辑
-//            try {
-                if (isset($datas['feeType'])) {
-                    //1.4.操作流量卡分成
-                    if ($datas['feeType'] == '800') {
-                        $traffics = array(
-                            "posSn" => $datas['posCode'],
-                            "guaranteeCash" => 0,
-                            "actTime" => date("Y-m-d H:i:s", time()),
-                            "customerNo" => " ",
-                            "brandNo" => "8362899668",
-                            "brandNoRelation" => "8360822033,8362899668"
-                        );
-                        $traffics = json_encode($traffics);
-                        //执行流量卡分成
-//                        $res = $this->operating_split($traffics);
-                    }
-
-                } else {
-
-                    $lib = new GetDataLib();
-                    $wait_data = $lib->dataHappyPay($datas);
-                    if ($wait_data) {
-                        $res = $this->uploadflashdata($wait_data);
-                    } else {
-                        $result = "000003";
-                    }
-                }
-//            } catch (\Exception $e) {
-//                // 这里需要加控制，
-//                $result = "000003";
-//            }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "000003";
+        }
 //        } else {
 //            $result = "000002";
 //        }
@@ -593,7 +574,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      *嘉联数据通知
      * @return bool|\think\response\Json
@@ -689,7 +669,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      *恒付通数据通知
      * @return bool|\think\response\Json
@@ -701,11 +680,11 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         $data = json_decode($data, true);
 //        try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataConstant($data);
-            $this->uploadflashdata($datas);
-            $result['code'] = "success";
+        //这里处理用户逻辑
+        $lib = new GetDataLib();
+        $datas = $lib->dataConstant($data);
+        $this->uploadflashdata($datas);
+        $result['code'] = "success";
 //        } catch (\Exception $e) {
 //            //抓取到错误信息，直接返回
 //            // 这里需要加控制，
@@ -1082,9 +1061,9 @@ class GetData extends Finance
 
         //这里处理用户逻辑
 //        try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataHeiko($datas);
-            $res = $this->uploadflashdata($wait_data);
+        $lib = new GetDataLib();
+        $wait_data = $lib->dataHeiko($datas);
+        $res = $this->uploadflashdata($wait_data);
 
 //        } catch (\Exception $e) {
 ////            // 这里需要加控制，

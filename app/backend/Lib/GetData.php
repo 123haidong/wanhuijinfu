@@ -108,7 +108,7 @@ class GetData
     /**
      * 汇付数据转换
      * @param $data
-     * @return array|bool|float|int|mixed|\stdClass|string|null
+     * @return array|bool|float|int|mixed|\stdClass|string|null·
      */
     public function dataGenTong($data)
     {
