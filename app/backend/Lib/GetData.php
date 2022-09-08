@@ -53,7 +53,7 @@ class GetData
         $datas = [];
 
         $datas['tran_time'] = $data['orderTime'];
-        $datas['amount'] = $data['orderAmount'];
+        $datas['amount'] = $data['orderAmount']/100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         switch ($data['cardType']) {
             case 1:
