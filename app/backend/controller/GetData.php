@@ -675,7 +675,7 @@ class GetData extends Finance
      */
     public function getConstant()
     {
-        Log::record('getConstantData');
+        Log::record('getConstant');
         //获取三方的数据
         $data = file_get_contents('php://input');
         Log::record($data);
