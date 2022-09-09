@@ -593,7 +593,7 @@ class GetData
                 $datas[$key]['order_id'] = $value['id'];
                 $datas[$key]['rrn'] = $value['id'];
                 $datas[$key]['pos_sn'] = $value['deviceCode'];
-                $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
+                $datas[$key]['merchantid'] = isset($value['merchantCode']) ? $value['merchantCode'] : "";
                 $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
 
                 if ($value['rateType'] == 2 || $value['rateType'] == 4) {
