@@ -1,119 +1,73 @@
 <?php
-
-namespace app\backend\controller;
-
-use app\BaseController;
-use think\facade\Db;
-use think\facade\Log;
-use app\backend\Business\GetData as GetDataBusiness;
-use app\backend\controller\Finance;
-use app\backend\Lib\GetData as GetDataLib;
-use app\backend\service\Crypt3Des;
-use think\validate\ValidateRule;
-
-//控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
-//业务逻辑层 business	负责调用第三方库或模型层获取数据
-//基础库 lib	负责封装特定功能的库或引用第三方类库
-//模型层 model	负责连接数据库返回数据
-
-class GetData extends Finance
-{
-
-    /**
-     * 接收畅捷数据
-     * @return false|string
-     */
-    public function getChangjie()
-    {
-
-        Log::record("getChangjie");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $business = new GetDataBusiness();
-        $data = json_decode($data, true);
+//
+//namespace app\backend\controller;
+//
+//use app\BaseController;
+//use think\facade\Db;
+//use think\facade\Log;
+//use app\backend\Business\GetData as GetDataBusiness;
+//use app\backend\controller\Finance;
+//use app\backend\Lib\GetData as GetDataLib;
+//use app\backend\service\Crypt3Des;
+//use think\validate\ValidateRule;
+//
+////控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
+////业务逻辑层 business	负责调用第三方库或模型层获取数据
+////基础库 lib	负责封装特定功能的库或引用第三方类库
+////模型层 model	负责连接数据库返回数据
+//
+//class GetData extends Finance
+//{
+//
+//    /**
+//     * 接收畅捷数据
+//     * @return false|string
+//     */
+//    public function getChangjie()
+//    {
+//
+//        Log::record("getChangjie");
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $business = new GetDataBusiness();
+//        $data = json_decode($data, true);
+////        try {
+////            $sign = $data['sign'];
+////            $encryption = $data;
+////            unset($encryption['dataList']);
+////            $data_key = $business->sign($encryption);
+////        } catch (\Exception $e) {
+////            //这里需要加控制，
+////            $re['configAgentId'] = $data['configAgentId'];
+////            $re['dataType'] = $data['dataType'];
+////            $re['revTime'] = $data['sendTime'];
+////            $re['responseCode'] = "01";
+////            $re['responseDesc'] = "通知失败";
+////            $re['sendBatchNo'] = $data['sendBatchNo'];
+////            $re['sign'] = $business->sign($re);
+//////                $re = $this->array_ic($re);
+////            $result = json_encode($re);
+////            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+////            return $result;
+////        }
+//        //验签操作
+////        header("content-type:text/html;charset=gbk");
+////        if ($sign == $data_key) {//验签成功
+//        //这里处理用户逻辑
 //        try {
-//            $sign = $data['sign'];
-//            $encryption = $data;
-//            unset($encryption['dataList']);
-//            $data_key = $business->sign($encryption);
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
+//            //1.0走公用方法进行数据转换
+//            //2.0处理核心逻辑
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataChangjie($data);
+//            $this->uploadflashdata($wait_data);
 //            $re['configAgentId'] = $data['configAgentId'];
 //            $re['dataType'] = $data['dataType'];
 //            $re['revTime'] = $data['sendTime'];
-//            $re['responseCode'] = "01";
-//            $re['responseDesc'] = "通知失败";
+//            $re['responseCode'] = "00";
+//            $re['responseDesc'] = "通知成功";
 //            $re['sendBatchNo'] = $data['sendBatchNo'];
 //            $re['sign'] = $business->sign($re);
-////                $re = $this->array_ic($re);
-//            $result = json_encode($re);
-//            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-//            return $result;
-//        }
-        //验签操作
-//        header("content-type:text/html;charset=gbk");
-//        if ($sign == $data_key) {//验签成功
-        //这里处理用户逻辑
-        try {
-            //1.0走公用方法进行数据转换
-            //2.0处理核心逻辑
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataChangjie($data);
-            $this->uploadflashdata($wait_data);
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "00";
-            $re['responseDesc'] = "通知成功";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "01";
-            $re['responseDesc'] = "通知失败";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-            $result = json_encode($re);
-            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-            return $result;
-        }
-
-//        } else {
-//            $re['configAgentId'] = $data['configAgentId'];
-//            $re['dataType'] = $data['dataType'];
-//            $re['revTime'] = $data['sendTime'];
-//            $re['responseCode'] = "01";
-//            $re['responseDesc'] = "通知失败";
-//            $re['sendBatchNo'] = $data['sendBatchNo'];
-//            $re['sign'] = $business->sign($re);
-//        }
-        $result = json_encode($re);
-        $result = iconv("UTF-8", "GBK//IGNORE", $result);
-        return $result;
-    }
-
-
-    /**
-     * 接收快钱数据
-     * @return false|string
-     */
-    public function getQuick()
-    {
-        Log::record("getQuick");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        $business = new GetDataBusiness();
-        Log::record($data);
-        $data = json_decode($data, true);
-//        try {
-//            $sign = $data['sign'];
-//            $encryption = $data;
-//            unset($encryption['dataList']);
-//            $data_key = $business->sign($encryption);
 //        } catch (\Exception $e) {
 //            //这里需要加控制，
 //            $re['configAgentId'] = $data['configAgentId'];
@@ -127,37 +81,70 @@ class GetData extends Finance
 //            $result = iconv("UTF-8", "GBK//IGNORE", $result);
 //            return $result;
 //        }
-        //验签操作
-//        if ($sign == $data_key) {//验签成功
-        //这里处理用户逻辑
-        try {
-            //1.0走公用方法进行数据转换
-            //2.0处理核心逻辑
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataChangjie($data);
-            $this->uploadflashdata($wait_data);
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "00";
-            $re['responseDesc'] = "通知成功";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $re['configAgentId'] = $data['configAgentId'];
-            $re['dataType'] = $data['dataType'];
-            $re['revTime'] = $data['sendTime'];
-            $re['responseCode'] = "01";
-            $re['responseDesc'] = "通知失败";
-            $re['sendBatchNo'] = $data['sendBatchNo'];
-            $re['sign'] = $business->sign($re);
-            $result = json_encode($re);
-            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-            return $result;
-        }
-
-//        } else {
+//
+////        } else {
+////            $re['configAgentId'] = $data['configAgentId'];
+////            $re['dataType'] = $data['dataType'];
+////            $re['revTime'] = $data['sendTime'];
+////            $re['responseCode'] = "01";
+////            $re['responseDesc'] = "通知失败";
+////            $re['sendBatchNo'] = $data['sendBatchNo'];
+////            $re['sign'] = $business->sign($re);
+////        }
+//        $result = json_encode($re);
+//        $result = iconv("UTF-8", "GBK//IGNORE", $result);
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * 接收快钱数据
+//     * @return false|string
+//     */
+//    public function getQuick()
+//    {
+//        Log::record("getQuick");
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        $business = new GetDataBusiness();
+//        Log::record($data);
+//        $data = json_decode($data, true);
+////        try {
+////            $sign = $data['sign'];
+////            $encryption = $data;
+////            unset($encryption['dataList']);
+////            $data_key = $business->sign($encryption);
+////        } catch (\Exception $e) {
+////            //这里需要加控制，
+////            $re['configAgentId'] = $data['configAgentId'];
+////            $re['dataType'] = $data['dataType'];
+////            $re['revTime'] = $data['sendTime'];
+////            $re['responseCode'] = "01";
+////            $re['responseDesc'] = "通知失败";
+////            $re['sendBatchNo'] = $data['sendBatchNo'];
+////            $re['sign'] = $business->sign($re);
+////            $result = json_encode($re);
+////            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+////            return $result;
+////        }
+//        //验签操作
+////        if ($sign == $data_key) {//验签成功
+//        //这里处理用户逻辑
+//        try {
+//            //1.0走公用方法进行数据转换
+//            //2.0处理核心逻辑
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataChangjie($data);
+//            $this->uploadflashdata($wait_data);
+//            $re['configAgentId'] = $data['configAgentId'];
+//            $re['dataType'] = $data['dataType'];
+//            $re['revTime'] = $data['sendTime'];
+//            $re['responseCode'] = "00";
+//            $re['responseDesc'] = "通知成功";
+//            $re['sendBatchNo'] = $data['sendBatchNo'];
+//            $re['sign'] = $business->sign($re);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
 //            $re['configAgentId'] = $data['configAgentId'];
 //            $re['dataType'] = $data['dataType'];
 //            $re['revTime'] = $data['sendTime'];
@@ -165,949 +152,962 @@ class GetData extends Finance
 //            $re['responseDesc'] = "通知失败";
 //            $re['sendBatchNo'] = $data['sendBatchNo'];
 //            $re['sign'] = $business->sign($re);
+//            $result = json_encode($re);
+//            $result = iconv("UTF-8", "GBK//IGNORE", $result);
+//            return $result;
 //        }
-        $result = json_encode($re);
-        $result = iconv("UTF-8", "GBK//IGNORE", $result);
-        return $result;
-    }
-
-
-    /**
-     * 接收电银数据
-     * @return bool|\think\response\Json
-     */
-    public function getElectricSilverData()
-    {
-        Log::record("getElectricSilverData");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $data = explode("&", $data);
-        $sign = array_pop($data);
-        $data_sign = implode('&', $data);
-        $business = new GetDataBusiness();
-        $datas = array();
-        foreach ($data as $key => $value) {
-            $data_ary = explode("=", $value);
-            $datas[$data_ary[0]] = $data_ary[1];
-        }
-        try {
-            $data_key = $business->getElectricSilversign($data_sign);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "000001";
-            return $result;
-        }
-        $signs = explode("=", $sign);
-
-        if (!isset($signs[1])) {
-            $result = "000004";
-            return $result;
-        }
-        //验签操作
-//        if ($signs[1] == $data_key) {//验签成功
-
-        if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
-            // 这里需要加控制，
-            $result = "000004";
-            return $result;
-        }
-//            //这里处理用户逻辑
-        try {
-//                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
-//                    //1.4.操作流量卡分成
-//                    $traffics = array(
-//                        "posSn" => $datas['TerminalSN'],
-//                        "guaranteeCash" => $datas['CutCardMoney'],
-//                        "actTime" => date("Y-m-d H:i:s", time()),
-//                        "customerNo" => $datas['MemberCode'],
-//                        "brandNo" => "8362899668",
-//                        "brandNoRelation" => "8360822033,8362899668"
-//                    );
-//                    $traffics = json_encode($traffics);
-////                    $res = $this->operating_split($traffics);
-//                }
-
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataElectricSilver($datas);
-            $this->uploadflashdata($wait_data);
-        } catch (\Exception $e) {
-            $result = "000003";
-            return $result;
-        }
-        $result = "success";
-//        } else {
-//            $result = "000002";
+//
+////        } else {
+////            $re['configAgentId'] = $data['configAgentId'];
+////            $re['dataType'] = $data['dataType'];
+////            $re['revTime'] = $data['sendTime'];
+////            $re['responseCode'] = "01";
+////            $re['responseDesc'] = "通知失败";
+////            $re['sendBatchNo'] = $data['sendBatchNo'];
+////            $re['sign'] = $business->sign($re);
+////        }
+//        $result = json_encode($re);
+//        $result = iconv("UTF-8", "GBK//IGNORE", $result);
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * 接收电银数据
+//     * @return bool|\think\response\Json
+//     */
+//    public function getElectricSilverData()
+//    {
+//        Log::record("getElectricSilverData");
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $data = explode("&", $data);
+//        $sign = array_pop($data);
+//        $data_sign = implode('&', $data);
+//        $business = new GetDataBusiness();
+//        $datas = array();
+//        foreach ($data as $key => $value) {
+//            $data_ary = explode("=", $value);
+//            $datas[$data_ary[0]] = $data_ary[1];
 //        }
-        return json($result);
-    }
-
-    public function arrayToJson()
-    {
-        $data = array(
-            'AliFee' => '0.0038',
-            'CloudCreditFee' => '0.0038',
-            'CloudDebitFee' => '0.0038',
-            'CreditFee' => '0.006',
-            'D0FeeQuota' => '0',
-            'DebitFee' => '0.005',
-            'DebitFeeLimit' => '35',
-            'LimitCreditFee' => '0.006',
-            'LimitDebitFee' => '0.005',
-            'MemberCode' => '711407134801296',
-            'MemberType' => '1',
-            'MobileNumber' => '15818393424',
-            'PushID' => 'BB55488B3C0B4C7189143A606BB977A2',
-            'RegisterTime' => '2022-07-17 21:05:34',
-            'TerminalCode' => '10495498',
-            'TerminalSN' => '00005002682130010251',
-            'UnionCreditFee' => '0.006',
-            'UnionDebitFee' => '0.005',
-            'WxFee' => '0.0038',
-            'Sign' => '5236EF41A1804F29525F3F5782361F9E',
-        );
-        $data = json_encode($data);
-        print_r($data);
-        die;
-    }
-
-
-    /**
-     *用户绑定终端通知（电银）
-     * @return bool|\think\response\Json
-     */
-    public function terminalBinding()
-    {
-        Log::record("terminalBinding");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-//        $data = urldecode($data);
-        $data = explode("&", $data);
-        $sign = array_pop($data);
-        $data_sign = implode('&', $data);
-        $business = new GetDataBusiness();
-        $datas = array();
-        foreach ($data as $key => $value) {
-            $data_ary = explode("=", $value);
-            $datas[$data_ary[0]] = $data_ary[1];
-        }
-        try {
-            $data_key = $business->getElectricSilversign($data_sign);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "000001";
-            return $result;
-        }
-        $signs = explode("=", $sign);
-        if (!isset($signs[1])) {
-            $result = "000004";
-            return $result;
-        }
-
-        //验签操作
-        if ($signs[1] == $data_key) {//验签成功
-//            //这里处理用户逻辑
-            try {
-                //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['telephone' => $datas['MobileNumber'], 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "000003";
-                return $result;
-            }
-            $result = "success";
-        } else {
-            $result = "000002";
-        }
-        return $result;
-    }
-
-
-    /**
-     * 接收乐榕付数据
-     * @return bool|\think\response\Json
-     */
-    public function getHappyPayData()
-    {
-        Log::record("getHappyPayData");
-        //获取三方的数据
-        $data = $_POST['data'];
-        Log::record($data);
-        $business = new GetDataBusiness();
-        $datas = Log::record($data);
-        $sign = $business->signbrush($data, "happy_curl");
-        $data = json_decode($data, true);
-        $datas = $data['data'][0];
-        $result = "000000";
-        //验签操作
-//        if ($sign == $_POST['sign']) {//验签成功
-        if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
-            // 这里需要加控制，
-            $result = "000004";
-        }
-        //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataHappyPay($datas);
-            if ($wait_data) {
-                $res = $this->uploadflashdata($wait_data);
-            } else {
-                $result = "000003";
-            }
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "000003";
-        }
-//        } else {
-//            $result = "000002";
+//        try {
+//            $data_key = $business->getElectricSilversign($data_sign);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result = "000001";
+//            return $result;
 //        }
-        return $result;
-    }
-
-
-    /**
-     * Epay
-     * 乐刷数据接收
-     * @return string
-     */
-    public function getDataEpay()
-    {
-        $datas = file_get_contents('php://input');
-        Log::record("getDataEpay");
-        Log::record($datas);
-
-        $business = new GetDataBusiness();
-        //获取三方的数据
-//        $data = $_POST['data'];
-//        $data = '{"agentName":"管理中心","agentNo":"62391038527","amount":8180.00,"cardNo":"622602DJAMKF0385","cardType":"2","createTime":"2020-12-07 14:08:50","customerName":"宋玉杰","customerNo":"87291966645","flowId":"20120714085126718249","orderHandFee":44.99,"payType":"3","posSn":"7360041887","posTusn":"7360041887","relationOrderId":"2012071408507709","settleAmount":8135.01,"settleCycle":"0","settleStatus":"1","topAgentNo":"62391038527","transStatus":"5"}';
-//        $datas = '{"sign":"HxsBNLzgsgMdxucGDOVeeR92UPr1sC2fJROcSYLf5xmnpXzifIEbUPwuhQ+xK0rYwfXaHf2HsGSTpccZ6wmNoA==","agentNo":"62391038527","requestId":"26d8f4f12fdb47a0abecb7c1e920d5ad1628148780043","content":"YYehCHAbK7dhbmP7IvPLjUNnQAkAx4kMGCTyuh6J8keHTEXuOszrzy48e2HNEvA8TrJr5hei21keAoAal8nw+G/0nt72RLEqIToJ/ZmzLKgDNiBW8xOW0aOEJhBs+Bsc2XVCCF6iUz6fKhTqq4IZyeefF85emGRXRBVOwliaz2BUeWGzpCnMEbUUJrcIvRxkJrgeAH43UNMzPTgM7w2gc/XJkYu1yVyXLwa+yzjIYdlzaWy5s1c8E9S+GmWrfjxilsQAr43LFmIKYmoXjx3m9aVswR9wOfrClbGiaanUXeBSu2nLB436z0oiwqORgnqyuuJIg2htoRnY5fK/roBokIaJ0FLQiQRo8k9ca7KGqDJnQrkM/sQH5mDNhODi8jBpYJ48f62jolXc/PzTkmnGuLCanD97ZOY0puKjN7Ai6TUKOKluVqWykCfnFPH4k8H6FIuqIqBfNCKX8jIfDSZdJ4paQXe3xQGdHESgQy+saRe4uboNJrojzoyda8uRLKNrWxvfv00kdpuzNokESaXEPUWEztnyR4Fz+0rlcdGhMj8J7yfbxrzU+BvntfKYtQWs5kynxveKQ7bI7t7ZIt0kEzCoAXITagsR5JXjr5nkI5eB3XuUXspI8ftG/Oxs1DhiDl0bThRwrtht5JU4o0E6lZGS4te/64A1ZPx57YwvWm5SEKhkQbnG2/v0vuhcHub5/xAeej7nC3I7YwRxFR8p/rshjvVpBwcMsjrrGMKvkJ+ga2fEPcp34kULjMegFniL"}';
-        $datas = json_decode(@$datas, true);
-        $encryptData = $datas['content'];
-        $sigh_epay = $business->sign_epay($datas);
-        $result = $business->checkSign($datas['sign'], $sigh_epay);
-        if ($result) {
-            $rsa = [];
-            try {
-                $rsa = $business->superLongPrivateKeyDecrypt($encryptData);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $result = "解密失败";
-                return $result;
-            }
-            $data = json_decode($rsa, true);
-
-            //这里处理用户逻辑
-            try {
-                $lib = new GetDataLib();
-                $datas = $lib->getEpayData($data);
-                $res = $this->uploadflashdata($datas);
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "交易异常";
-                return $result;
-            }
-            $result = "00";
-        } else {
-            $result = "验证签名失败";
-        }
-        return $result;
-
-    }
-
-    /**
-     * 汇付密钥
-     * @var string
-     */
-    private $key = "29059603D2EC8613";
-    private $vi = "0123456789";
-
-    /**
-     *汇付接收数据
-     * @return bool|\think\response\Json
-     */
-    public function getGenTongData()
-    {
-        //获取三方的数据
-        $data = $_POST['data'];
-        Log::record('getGenTongData');
-        Log::record($data);
-        $des = new Crypt3Des($this->key);
-        $business = new GetDataBusiness();
-        try {
-            $data = str_ireplace("-", "+", $data);
-            $data = str_ireplace("_", "/", $data);
-
-
-            $datas = $business->decrypt($this->key, base64_decode($data));
-//            var_dump($datas);
-//            die;
-//            $datas = rtrim($datas, "");
-            $datas = json_decode($datas, true);
-//            var_dump($datas);
-//            die;
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = false;
-            return json_encode($result);
-        }
-        try {
-//            if ($datas['isSim'] == '1' || $datas['isSim'] == '2') {
-//                //1.4.操作流量卡分成
-//                $traffics = array(
-//                    "posSn" => $datas['devId'],
-//                    "guaranteeCash" => 0,
-//                    "actTime" => date("Y-m-d H:i:s", time()),
-//                    "customerNo" => $datas['merchId'],
-//                    "brandNo" => "8362899668",
-//                    "brandNoRelation" => "8360822033,8362899668"
-//                );
-//                $traffics = json_encode($traffics);
-//                //执行流量卡分成
-////                $res = $finance->operating_split($traffics);
-//            } else {
-
-            if ($datas['transStat'] == 'S') {
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-                $datas = $lib->dataGenTong($datas);
-
-                $res = $this->uploadflashdata($datas);
-            }
-
-//            }
-            $result['code'] = "0000";
-            $result['msg'] = true;
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-            $result['msg'] = false;
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     *杉德接收数据
-     * @return bool|\think\response\Json
-     */
-    public function getChineseFirData()
-    {
-        Log::record('getChineseFirData');
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $business = new GetDataBusiness();
-        try {
-            $datas = json_decode($data, true);
-            $datas = $business->chineseFirDecrypt($datas['acctData']);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = false;
-            return json_encode($result);
-        }
-        try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->ChineseFirData($datas);
-            $res = $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-            $result['msg'] = true;
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-            $result['msg'] = false;
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     *用户联动数据通知
-     * @return bool|\think\response\Json
-     */
-    public function getLinkageData()
-    {
-        Log::record('getLinkageData');
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        // $data['data'] = "bzbVhU2URH8Kv4lxvmOuFeWZMjF3rP3kPSIIHHCRUPZmmxDcsVutkee/+3hDpAwvfkUkaEVCTtInOz+FBK9wW68bLnbVRD5zZNLBMCVqdgDjyulw2PZNLLqEfbvcyrRV2fUpMZDKFvItQiGhLwVC8c9pqAh7C/FLW4wqnN/bz92FPo7e1CbfjBs3vqzjttC3FhQNWSVe7tG5wP942LEzdNZjfzYCsn07FVUWEeuZf/WpdS01ZhdoqSAlWZGN8ngGK631C8nKIDH5lLHWyBgoUp5xQd6DMUc0F2M8cy84dxqHwCSqv7bN8WAqaqDnqXpK9FPvYoesQXgPr06rX56RAldBggcuwMW/sWXPwzL60eVMycGO5vGTO6a93YqOlDlHlbkHbj9ykuGkYAajNR3co2bVMMjy4iSK33nL2lU9/QiTZw6cXxdhVcD7zEFviwr/I/drfzBiNXCNNgOI92eAjQ+qwcTXY9Uyb6tj/uRxEDSffRWxQHOervaWfIpsW9jFg1HokgqzBF971OvWIwpUj9ps2TBtgS3fEXuOQXbfyeKLm5FCD4sCzmf5+uA8OCRO6f4ZvKkvX0JO95p98Qw6YCcZmOBbfwG6uzFGFopWUWDVEMXE+eb+1Gdbv+MvxHmgygdMUrDq0Y2KtN+IeeEoxh2kleTUPHSdYm6CmGAsRzQ=";
-        Log::record($data);
-        $key = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKd+J7Gyoq6buSQgBeYR5gKJLiZTzdSfrh2EXioB4m55nWjg2BqOD8YL1URatJAMNz9TXB7Lf0ldxniFGG0sL6UWANQKD/m5Sx6lztr/A9DVaUup9uSVOOMnP8pXBjYJFwySEz7nsubhCSfgFCgw6aSzrWWLDZWipI4wKaJ04uurAgMBAAECgYAudR2JemUJTYRC8ubv89L6rRYx51jWOxxOb6K2wCMQRYdVydfnNbRGWI3lEcu3kMvaMsMAf61kqjAcyb4GuhTUoI8NfCWFlxc+XiXjUJhfX9f3i0kJGIRChpdMA1S83ZcWIljGZPcktlsS2lKZWYT09eDEbQkL3KCN/E1gIqsbgQJBANkw7zJXemEuf3RJ6QYmiAd2hPPMpnIQLwOUgGjIm7g3L9usRLN/h+uMqz47kDUlg63Qpw5ZbtGv/NAnkJaPBIsCQQDFa9kUoR+ZgFY5X77fUoLoYJNY9LGm7aAEUquZ5ryBNTVxcHV2K/fEHUwVKkBUV/cSdM692+GPk45K+iYltflhAkEAnGU4WS/U2BX7gWmXeu5UFcuqgURkts4gjJtqvAl42HYk6DJsZjT3Uw7AYNfTR/HzmD4fjZ2oxyXLDrjuzPu/cQJAVwVq8sTzAN6pIzEpGZdtTLEFQjjZ9hLYbg9ixLwIa4vgutgvbp+C31dqqgmtwX/k0KXcW6QIkRkhp7sMBaNpAQJAYIaIWWRDHBtm05/6VaiEI1Tg1YLLU2g5Cp1ZerK356G/k+0e0eDfza5s0DBommwCXQplYJDkYPpF5qhXwZyVwg==";
-        //验签操作
-        $data = json_decode($data, true);
-        $business = new GetDataBusiness();
-        try {
-            $datas = $business->encryptedByPrivateKeys($data['data'], $key);
-            $datas = json_decode($datas, true);
-            $results = $datas;
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = "false";
-            return json_encode($result);
-        }
-        try {
-            if ($datas['status'] == 0) {
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-
-                $datas = $lib->dataLinkage($datas);
-                $this->uploadflashdata($datas);
-
-            }
-
-            $result['code'] = "0000";
-            $result['rpid'] = $data['rpid'];
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-            $result['rpid'] = $data['rpid'];
-        }
-
-        return json_encode($result);
-    }
-
-
-    /**
-     *嘉联数据通知
-     * @return bool|\think\response\Json
-     */
-    public function getJiaLianData()
-    {
-//        $data = array (
-//            'merch_no' => 'N00000M046M1887',
-//            'amount' => '105000',
-//            'agent_id' => '50705062',
-//            'area_code' => '0',
-//            'sign' => 'GzrPpOuqxJf0LfmjPqKI3silLk9ADXBLDNkUjzDtq6fPaVHEVt7bJ8cmQQ9U5+v7xOXjqpqb9Ry4gV2+MleIgwSCotkdIiE17slwf2GQFv51VrAB7FU1xU3DtX42CCKly7f6f+8Wb4OcImQbR+WRI61YErzSk9TkEJFygPoMTbzFEKpuzCSn+lTXhkjjQVrPQ/I5/279agkgdRfhsA9o7TXsA1t2M7nepa842f1DDbp1Wv2veMe+prjLIkxXKq9uZA/z3WuetMLtLXSoQJD+RcW2c63CdNwjmk5GUajkoHF6RzYX6CCMVm/J3NGE4qpHehAUhg6S4t8F7AMYJVO4RQ==',
-//            'busi_sub_type' => '0104',
-//            'trans_id' => '411064403501366699622430',
-//            'trans_time' => '20220607142236',
-//            'ret_msg' => '成功',
-//            'refer_no' => '071422482337',
-//            'term_no' => 'NO38VTOB',
-//            'fee_amount' => '630',
-//            'card_no' => '6221*********122',
-//            'busi_type' => '2101',
-//            'pos_sn' => 'TP20G0048185',
-//            'pay_type' => '02',
-//            'order_id' => '411064403501366699622430',
-//            'ret_code' => '00',
+//        $signs = explode("=", $sign);
+//
+//        if (!isset($signs[1])) {
+//            $result = "000004";
+//            return $result;
+//        }
+//        //验签操作
+////        if ($signs[1] == $data_key) {//验签成功
+//
+//        if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
+//            // 这里需要加控制，
+//            $result = "000004";
+//            return $result;
+//        }
+////            //这里处理用户逻辑
+//        try {
+////                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
+////                    //1.4.操作流量卡分成
+////                    $traffics = array(
+////                        "posSn" => $datas['TerminalSN'],
+////                        "guaranteeCash" => $datas['CutCardMoney'],
+////                        "actTime" => date("Y-m-d H:i:s", time()),
+////                        "customerNo" => $datas['MemberCode'],
+////                        "brandNo" => "8362899668",
+////                        "brandNoRelation" => "8360822033,8362899668"
+////                    );
+////                    $traffics = json_encode($traffics);
+//////                    $res = $this->operating_split($traffics);
+////                }
+//
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataElectricSilver($datas);
+//            $this->uploadflashdata($wait_data);
+//        } catch (\Exception $e) {
+//            $result = "000003";
+//            return $result;
+//        }
+//        $result = "success";
+////        } else {
+////            $result = "000002";
+////        }
+//        return json($result);
+//    }
+//
+//    public function arrayToJson()
+//    {
+//        $data = array(
+//            'AliFee' => '0.0038',
+//            'CloudCreditFee' => '0.0038',
+//            'CloudDebitFee' => '0.0038',
+//            'CreditFee' => '0.006',
+//            'D0FeeQuota' => '0',
+//            'DebitFee' => '0.005',
+//            'DebitFeeLimit' => '35',
+//            'LimitCreditFee' => '0.006',
+//            'LimitDebitFee' => '0.005',
+//            'MemberCode' => '711407134801296',
+//            'MemberType' => '1',
+//            'MobileNumber' => '15818393424',
+//            'PushID' => 'BB55488B3C0B4C7189143A606BB977A2',
+//            'RegisterTime' => '2022-07-17 21:05:34',
+//            'TerminalCode' => '10495498',
+//            'TerminalSN' => '00005002682130010251',
+//            'UnionCreditFee' => '0.006',
+//            'UnionDebitFee' => '0.005',
+//            'WxFee' => '0.0038',
+//            'Sign' => '5236EF41A1804F29525F3F5782361F9E',
 //        );
-//        $data = json_encode($data,true);
-//        var_dump($data);
-//        die;
-        $data = file_get_contents('php://input');
-        Log::record('getJiaLianData');
-        Log::record($data);
-        $wait_data = json_decode($data, true);
-        $business = new GetDataBusiness();
-        try {
-            if (!isset($wait_data['order_id']) || !isset($wait_data['pay_type']) || !isset($wait_data['ret_code']) || !isset($wait_data['amount']) || !isset($wait_data['trans_time']) || !isset($wait_data['pos_sn']) || !isset($wait_data['merch_no'])) {
-                // 这里需要加控制，
-                $result['ret_code'] = "02";
-                $result['ret_msg'] = "缺少必传参数~~~";
-                return json_encode($result);
-            }
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataJiaLian($wait_data);
-            $this->uploadflashdata($datas);
-            $result['ret_code'] = "00";
-            $result['ret_msg'] = "成功";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['ret_code'] = "01";
-            $result['ret_msg'] = "失败";
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     *用户收付呗数据通知
-     * @return bool|\think\response\Json
-     */
-    public function getReceiptsData()
-    {
-        Log::record('getReceiptsData');
-//        $data = array (
-//            'data' => '{"amount":"98000","belongTo":"1","cardType":"2","customerNo":"2331010254","directAgentId":"2563935","directAgentName":"龙岩卡融信息技术有限公司","merchantName":"商户_张权鸿","nfcMobilePayFlag":0,"orderCode":"2204191134170331","payType":"0","posCode":"962004182907104","smallTranFlag":"0","t0TranFlag":"0","topAgentId":"2563935","tradeDate":"2022-04-19 11:34:16","tradeRate":"58"}',
-//            'sign' => 'MWVjMTRkODBiM2RiZDdmYWJkZDFkZTg5YWU0YzdhMDM4NDNlYThmMWNhNTk4OTA3NWU1YTE0OWY1MDRmOGNjMw==');
 //        $data = json_encode($data);
 //        print_r($data);
 //        die;
-        //获取三方的数据
-//        $data = file_get_contents('php://input');
-//        $data = json_decode($data, true);
-        Log::record($_POST['data']);
-        $wait_data = json_decode($_POST['data'], true);
-        try {
-            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
-                // 这里需要加控制，
-                $result = "0004";
-                return $result;
-            }
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataReceipts($wait_data);
-            $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     *恒付通数据通知
-     * @return bool|\think\response\Json
-     */
-    public function getConstant()
-    {
-        Log::record('getConstant');
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $data = json_decode($data, true);
-
-        try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataConstant($data);
-            $this->uploadflashdata($datas);
-            $result['code'] = "success";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "false";
-        }
-        return json($result);
-    }
-
-
-    public function getTreasureData()
-    {
-        Log::record('getTreasureData');
-//        $data = array (
-//            'agentName' => '黑龙江禾略技术服务有限公司',
-//            'agentNo' => 'Ag00188252',
-//            'agentOrderId' => 'SK72886704232206081345460E1C37',
-//            'brandType' => '华智融',
-//            'd0IncreaseRate' => 0,
-//            'debitTopRate' => 0,
-//            'directAgentName' => '黑龙江禾略技术服务有限公司',
-//            'directAgentNo' => 'Ag00188252',
-//            'finishDate' => '2022-06-08 13:45:59',
-//            'firstPay' => '0',
-//            'manaRate1' => 0,
-//            'manaRate2' => 0,
-//            'memberFee' => 0.38,
-//            'memberFeeRate' => 0.0038,
-//            'memberNo' => 'SR_22031311164N0U',
-//            'modelType' => 'NEW7220',
-//            'orderAmount' => 100,
-//            'orderStatus' => 'SUCCESS',
-//            'phoneNoTemp' => '155*******2',
-//            'posProductId' => 233,
-//            'posProductName' => '4G出票坚果-TC299',
-//            'posTradeType' => 'POS_FLASH',
-//            'realName' => '多智',
-//            'reasServeFee' => 0,
-//            'sign' => 'e5e37e0820606905c499f4806d69e6c1',
-//            'simFee' => 0,
-//            'singleFee' => 0,
-//            'snno' => 'FD241000060921330105',
-//            'tusn' => '000006027288670423',
-//        );
-//        $data = json_encode($data);
-//        var_dump($data);
-//        die;
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $wait_data = json_decode($data, true);
-        Log::record($wait_data);
-        $lib = new GetDataLib();
-        try {
-            if (!isset($wait_data['agentOrderId']) || !isset($wait_data['posTradeType']) || !isset($wait_data['memberFeeRate']) || !isset($wait_data['orderAmount']) || !isset($wait_data['finishDate']) || !isset($wait_data['memberNo']) || !isset($wait_data['realName']) || !isset($wait_data['orderStatus']) || !isset($wait_data['tusn'])) {
-                // 这里需要加控制，
-                $result['code'] = "0002";
-                $result['msg'] = "false";
-                return json_encode($result);
-            }
-
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataTreasure($wait_data);
-            $this->uploadflashdata($datas);
-            $result['ret_code'] = "0000";
-            $result['ret_msg'] = "success";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['ret_code'] = "01";
-            $result['ret_msg'] = "失败";
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     * 接收云POS数据
-     * @return bool|\think\response\Json
-     */
-    public function getCloudData()
-    {
-        Log::record('getCloudData');
-        //获取三方的数据
-//        $data = request()->post();
-        $data = file_get_contents('php://input');
-//        $data = urldecode($data);
-        Log::record($data);
-        $data = json_decode($data, true);
-        $business = new GetDataBusiness();
-        //根据商户号查询对应的密钥
-        $paid = Db::name('paids')->where(['merchants' => $data['mch_no'], 'type' => 4])->field('key')->find();
-        if (!$paid) {
-            $result = "false";
-            return $result;
-        }
-        $key = $paid['key'];
-        try {
-            $sign = $business->yunSign($data, $key);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "false";
-            return $result;
-        }
-        //验签操作
-        if ($sign == $data['sign']) {//验签成功
-
-//            //这里处理用户逻辑
-            try {
-                $lib = new GetDataLib();
-                $datas = $lib->dataConversion($data);
-
-                $this->uploadflashdata($datas);
-                $result = "success";
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "false";
-                return $result;
-            }
-
-        } else {
-            $result = "false";
-        }
-        return $result;
-    }
-
-
-    /**
-     * 杉德付宝
-     * @return bool|\think\response\Json
-     */
-    public function getPayTreasureData()
-    {
-        Log::record('getPayTreasureData');
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        //$data = '{"msg":"获取成功","code":200,"data":{"total":2599,"list":[{"id":"7a0a3565f43d4e9eacca16c91ffc4012","id2":"750798797268844544","srcOrderId":"656d9994354749dcaff21dddb4214d1f","tradeType":"2","orderFrom":"30","orgCode":"A00100350010000c","deviceVendor":null,"deviceType":"55","deviceCode":"T12001908532","parentAgentId":"b2e947626c744c4bb14a512cbb3a29a3","agentId":"ae222177a132413ab484725a50e528ff","agentAccount":"151****7231","agentName":"黄桂成","merchantId":"64a197d0e52a4692a32a8f3e3a9a0a5e","merchantCode":"972390015420264","merchantName":"黄桂成","merchantPhone":"151****7231","deviceSn":"T12001908532","tradeAmount":10.1,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:48:22","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:41:45","creator":"定时任务","createTime":"2022-09-03 19:26:22","modifier":"定时任务","modifyTime":"2022-09-03 19:41:45","recStatus":"N","paymentType":null,"rateType":"3","pan":null,"tradeFee":0.03,"settAmount":10.07,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null},{"id":"06fb97b8aec944c5a63776f84dceeea6","id2":"750798838154919936","srcOrderId":"d9810ce4479f4dd491d238ad0947294b","tradeType":"0","orderFrom":"30","orgCode":"A0010035000o","deviceVendor":null,"deviceType":"55","deviceCode":"T13700417943","parentAgentId":"6ecadd22cbbf455f8c8c29bd6572e1d6","agentId":"53f2a33001784fdd81b9eb7ecf5f197e","agentAccount":"159****8363","agentName":"陈睿","merchantId":"f329c5644651487b9d97ababe9219fc3","merchantCode":"972997415756702","merchantName":"厉国君","merchantPhone":"135****9939","deviceSn":"T13700417943","tradeAmount":986,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:52:25","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:46:04","creator":"定时任务","createTime":"2022-09-03 19:26:32","modifier":"定时任务","modifyTime":"2022-09-03 19:46:04","recStatus":"N","paymentType":null,"rateType":"3","pan":"622623****0050","tradeFee":2.96,"settAmount":983.04,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null}}';
-
-        $data = json_decode($data, true);
-        //验签操作
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->dataPayTreasure($data['data']);
-            $this->uploadflashdata($datas);
-            $result = "success";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "false";
-            return $result;
-        }
-
-
-        return $result;
-    }
-
-
-    /**
-     *用户交易通知（金控）
-     * @return bool|\think\response\Json
-     */
-    public
-    function getAllTimeData()
-    {
-        Log::record('getAllTimeData');
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        $business = new GetDataBusiness();
-        Log::record($data);
-        //获取header信息
-        foreach ($_SERVER as $name => $value) {
-            if (substr($name, 0, 5) == 'HTTP_') {
-                $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
-            }
-        }
-        $data = json_decode($data, true);
-        $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
-        //验签操作
-        $checkSign = $business->verify($data['param'], $xsign);
-        if ($checkSign) {
-            try {
-                $datas = $business->encryptedByPrivateKey($data['param']);
-                $datas = json_decode($datas, true);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $result['code'] = "0001";
-                $result['msg'] = "false";
-                return json_encode($result);
-            }
-            if (isset($datas['customerName'])) {
-                //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
-                $result['code'] = "0000";
-                $result = "success";
-            } else {
-                try {
-                    //这里处理用户逻辑
-                    $lib = new GetDataLib();
-                    $datas = $lib->dataAllTime($datas);
-                    $this->uploadflashdata($datas);
-                    $result['code'] = "0000";
-                    $result = "success";
-                } catch (\Exception $e) {
-                    //抓取到错误信息，直接返回
-                    // 这里需要加控制，
-                    $result['code'] = "0002";
-                    $result['msg'] = "false";
-                }
-            }
-
-        } else {
-            $result['code'] = "0002";
-            $result['msg'] = "false";
-        }
-
-        $rs = $business->encrypt(json_encode($result));
-        return $rs;
-    }
-
-
-    /**
-     *易收呗数据通知
-     * @return bool|\think\response\Json
-     */
-    public
-    function getEasyData()
-    {
-        Log::record('getEasyData');
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $wait_data = json_decode($data, true);
-
-        try {
-            if (!isset($wait_data['cardType']) || !isset($wait_data['createTime']) || !isset($wait_data['orderNo']) || !isset($wait_data['orderType']) || !isset($wait_data['txnType']) || !isset($wait_data['amount']) || !isset($wait_data['txnRate']) || !isset($wait_data['TUSN']) || !isset($wait_data['selAmount'])) {
-                // 这里需要加控制，
-                $result = "0004";
-                return $result;
-            }
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataEasyAccept($wait_data);
-            $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0002";
-        }
-        return json_encode($result);
-    }
-
-    /**
-     * 接收直连483互通数据
-     * @return bool|\think\response\Json
-     */
-    public
-    function eachOtherDataConversion()
-    {
-        Log::record('eachOtherDataConversion');
-        //获取三方的数据
-//        $data = request()->post();
-        $data = file_get_contents('php://input');
-        Log::record($data);
-//        $data = urldecode($data);
-        $data = json_decode($data, true);
-        //验签操作
-//        if ($sign == $data['sign']) {//验签成功
-        if (!isset($data['amnount']) || !isset($data['addi_amount']) || !isset($data['card_type']) || !isset($data['trans_type']) || !isset($data['enter_mode']) || !isset($data['pos_sn']) || !isset($data['merchant_no'])) {
-            // 这里需要加控制，
-            $result['ret_code'] = "01";
-            $result['ret_msge'] = "缺少必要参数~~~";
-            return $result;
-        }
-//            //这里处理用户逻辑
-        try {
-//            if (isset($data['tran_sim'])) {
-//                $lib = new GetDataLib();
-//                $datas = $lib->eachOtherDataConversion($data);
-//                $this->uploadflashdata($datas);
-//                $result['ret_code'] = "0";
-//                $result['ret_msge'] = "接收成功";
-//            } else {
-            $lib = new GetDataLib();
-            $datas = $lib->eachOtherDataConversion($data);
-
-            $this->uploadflashdata($datas);
-            $result['ret_code'] = "0";
-            $result['ret_msge'] = "接收成功";
-//            }
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result['ret_code'] = "01";
-            $result['ret_msge'] = "系统繁忙，请稍后再试~~~";
-        }
-        return json_encode($result);
-    }
-
-
-    /**
-     *联动优付数据通知
-     * @return bool|\think\response\Json
-     */
-    public
-    function getBestPayData()
-    {
-        Log::record('getBestPayData');
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $wait_data = json_decode($data, true);
-        $business = new GetDataBusiness();
-        $key = "4daec515fec8e6eca5ea66d8ff38b758";
-        try {
-            $datas = $business->decryptBestPay($wait_data['data'], $key);
-            $datas = json_decode($datas, true);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = "false";
-            return json_encode($result);
-        }
-
-        try {
-//            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
-//                // 这里需要加控制，
-//                $result['code'] = "0002";
-//                $result['msg'] = "false";
+//    }
 //
-//            } else {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataBestPay($datas);
-            $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-            $result['msg'] = "处理成功";
-//            }
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result['code'] = "0003";
-            $result['msg'] = "false";
-        }
-        header("Access-Control-Allow-Origin: *");
-        return json($result);
-    }
-
-
-    /**
-     * 易收付数据接收
-     * @return string
-     */
-    public
-    function getDataBrush()
-    {
-        //获取三方的数据
-        Log::record('getDataBrush');
-        $data = $_POST['data'];
-        Log::record($data);
-        $business = new GetDataBusiness();
-        $datas = Log::record($data);
-        try {
-            $data_key = $business->signbrush($data, "brush");
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "000001";
-            return $result;
-        }
-        //验签操作
-        $sign = $_POST['sign'];
-        if ($sign == $data_key) {//验签成功
-            $datas = json_decode($data, true);
-            if (!isset($datas['rate']) || !isset($datas['serviceChargeFee']) || !isset($datas['settleAmount']) || !isset($datas['sn']) || !isset($datas['sn']) || $datas['rate'] == " " || $datas['rate'] == "无") {
-                // 这里需要加控制，
-                $result = "000004";
-                return $result;
-            }
-            //这里处理用户逻辑
+//
+//    /**
+//     *用户绑定终端通知（电银）
+//     * @return bool|\think\response\Json
+//     */
+//    public function terminalBinding()
+//    {
+//        Log::record("terminalBinding");
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+////        $data = urldecode($data);
+//        $data = explode("&", $data);
+//        $sign = array_pop($data);
+//        $data_sign = implode('&', $data);
+//        $business = new GetDataBusiness();
+//        $datas = array();
+//        foreach ($data as $key => $value) {
+//            $data_ary = explode("=", $value);
+//            $datas[$data_ary[0]] = $data_ary[1];
+//        }
+//        try {
+//            $data_key = $business->getElectricSilversign($data_sign);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result = "000001";
+//            return $result;
+//        }
+//        $signs = explode("=", $sign);
+//        if (!isset($signs[1])) {
+//            $result = "000004";
+//            return $result;
+//        }
+//
+//        //验签操作
+//        if ($signs[1] == $data_key) {//验签成功
+////            //这里处理用户逻辑
 //            try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataBrush($datas);
-            $res = $this->uploadflashdata($wait_data);
+//                //1.SN表记录商户名和商户编号
+//                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['telephone' => $datas['MobileNumber'], 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
 //            } catch (\Exception $e) {
 //                // 这里需要加控制，
 //                $result = "000003";
 //                return $result;
 //            }
-        }
-        $result = "000000";
-        return $result;
-    }
-
-
-    /**
-     * 海科heiko
-     * @return string
-     */
-    public
-    function getDataHeiko()
-    {
-        //获取三方的数据
-        Log::record('getDataHeiko');
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $data = urldecode($data);
-        $data_json_one = explode('&', $data);
-        $data_json_two = explode('=', $data_json_one[0]);
-
-        Log::record($data_json_two);
-//        $business = new GetDataBusiness();
-        $datas = json_decode($data_json_two[1], true);
-        $extSeqId = $datas['extSeqId'];
-        $datas = json_decode($datas['orderDataList'], true);
-
-        //这里处理用户逻辑
-//        try {
-        $lib = new GetDataLib();
-        $wait_data = $lib->dataHeiko($datas);
-        $res = $this->uploadflashdata($wait_data);
-
-//        } catch (\Exception $e) {
-////            // 这里需要加控制，
-////            $result = "000003";
-//            return json("false" . $extSeqId);
+//            $result = "success";
+//        } else {
+//            $result = "000002";
 //        }
-        return json("RECV_ORD_ID_" . $extSeqId);
-    }
-}
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * 接收乐榕付数据
+//     * @return bool|\think\response\Json
+//     */
+//    public function getHappyPayData()
+//    {
+//        Log::record("getHappyPayData");
+//        //获取三方的数据
+//        $data = $_POST['data'];
+//        Log::record($data);
+//        $business = new GetDataBusiness();
+//        $datas = Log::record($data);
+//        $sign = $business->signbrush($data, "happy_curl");
+//        $data = json_decode($data, true);
+//        $datas = $data['data'][0];
+//        $result = "000000";
+//        //验签操作
+////        if ($sign == $_POST['sign']) {//验签成功
+//        if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
+//            // 这里需要加控制，
+//            $result = "000004";
+//        }
+//        //这里处理用户逻辑
+//        try {
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataHappyPay($datas);
+//            if ($wait_data) {
+//                $res = $this->uploadflashdata($wait_data);
+//            } else {
+//                $result = "000003";
+//            }
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result = "000003";
+//        }
+////        } else {
+////            $result = "000002";
+////        }
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * Epay
+//     * 乐刷数据接收
+//     * @return string
+//     */
+//    public function getDataEpay()
+//    {
+//        $datas = file_get_contents('php://input');
+//        Log::record("getDataEpay");
+//        Log::record($datas);
+//
+//        $business = new GetDataBusiness();
+//        //获取三方的数据
+////        $data = $_POST['data'];
+////        $data = '{"agentName":"管理中心","agentNo":"62391038527","amount":8180.00,"cardNo":"622602DJAMKF0385","cardType":"2","createTime":"2020-12-07 14:08:50","customerName":"宋玉杰","customerNo":"87291966645","flowId":"20120714085126718249","orderHandFee":44.99,"payType":"3","posSn":"7360041887","posTusn":"7360041887","relationOrderId":"2012071408507709","settleAmount":8135.01,"settleCycle":"0","settleStatus":"1","topAgentNo":"62391038527","transStatus":"5"}';
+////        $datas = '{"sign":"HxsBNLzgsgMdxucGDOVeeR92UPr1sC2fJROcSYLf5xmnpXzifIEbUPwuhQ+xK0rYwfXaHf2HsGSTpccZ6wmNoA==","agentNo":"62391038527","requestId":"26d8f4f12fdb47a0abecb7c1e920d5ad1628148780043","content":"YYehCHAbK7dhbmP7IvPLjUNnQAkAx4kMGCTyuh6J8keHTEXuOszrzy48e2HNEvA8TrJr5hei21keAoAal8nw+G/0nt72RLEqIToJ/ZmzLKgDNiBW8xOW0aOEJhBs+Bsc2XVCCF6iUz6fKhTqq4IZyeefF85emGRXRBVOwliaz2BUeWGzpCnMEbUUJrcIvRxkJrgeAH43UNMzPTgM7w2gc/XJkYu1yVyXLwa+yzjIYdlzaWy5s1c8E9S+GmWrfjxilsQAr43LFmIKYmoXjx3m9aVswR9wOfrClbGiaanUXeBSu2nLB436z0oiwqORgnqyuuJIg2htoRnY5fK/roBokIaJ0FLQiQRo8k9ca7KGqDJnQrkM/sQH5mDNhODi8jBpYJ48f62jolXc/PzTkmnGuLCanD97ZOY0puKjN7Ai6TUKOKluVqWykCfnFPH4k8H6FIuqIqBfNCKX8jIfDSZdJ4paQXe3xQGdHESgQy+saRe4uboNJrojzoyda8uRLKNrWxvfv00kdpuzNokESaXEPUWEztnyR4Fz+0rlcdGhMj8J7yfbxrzU+BvntfKYtQWs5kynxveKQ7bI7t7ZIt0kEzCoAXITagsR5JXjr5nkI5eB3XuUXspI8ftG/Oxs1DhiDl0bThRwrtht5JU4o0E6lZGS4te/64A1ZPx57YwvWm5SEKhkQbnG2/v0vuhcHub5/xAeej7nC3I7YwRxFR8p/rshjvVpBwcMsjrrGMKvkJ+ga2fEPcp34kULjMegFniL"}';
+//        $datas = json_decode(@$datas, true);
+//        $encryptData = $datas['content'];
+//        $sigh_epay = $business->sign_epay($datas);
+//        $result = $business->checkSign($datas['sign'], $sigh_epay);
+//        if ($result) {
+//            $rsa = [];
+//            try {
+//                $rsa = $business->superLongPrivateKeyDecrypt($encryptData);
+//            } catch (\Exception $e) {
+//                //这里需要加控制，
+//                $result = "解密失败";
+//                return $result;
+//            }
+//            $data = json_decode($rsa, true);
+//
+//            //这里处理用户逻辑
+//            try {
+//                $lib = new GetDataLib();
+//                $datas = $lib->getEpayData($data);
+//                $res = $this->uploadflashdata($datas);
+//            } catch (\Exception $e) {
+//                // 这里需要加控制，
+//                $result = "交易异常";
+//                return $result;
+//            }
+//            $result = "00";
+//        } else {
+//            $result = "验证签名失败";
+//        }
+//        return $result;
+//
+//    }
+//
+//    /**
+//     * 汇付密钥
+//     * @var string
+//     */
+//    private $key = "29059603D2EC8613";
+//    private $vi = "0123456789";
+//
+//    /**
+//     *汇付接收数据
+//     * @return bool|\think\response\Json
+//     */
+//    public function getGenTongData()
+//    {
+//        //获取三方的数据
+//        $data = $_POST['data'];
+//        Log::record('getGenTongData');
+//        Log::record($data);
+//        $des = new Crypt3Des($this->key);
+//        $business = new GetDataBusiness();
+//        try {
+//            $data = str_ireplace("-", "+", $data);
+//            $data = str_ireplace("_", "/", $data);
+//
+//
+//            $datas = $business->decrypt($this->key, base64_decode($data));
+////            var_dump($datas);
+////            die;
+////            $datas = rtrim($datas, "");
+//            $datas = json_decode($datas, true);
+////            var_dump($datas);
+////            die;
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0001";
+//            $result['msg'] = false;
+//            return json_encode($result);
+//        }
+//        try {
+////            if ($datas['isSim'] == '1' || $datas['isSim'] == '2') {
+////                //1.4.操作流量卡分成
+////                $traffics = array(
+////                    "posSn" => $datas['devId'],
+////                    "guaranteeCash" => 0,
+////                    "actTime" => date("Y-m-d H:i:s", time()),
+////                    "customerNo" => $datas['merchId'],
+////                    "brandNo" => "8362899668",
+////                    "brandNoRelation" => "8360822033,8362899668"
+////                );
+////                $traffics = json_encode($traffics);
+////                //执行流量卡分成
+//////                $res = $finance->operating_split($traffics);
+////            } else {
+//
+//            if ($datas['transStat'] == 'S') {
+//                //这里处理用户逻辑
+//                $lib = new GetDataLib();
+//                $datas = $lib->dataGenTong($datas);
+//
+//                $res = $this->uploadflashdata($datas);
+//            }
+//
+////            }
+//            $result['code'] = "0000";
+//            $result['msg'] = true;
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//            $result['msg'] = false;
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *杉德接收数据
+//     * @return bool|\think\response\Json
+//     */
+//    public function getChineseFirData()
+//    {
+//        Log::record('getChineseFirData');
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $business = new GetDataBusiness();
+//        try {
+//            $datas = json_decode($data, true);
+//            $datas = $business->chineseFirDecrypt($datas['acctData']);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0001";
+//            $result['msg'] = false;
+//            return json_encode($result);
+//        }
+//        try {
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->ChineseFirData($datas);
+//            $res = $this->uploadflashdata($datas);
+//            $result['code'] = "0000";
+//            $result['msg'] = true;
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//            $result['msg'] = false;
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *用户联动数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public function getLinkageData()
+//    {
+//        Log::record('getLinkageData');
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        // $data['data'] = "bzbVhU2URH8Kv4lxvmOuFeWZMjF3rP3kPSIIHHCRUPZmmxDcsVutkee/+3hDpAwvfkUkaEVCTtInOz+FBK9wW68bLnbVRD5zZNLBMCVqdgDjyulw2PZNLLqEfbvcyrRV2fUpMZDKFvItQiGhLwVC8c9pqAh7C/FLW4wqnN/bz92FPo7e1CbfjBs3vqzjttC3FhQNWSVe7tG5wP942LEzdNZjfzYCsn07FVUWEeuZf/WpdS01ZhdoqSAlWZGN8ngGK631C8nKIDH5lLHWyBgoUp5xQd6DMUc0F2M8cy84dxqHwCSqv7bN8WAqaqDnqXpK9FPvYoesQXgPr06rX56RAldBggcuwMW/sWXPwzL60eVMycGO5vGTO6a93YqOlDlHlbkHbj9ykuGkYAajNR3co2bVMMjy4iSK33nL2lU9/QiTZw6cXxdhVcD7zEFviwr/I/drfzBiNXCNNgOI92eAjQ+qwcTXY9Uyb6tj/uRxEDSffRWxQHOervaWfIpsW9jFg1HokgqzBF971OvWIwpUj9ps2TBtgS3fEXuOQXbfyeKLm5FCD4sCzmf5+uA8OCRO6f4ZvKkvX0JO95p98Qw6YCcZmOBbfwG6uzFGFopWUWDVEMXE+eb+1Gdbv+MvxHmgygdMUrDq0Y2KtN+IeeEoxh2kleTUPHSdYm6CmGAsRzQ=";
+//        Log::record($data);
+//        $key = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKd+J7Gyoq6buSQgBeYR5gKJLiZTzdSfrh2EXioB4m55nWjg2BqOD8YL1URatJAMNz9TXB7Lf0ldxniFGG0sL6UWANQKD/m5Sx6lztr/A9DVaUup9uSVOOMnP8pXBjYJFwySEz7nsubhCSfgFCgw6aSzrWWLDZWipI4wKaJ04uurAgMBAAECgYAudR2JemUJTYRC8ubv89L6rRYx51jWOxxOb6K2wCMQRYdVydfnNbRGWI3lEcu3kMvaMsMAf61kqjAcyb4GuhTUoI8NfCWFlxc+XiXjUJhfX9f3i0kJGIRChpdMA1S83ZcWIljGZPcktlsS2lKZWYT09eDEbQkL3KCN/E1gIqsbgQJBANkw7zJXemEuf3RJ6QYmiAd2hPPMpnIQLwOUgGjIm7g3L9usRLN/h+uMqz47kDUlg63Qpw5ZbtGv/NAnkJaPBIsCQQDFa9kUoR+ZgFY5X77fUoLoYJNY9LGm7aAEUquZ5ryBNTVxcHV2K/fEHUwVKkBUV/cSdM692+GPk45K+iYltflhAkEAnGU4WS/U2BX7gWmXeu5UFcuqgURkts4gjJtqvAl42HYk6DJsZjT3Uw7AYNfTR/HzmD4fjZ2oxyXLDrjuzPu/cQJAVwVq8sTzAN6pIzEpGZdtTLEFQjjZ9hLYbg9ixLwIa4vgutgvbp+C31dqqgmtwX/k0KXcW6QIkRkhp7sMBaNpAQJAYIaIWWRDHBtm05/6VaiEI1Tg1YLLU2g5Cp1ZerK356G/k+0e0eDfza5s0DBommwCXQplYJDkYPpF5qhXwZyVwg==";
+//        //验签操作
+//        $data = json_decode($data, true);
+//        $business = new GetDataBusiness();
+//        try {
+//            $datas = $business->encryptedByPrivateKeys($data['data'], $key);
+//            $datas = json_decode($datas, true);
+//            $results = $datas;
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0001";
+//            $result['msg'] = "false";
+//            return json_encode($result);
+//        }
+//        try {
+//            if ($datas['status'] == 0) {
+//                //这里处理用户逻辑
+//                $lib = new GetDataLib();
+//
+//                $datas = $lib->dataLinkage($datas);
+//                $this->uploadflashdata($datas);
+//
+//            }
+//
+//            $result['code'] = "0000";
+//            $result['rpid'] = $data['rpid'];
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//            $result['rpid'] = $data['rpid'];
+//        }
+//
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *嘉联数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public function getJiaLianData()
+//    {
+////        $data = array (
+////            'merch_no' => 'N00000M046M1887',
+////            'amount' => '105000',
+////            'agent_id' => '50705062',
+////            'area_code' => '0',
+////            'sign' => 'GzrPpOuqxJf0LfmjPqKI3silLk9ADXBLDNkUjzDtq6fPaVHEVt7bJ8cmQQ9U5+v7xOXjqpqb9Ry4gV2+MleIgwSCotkdIiE17slwf2GQFv51VrAB7FU1xU3DtX42CCKly7f6f+8Wb4OcImQbR+WRI61YErzSk9TkEJFygPoMTbzFEKpuzCSn+lTXhkjjQVrPQ/I5/279agkgdRfhsA9o7TXsA1t2M7nepa842f1DDbp1Wv2veMe+prjLIkxXKq9uZA/z3WuetMLtLXSoQJD+RcW2c63CdNwjmk5GUajkoHF6RzYX6CCMVm/J3NGE4qpHehAUhg6S4t8F7AMYJVO4RQ==',
+////            'busi_sub_type' => '0104',
+////            'trans_id' => '411064403501366699622430',
+////            'trans_time' => '20220607142236',
+////            'ret_msg' => '成功',
+////            'refer_no' => '071422482337',
+////            'term_no' => 'NO38VTOB',
+////            'fee_amount' => '630',
+////            'card_no' => '6221*********122',
+////            'busi_type' => '2101',
+////            'pos_sn' => 'TP20G0048185',
+////            'pay_type' => '02',
+////            'order_id' => '411064403501366699622430',
+////            'ret_code' => '00',
+////        );
+////        $data = json_encode($data,true);
+////        var_dump($data);
+////        die;
+//        $data = file_get_contents('php://input');
+//        Log::record('getJiaLianData');
+//        Log::record($data);
+//        $wait_data = json_decode($data, true);
+//        $business = new GetDataBusiness();
+//        try {
+//            if (!isset($wait_data['order_id']) || !isset($wait_data['pay_type']) || !isset($wait_data['ret_code']) || !isset($wait_data['amount']) || !isset($wait_data['trans_time']) || !isset($wait_data['pos_sn']) || !isset($wait_data['merch_no'])) {
+//                // 这里需要加控制，
+//                $result['ret_code'] = "02";
+//                $result['ret_msg'] = "缺少必传参数~~~";
+//                return json_encode($result);
+//            }
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataJiaLian($wait_data);
+//            $this->uploadflashdata($datas);
+//            $result['ret_code'] = "00";
+//            $result['ret_msg'] = "成功";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['ret_code'] = "01";
+//            $result['ret_msg'] = "失败";
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *用户收付呗数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public function getReceiptsData()
+//    {
+//        Log::record('getReceiptsData');
+////        $data = array (
+////            'data' => '{"amount":"98000","belongTo":"1","cardType":"2","customerNo":"2331010254","directAgentId":"2563935","directAgentName":"龙岩卡融信息技术有限公司","merchantName":"商户_张权鸿","nfcMobilePayFlag":0,"orderCode":"2204191134170331","payType":"0","posCode":"962004182907104","smallTranFlag":"0","t0TranFlag":"0","topAgentId":"2563935","tradeDate":"2022-04-19 11:34:16","tradeRate":"58"}',
+////            'sign' => 'MWVjMTRkODBiM2RiZDdmYWJkZDFkZTg5YWU0YzdhMDM4NDNlYThmMWNhNTk4OTA3NWU1YTE0OWY1MDRmOGNjMw==');
+////        $data = json_encode($data);
+////        print_r($data);
+////        die;
+//        //获取三方的数据
+////        $data = file_get_contents('php://input');
+////        $data = json_decode($data, true);
+//        Log::record($_POST['data']);
+//        $wait_data = json_decode($_POST['data'], true);
+//        try {
+//            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
+//                // 这里需要加控制，
+//                $result = "0004";
+//                return $result;
+//            }
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataReceipts($wait_data);
+//            $this->uploadflashdata($datas);
+//            $result['code'] = "0000";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *恒付通数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public function getConstant()
+//    {
+//        Log::record('getConstant');
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $data = json_decode($data, true);
+//
+//        try {
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataConstant($data);
+//            $this->uploadflashdata($datas);
+//            $result['code'] = "success";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "false";
+//        }
+//        return json($result);
+//    }
+//
+//
+//    public function getTreasureData()
+//    {
+//        Log::record('getTreasureData');
+////        $data = array (
+////            'agentName' => '黑龙江禾略技术服务有限公司',
+////            'agentNo' => 'Ag00188252',
+////            'agentOrderId' => 'SK72886704232206081345460E1C37',
+////            'brandType' => '华智融',
+////            'd0IncreaseRate' => 0,
+////            'debitTopRate' => 0,
+////            'directAgentName' => '黑龙江禾略技术服务有限公司',
+////            'directAgentNo' => 'Ag00188252',
+////            'finishDate' => '2022-06-08 13:45:59',
+////            'firstPay' => '0',
+////            'manaRate1' => 0,
+////            'manaRate2' => 0,
+////            'memberFee' => 0.38,
+////            'memberFeeRate' => 0.0038,
+////            'memberNo' => 'SR_22031311164N0U',
+////            'modelType' => 'NEW7220',
+////            'orderAmount' => 100,
+////            'orderStatus' => 'SUCCESS',
+////            'phoneNoTemp' => '155*******2',
+////            'posProductId' => 233,
+////            'posProductName' => '4G出票坚果-TC299',
+////            'posTradeType' => 'POS_FLASH',
+////            'realName' => '多智',
+////            'reasServeFee' => 0,
+////            'sign' => 'e5e37e0820606905c499f4806d69e6c1',
+////            'simFee' => 0,
+////            'singleFee' => 0,
+////            'snno' => 'FD241000060921330105',
+////            'tusn' => '000006027288670423',
+////        );
+////        $data = json_encode($data);
+////        var_dump($data);
+////        die;
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $wait_data = json_decode($data, true);
+//        Log::record($wait_data);
+//        $lib = new GetDataLib();
+//        try {
+//            if (!isset($wait_data['agentOrderId']) || !isset($wait_data['posTradeType']) || !isset($wait_data['memberFeeRate']) || !isset($wait_data['orderAmount']) || !isset($wait_data['finishDate']) || !isset($wait_data['memberNo']) || !isset($wait_data['realName']) || !isset($wait_data['orderStatus']) || !isset($wait_data['tusn'])) {
+//                // 这里需要加控制，
+//                $result['code'] = "0002";
+//                $result['msg'] = "false";
+//                return json_encode($result);
+//            }
+//
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataTreasure($wait_data);
+//            $this->uploadflashdata($datas);
+//            $result['ret_code'] = "0000";
+//            $result['ret_msg'] = "success";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['ret_code'] = "01";
+//            $result['ret_msg'] = "失败";
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     * 接收云POS数据
+//     * @return bool|\think\response\Json
+//     */
+//    public function getCloudData()
+//    {
+//        Log::record('getCloudData');
+//        //获取三方的数据
+////        $data = request()->post();
+//        $data = file_get_contents('php://input');
+////        $data = urldecode($data);
+//        Log::record($data);
+//        $data = json_decode($data, true);
+//        $business = new GetDataBusiness();
+//        //根据商户号查询对应的密钥
+//        $paid = Db::name('paids')->where(['merchants' => $data['mch_no'], 'type' => 4])->field('key')->find();
+//        if (!$paid) {
+//            $result = "false";
+//            return $result;
+//        }
+//        $key = $paid['key'];
+//        try {
+//            $sign = $business->yunSign($data, $key);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result = "false";
+//            return $result;
+//        }
+//        //验签操作
+//        if ($sign == $data['sign']) {//验签成功
+//
+////            //这里处理用户逻辑
+//            try {
+//                $lib = new GetDataLib();
+//                $datas = $lib->dataConversion($data);
+//
+//                $this->uploadflashdata($datas);
+//                $result = "success";
+//            } catch (\Exception $e) {
+//                // 这里需要加控制，
+//                $result = "false";
+//                return $result;
+//            }
+//
+//        } else {
+//            $result = "false";
+//        }
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * 杉德付宝
+//     * @return bool|\think\response\Json
+//     */
+//    public function getPayTreasureData()
+//    {
+//        Log::record('getPayTreasureData');
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        //$data = '{"msg":"获取成功","code":200,"data":{"total":2599,"list":[{"id":"7a0a3565f43d4e9eacca16c91ffc4012","id2":"750798797268844544","srcOrderId":"656d9994354749dcaff21dddb4214d1f","tradeType":"2","orderFrom":"30","orgCode":"A00100350010000c","deviceVendor":null,"deviceType":"55","deviceCode":"T12001908532","parentAgentId":"b2e947626c744c4bb14a512cbb3a29a3","agentId":"ae222177a132413ab484725a50e528ff","agentAccount":"151****7231","agentName":"黄桂成","merchantId":"64a197d0e52a4692a32a8f3e3a9a0a5e","merchantCode":"972390015420264","merchantName":"黄桂成","merchantPhone":"151****7231","deviceSn":"T12001908532","tradeAmount":10.1,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:48:22","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:41:45","creator":"定时任务","createTime":"2022-09-03 19:26:22","modifier":"定时任务","modifyTime":"2022-09-03 19:41:45","recStatus":"N","paymentType":null,"rateType":"3","pan":null,"tradeFee":0.03,"settAmount":10.07,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null},{"id":"06fb97b8aec944c5a63776f84dceeea6","id2":"750798838154919936","srcOrderId":"d9810ce4479f4dd491d238ad0947294b","tradeType":"0","orderFrom":"30","orgCode":"A0010035000o","deviceVendor":null,"deviceType":"55","deviceCode":"T13700417943","parentAgentId":"6ecadd22cbbf455f8c8c29bd6572e1d6","agentId":"53f2a33001784fdd81b9eb7ecf5f197e","agentAccount":"159****8363","agentName":"陈睿","merchantId":"f329c5644651487b9d97ababe9219fc3","merchantCode":"972997415756702","merchantName":"厉国君","merchantPhone":"135****9939","deviceSn":"T13700417943","tradeAmount":986,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:52:25","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:46:04","creator":"定时任务","createTime":"2022-09-03 19:26:32","modifier":"定时任务","modifyTime":"2022-09-03 19:46:04","recStatus":"N","paymentType":null,"rateType":"3","pan":"622623****0050","tradeFee":2.96,"settAmount":983.04,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null}}';
+//
+//        $data = json_decode($data, true);
+//        //验签操作
+//        try {
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataPayTreasure($data['data']);
+//            $this->uploadflashdata($datas);
+//            $result = "success";
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result = "false";
+//            return $result;
+//        }
+//
+//
+//        return $result;
+//    }
+//
+//
+//    /**
+//     *用户交易通知（金控）
+//     * @return bool|\think\response\Json
+//     */
+//    public
+//    function getAllTimeData()
+//    {
+//        Log::record('getAllTimeData');
+//        //获取三方的数据
+//        $data = file_get_contents('php://input');
+//        $business = new GetDataBusiness();
+//        Log::record($data);
+//        //获取header信息
+//        foreach ($_SERVER as $name => $value) {
+//            if (substr($name, 0, 5) == 'HTTP_') {
+//                $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
+//            }
+//        }
+//        $data = json_decode($data, true);
+//        $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
+//        //验签操作
+//        $checkSign = $business->verify($data['param'], $xsign);
+//        if ($checkSign) {
+//            try {
+//                $datas = $business->encryptedByPrivateKey($data['param']);
+//                $datas = json_decode($datas, true);
+//            } catch (\Exception $e) {
+//                //这里需要加控制，
+//                $result['code'] = "0001";
+//                $result['msg'] = "false";
+//                return json_encode($result);
+//            }
+//            if (isset($datas['customerName'])) {
+//                //1.SN表记录商户名和商户编号
+//                Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
+//                $result['code'] = "0000";
+//                $result = "success";
+//            } else {
+//                try {
+//                    //这里处理用户逻辑
+//                    $lib = new GetDataLib();
+//                    $datas = $lib->dataAllTime($datas);
+//                    $this->uploadflashdata($datas);
+//                    $result['code'] = "0000";
+//                    $result = "success";
+//                } catch (\Exception $e) {
+//                    //抓取到错误信息，直接返回
+//                    // 这里需要加控制，
+//                    $result['code'] = "0002";
+//                    $result['msg'] = "false";
+//                }
+//            }
+//
+//        } else {
+//            $result['code'] = "0002";
+//            $result['msg'] = "false";
+//        }
+//
+//        $rs = $business->encrypt(json_encode($result));
+//        return $rs;
+//    }
+//
+//
+//    /**
+//     *易收呗数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public
+//    function getEasyData()
+//    {
+//        Log::record('getEasyData');
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $wait_data = json_decode($data, true);
+//
+//        try {
+//            if (!isset($wait_data['cardType']) || !isset($wait_data['createTime']) || !isset($wait_data['orderNo']) || !isset($wait_data['orderType']) || !isset($wait_data['txnType']) || !isset($wait_data['amount']) || !isset($wait_data['txnRate']) || !isset($wait_data['TUSN']) || !isset($wait_data['selAmount'])) {
+//                // 这里需要加控制，
+//                $result = "0004";
+//                return $result;
+//            }
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataEasyAccept($wait_data);
+//            $this->uploadflashdata($datas);
+//            $result['code'] = "0000";
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0002";
+//        }
+//        return json_encode($result);
+//    }
+//
+//    /**
+//     * 接收直连483互通数据
+//     * @return bool|\think\response\Json
+//     */
+//    public
+//    function eachOtherDataConversion()
+//    {
+//        Log::record('eachOtherDataConversion');
+//        //获取三方的数据
+////        $data = request()->post();
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+////        $data = urldecode($data);
+//        $data = json_decode($data, true);
+//        //验签操作
+////        if ($sign == $data['sign']) {//验签成功
+//        if (!isset($data['amnount']) || !isset($data['addi_amount']) || !isset($data['card_type']) || !isset($data['trans_type']) || !isset($data['enter_mode']) || !isset($data['pos_sn']) || !isset($data['merchant_no'])) {
+//            // 这里需要加控制，
+//            $result['ret_code'] = "01";
+//            $result['ret_msge'] = "缺少必要参数~~~";
+//            return $result;
+//        }
+////            //这里处理用户逻辑
+//        try {
+////            if (isset($data['tran_sim'])) {
+////                $lib = new GetDataLib();
+////                $datas = $lib->eachOtherDataConversion($data);
+////                $this->uploadflashdata($datas);
+////                $result['ret_code'] = "0";
+////                $result['ret_msge'] = "接收成功";
+////            } else {
+//            $lib = new GetDataLib();
+//            $datas = $lib->eachOtherDataConversion($data);
+//
+//            $this->uploadflashdata($datas);
+//            $result['ret_code'] = "0";
+//            $result['ret_msge'] = "接收成功";
+////            }
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result['ret_code'] = "01";
+//            $result['ret_msge'] = "系统繁忙，请稍后再试~~~";
+//        }
+//        return json_encode($result);
+//    }
+//
+//
+//    /**
+//     *联动优付数据通知
+//     * @return bool|\think\response\Json
+//     */
+//    public
+//    function getBestPayData()
+//    {
+//        Log::record('getBestPayData');
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $wait_data = json_decode($data, true);
+//        $business = new GetDataBusiness();
+//        $key = "4daec515fec8e6eca5ea66d8ff38b758";
+//        try {
+//            $datas = $business->decryptBestPay($wait_data['data'], $key);
+//            $datas = json_decode($datas, true);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0001";
+//            $result['msg'] = "false";
+//            return json_encode($result);
+//        }
+//
+//        try {
+////            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
+////                // 这里需要加控制，
+////                $result['code'] = "0002";
+////                $result['msg'] = "false";
+////
+////            } else {
+//            //这里处理用户逻辑
+//            $lib = new GetDataLib();
+//            $datas = $lib->dataBestPay($datas);
+//            $this->uploadflashdata($datas);
+//            $result['code'] = "0000";
+//            $result['msg'] = "处理成功";
+////            }
+//        } catch (\Exception $e) {
+//            //抓取到错误信息，直接返回
+//            // 这里需要加控制，
+//            $result['code'] = "0003";
+//            $result['msg'] = "false";
+//        }
+//        header("Access-Control-Allow-Origin: *");
+//        return json($result);
+//    }
+//
+//
+//    /**
+//     * 易收付数据接收
+//     * @return string
+//     */
+//    public
+//    function getDataBrush()
+//    {
+//        //获取三方的数据
+//        Log::record('getDataBrush');
+//        $data = $_POST['data'];
+//        Log::record($data);
+//        $business = new GetDataBusiness();
+//        $datas = Log::record($data);
+//        try {
+//            $data_key = $business->signbrush($data, "brush");
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result = "000001";
+//            return $result;
+//        }
+//        //验签操作
+//        $sign = $_POST['sign'];
+//        if ($sign == $data_key) {//验签成功
+//            $datas = json_decode($data, true);
+//            if (!isset($datas['rate']) || !isset($datas['serviceChargeFee']) || !isset($datas['settleAmount']) || !isset($datas['sn']) || !isset($datas['sn']) || $datas['rate'] == " " || $datas['rate'] == "无") {
+//                // 这里需要加控制，
+//                $result = "000004";
+//                return $result;
+//            }
+//            //这里处理用户逻辑
+////            try {
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataBrush($datas);
+//            $res = $this->uploadflashdata($wait_data);
+////            } catch (\Exception $e) {
+////                // 这里需要加控制，
+////                $result = "000003";
+////                return $result;
+////            }
+//        }
+//        $result = "000000";
+//        return $result;
+//    }
+//
+//
+//    /**
+//     * 海科heiko
+//     * @return string
+//     */
+//    public
+//    function getDataHeiko()
+//    {
+//        //获取三方的数据
+//        Log::record('getDataHeiko');
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $data = urldecode($data);
+//        $data_json_one = explode('&', $data);
+//        $data_json_two = explode('=', $data_json_one[0]);
+//
+//        Log::record($data_json_two);
+////        $business = new GetDataBusiness();
+//        $datas = json_decode($data_json_two[1], true);
+//        $extSeqId = $datas['extSeqId'];
+//        $datas = json_decode($datas['orderDataList'], true);
+//
+//        //这里处理用户逻辑
+////        try {
+//        $lib = new GetDataLib();
+//        $wait_data = $lib->dataHeiko($datas);
+//        $res = $this->uploadflashdata($wait_data);
+//
+////        } catch (\Exception $e) {
+//////            // 这里需要加控制，
+//////            $result = "000003";
+////            return json("false" . $extSeqId);
+////        }
+//        return json("RECV_ORD_ID_" . $extSeqId);
+//    }
+//}
