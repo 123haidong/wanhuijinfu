@@ -26,13 +26,13 @@ class GetData
             $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
             $datas[$key]['fee_type'] = $value['feeType'];
-            if ($datas[$key]['fee_type'] == "Q"){
-                if ($datas[$key]['amount'] > 1000){
+            if ($datas[$key]['fee_type'] == "Q") {
+                if ($datas[$key]['amount'] > 1000) {
                     $datas[$key]['fee_type'] = "B";
                 }
-            }elseif ($datas[$key]['fee_type'] == "Y"){
+            } elseif ($datas[$key]['fee_type'] == "Y") {
                 $datas[$key]['fee_type'] = "T";
-            }else{
+            } else {
                 $datas[$key]['fee_type'] = "B";
             }
             $datas[$key]['sys_resp_code'] = "success";
@@ -53,7 +53,7 @@ class GetData
         $datas = [];
 
         $datas['tran_time'] = $data['orderTime'];
-        $datas['amount'] = $data['orderAmount']/100;
+        $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         switch ($data['cardType']) {
             case 1:
@@ -149,7 +149,7 @@ class GetData
         } elseif ($data['transType'] == "QUICKPAY") {
             $datas['ProductType'] = 57;
             $datas['fee_type'] = "Q";
-        }else{
+        } else {
             $datas['fee_type'] = "B";
         }
         $datas['category'] = 1;
@@ -467,9 +467,9 @@ class GetData
             $datas['fee_type'] = "B";
         }
         if ($data['payType'] == 1 || $data['payType'] == 2 || $data['payType'] == 5) {
-            if($datas['amount'] <= 1000){
+            if ($datas['amount'] <= 1000) {
                 $datas['fee_type'] = "Q";
-            }else{
+            } else {
                 $datas['fee_type'] = "B";
             }
 
@@ -508,7 +508,7 @@ class GetData
         } elseif ($data['trade_type'] == 5 || $data['trade_type'] == 6 || $data['trade_type'] == 3) {
             if ($data['trade_type'] == 3 && $data['trade_total'] > 1000) {
                 $datas['fee_type'] = "B";
-            }else{
+            } else {
                 $datas['fee_type'] = "Q";
             }
         } else {
@@ -570,6 +570,52 @@ class GetData
         } else {
             return false;
         }
+
+    }
+
+
+    /**
+     *杉德付宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataPayTreasure($data)
+    {
+        $datas = [];
+        foreach ($data['list'] as $key => $value) {
+            if ($value['tradeStatus'] == 1){
+                $datas[$key]['tran_time'] = $value['tradeTime'];
+                $datas[$key]['amount'] = $value['tradeAmount'];
+                $datas[$key]['service_charge_fee'] = $value['tradeAmount'] * $value['tradeRate'];
+
+                $datas[$key]['card_type'] = 1;
+
+                $datas[$key]['order_id'] = $value['id'];
+                $datas[$key]['rrn'] = $value['id'];
+                $datas[$key]['pos_sn'] = $value['deviceCode'];
+                $datas[$key]['merchantid'] = isset($value['merchantId']) ? $value['merchantId'] : "";
+                $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
+
+                if ($value['rateType'] == 2 || $value['rateType'] == 4) {
+                    if ($value['tradeRate'] > 0.0038) {
+                        $datas[$key]['fee_type'] = "B";
+                    } else {
+                        $datas[$key]['fee_type'] = "YM";
+                    }
+                } elseif ($value['rateType'] == 3) {
+                    $datas[$key]['fee_type'] = "Q";
+                }elseif ($value['rateType'] == 0 || $value['rateType'] == 0){
+                    $datas[$key]['fee_type'] = "B";
+                }
+                $datas[$key]['sys_resp_code'] = "success";
+                $datas[$key]['category'] = 1;
+                $datas[$key]['traceno'] = "";
+                if ($value['singleFee'] > 30){
+                    $datas[$key]['category'] = 3;
+                }
+            }
+        }
+        return $datas;
 
     }
 
@@ -813,7 +859,7 @@ class GetData
             } else {
                 $datas['fee_type'] = "B";
             }
-        }elseif ($data['transType'] == "NQ") {
+        } elseif ($data['transType'] == "NQ") {
             $datas['fee_type'] = "QK";
         } else {
             $datas['fee_type'] = "B";

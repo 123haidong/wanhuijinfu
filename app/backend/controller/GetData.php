@@ -682,11 +682,11 @@ class GetData extends Finance
         $data = json_decode($data, true);
 
         try {
-        //这里处理用户逻辑
-        $lib = new GetDataLib();
-        $datas = $lib->dataConstant($data);
-        $this->uploadflashdata($datas);
-        $result['code'] = "success";
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataConstant($data);
+            $this->uploadflashdata($datas);
+            $result['code'] = "success";
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
@@ -812,11 +812,42 @@ class GetData extends Finance
         return $result;
     }
 
+
+    /**
+     * 杉德付宝
+     * @return bool|\think\response\Json
+     */
+    public function getPayTreasureData()
+    {
+        Log::record('getPayTreasureData');
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        //$data = '{"msg":"获取成功","code":200,"data":{"total":2599,"list":[{"id":"7a0a3565f43d4e9eacca16c91ffc4012","id2":"750798797268844544","srcOrderId":"656d9994354749dcaff21dddb4214d1f","tradeType":"2","orderFrom":"30","orgCode":"A00100350010000c","deviceVendor":null,"deviceType":"55","deviceCode":"T12001908532","parentAgentId":"b2e947626c744c4bb14a512cbb3a29a3","agentId":"ae222177a132413ab484725a50e528ff","agentAccount":"151****7231","agentName":"黄桂成","merchantId":"64a197d0e52a4692a32a8f3e3a9a0a5e","merchantCode":"972390015420264","merchantName":"黄桂成","merchantPhone":"151****7231","deviceSn":"T12001908532","tradeAmount":10.1,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:48:22","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:41:45","creator":"定时任务","createTime":"2022-09-03 19:26:22","modifier":"定时任务","modifyTime":"2022-09-03 19:41:45","recStatus":"N","paymentType":null,"rateType":"3","pan":null,"tradeFee":0.03,"settAmount":10.07,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null},{"id":"06fb97b8aec944c5a63776f84dceeea6","id2":"750798838154919936","srcOrderId":"d9810ce4479f4dd491d238ad0947294b","tradeType":"0","orderFrom":"30","orgCode":"A0010035000o","deviceVendor":null,"deviceType":"55","deviceCode":"T13700417943","parentAgentId":"6ecadd22cbbf455f8c8c29bd6572e1d6","agentId":"53f2a33001784fdd81b9eb7ecf5f197e","agentAccount":"159****8363","agentName":"陈睿","merchantId":"f329c5644651487b9d97ababe9219fc3","merchantCode":"972997415756702","merchantName":"厉国君","merchantPhone":"135****9939","deviceSn":"T13700417943","tradeAmount":986,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:52:25","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:46:04","creator":"定时任务","createTime":"2022-09-03 19:26:32","modifier":"定时任务","modifyTime":"2022-09-03 19:46:04","recStatus":"N","paymentType":null,"rateType":"3","pan":"622623****0050","tradeFee":2.96,"settAmount":983.04,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null}}';
+
+        $data = json_decode($data, true);
+        //验签操作
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->dataPayTreasure($data['data']);
+            $this->uploadflashdata($datas);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "false";
+            return $result;
+        }
+
+
+        return $result;
+    }
+
+
     /**
      *用户交易通知（金控）
      * @return bool|\think\response\Json
      */
-    public function getAllTimeData()
+    public
+    function getAllTimeData()
     {
         Log::record('getAllTimeData');
         //获取三方的数据
@@ -878,7 +909,8 @@ class GetData extends Finance
      *易收呗数据通知
      * @return bool|\think\response\Json
      */
-    public function getEasyData()
+    public
+    function getEasyData()
     {
         Log::record('getEasyData');
         $data = file_get_contents('php://input');
@@ -908,7 +940,8 @@ class GetData extends Finance
      * 接收直连483互通数据
      * @return bool|\think\response\Json
      */
-    public function eachOtherDataConversion()
+    public
+    function eachOtherDataConversion()
     {
         Log::record('eachOtherDataConversion');
         //获取三方的数据
@@ -954,7 +987,8 @@ class GetData extends Finance
      *联动优付数据通知
      * @return bool|\think\response\Json
      */
-    public function getBestPayData()
+    public
+    function getBestPayData()
     {
         Log::record('getBestPayData');
         $data = file_get_contents('php://input');
@@ -1001,7 +1035,8 @@ class GetData extends Finance
      * 易收付数据接收
      * @return string
      */
-    public function getDataBrush()
+    public
+    function getDataBrush()
     {
         //获取三方的数据
         Log::record('getDataBrush');
@@ -1045,7 +1080,8 @@ class GetData extends Finance
      * 海科heiko
      * @return string
      */
-    public function getDataHeiko()
+    public
+    function getDataHeiko()
     {
         //获取三方的数据
         Log::record('getDataHeiko');

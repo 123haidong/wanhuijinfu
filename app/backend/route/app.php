@@ -132,3 +132,8 @@ Route::post('terminalBinding', 'backend/GetData/terminalBinding');
  */
 Route::post('dataConstant', 'backend/GetData/getConstant');
 
+/**
+ * 杉德付宝
+ */
+Route::post('getPayTreasureData', 'backend/GetData/getPayTreasureData');
+
