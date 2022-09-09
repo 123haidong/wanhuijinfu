@@ -352,6 +352,7 @@ class GetData extends Finance
             $wait_data = $lib->dataHappyPay($datas);
             if ($wait_data) {
                 $res = $this->uploadflashdata($wait_data);
+                $result = "000000";
             } else {
                 $result = "000003";
             }

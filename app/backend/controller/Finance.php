@@ -90,8 +90,6 @@ class Finance extends BaseController
                 }else{
                     Db::name("pos")->where(array('customer_no' => $data['merchantid']))->update(['lrf_sn'=>$data['pos_sn']]);
                 }
-
-
             }
             //2.2查询用户表
             $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
