@@ -714,7 +714,6 @@ class Finance extends FinanceBase
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
                             $type_fenrun = $this->optimizing($value);
                         }
-                        $superior_earnings = floor($superior_earnings * 100) / 100;
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
                     }
                 }
