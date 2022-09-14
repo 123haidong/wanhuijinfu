@@ -672,7 +672,6 @@ class Finance extends FinanceBase
         }
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
-            $their_earnings = floor($their_earnings * 100) / 100;
             //根据用户的等级得到层级和层级分润参数
             if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun) === false) {
                 return false;
