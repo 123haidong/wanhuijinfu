@@ -480,7 +480,7 @@ class Finance extends FinanceBase
                         Db::startTrans();
                         try {
                             //操作用户自己的账单
-                            $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $cash['two_standard_cash'])->update();
+                            $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('activity_money', $cash['two_standard_cash'])->update();
                             $re['t2'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $cash['two_standard_cash'])->update();
                             $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 3, 'price' => $cash['two_standard_cash'], 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                             $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 2, 'standard_time' => date("Y-m-d H:i:s", time())]);
