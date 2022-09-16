@@ -137,3 +137,10 @@ Route::post('dataConstant', 'backend/GetData/getConstant');
  */
 //Route::post('getPayTreasureData', 'backend/GetData/getPayTreasureData');
 
+/**
+ * 海POS
+ */
+Route::post('getSeaPos', 'backend/GetData/getSeaPos');
+
+
+

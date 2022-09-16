@@ -324,7 +324,8 @@ rTI/kZaVLC7q
         return $ret;
     }
 
-    function des_decrypt($str, $key) {
+    function des_decrypt($str, $key)
+    {
         $str = mcrypt_decrypt(MCRYPT_DES, $key, $str, MCRYPT_MODE_ECB);
 
         $len = strlen($str);
@@ -352,12 +353,13 @@ rTI/kZaVLC7q
         $iv = '';//加密初始化向量（可选）
 
 //// 解密
-        $acctDataDecrypt =  openssl_decrypt(hex2bin($value), $method, hex2bin($passwd), $options);
+        $acctDataDecrypt = openssl_decrypt(hex2bin($value), $method, hex2bin($passwd), $options);
 // 解密转码
-        return iconv("gbk","utf-8",$acctDataDecrypt);
+        return iconv("gbk", "utf-8", $acctDataDecrypt);
     }
 
     private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
+
     /**
      * 验证 sha256WithRSA 签名
      * @param $content 待签名字符串
@@ -406,6 +408,7 @@ rTI/kZaVLC7q
     }
 
     private $platpublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChsjpm0UJX1cI7JLWOcTfH//h+VFVti8JzItFsVywtkJ2evlW4EwjHnKk7rgneMhQLsHr5GE55lNvEJTNOwxhq5MrJtvhuP4Y1L1dMCBXw0EVgPEhJzV/2140VfhkhKwm8Lp3ujGVNivgnRwNtlNBm5+lKgrMGFRU7UkdIOXUrtwIDAQAB";
+
     /**
      * 平台公钥加密
      * @param $content
@@ -446,11 +449,124 @@ rTI/kZaVLC7q
 
 
 
+//    /**
+//     * 签名并返回Body
+//     * @return string
+//     * @throws Exception
+//     */
+//    public function getSignData() {
+//        $params = $this->_param;
+//        $params['date_time'] = date('Y-m-d H:i:s'); # 请求时间
+//        $params['nonce_str'] = get_random_string(16); # 随机字符串
+//        $params['extension'] = $this->_ext;
+//        $params['sign'] = $this->getSign($params); # 签名
+//        return $this->rsaEncrypt($params);
+//    }
 
+//    /**
+//     * 验签
+//     * @param array $data
+//     * @return bool
+//     */
+//    private function checkSign($data = []) {
+//        if(empty($data['sign'])) return false;
+//        return $data['sign'] === $this->getSign($data);
+//    }
+    private $_config = [
+        '3des_key' => 'CLOUD',
+        'app_code' => '9eolzBkUVXoLdZJF',
+        'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwnYuYjjyIdtgbfDIq4SWwlEKRar9TmtRI6hHF8vya2/B55ZUlx33j84iOqUDWeehZjsA0vUjg9Yh4F/eZtcOyu4LldUXrVHPHIrLhw5wC1fS6pMwaXw/wQBi7RvHgnEGYRzb/xR7V3GxnmgYNPTZ9IHXE853OSu1ac3rxPDAZszH45N9F8phMEOp+XSe87BoE4yte1v3L0y6+GvGqABv0a+VQdEyyAjVG/bhY8gxwqOKf05XLN2FONS0wtAJbYfgpAh5AjhQJRQodRYrKelYgsi385rxKIzKiYtPOYVbjOdGpw4MfzBJyCe00UizUYDimyftezZ3V4G1+GSzaZZPwQIDAQAB',
+    ];
 
+    /**
+     * 数据签名 SHA256
+     * @param array $data
+     * @return string
+     */
+    private function getSign($data = [])
+    {
+        unset($data['sign']);
+        $data['app_code'] = $this->_config['app_code'];
+        ksort($data);
+        $signStr = '';
+        foreach ($data as $key => $val) {
+            if (is_array($val) && !empty($val)) {
+                $signStr .= $key . "=" . urlencode(json_encode($val)) . "&";
+            } elseif ($val !== '' && $val !== null) {
+                $signStr .= $key . "=" . urlencode($val) . "&";
+            }
+        }
+        return hash("sha256", rtrim($signStr));
+    }
 
+    /**
+     * RSA加密
+     * @param array $data
+     * @return string
+     * @throws Exception
+     */
+    private function rsaEncrypt($data = [])
+    {
+        $encrypted = '';
+        $key = $this->getPublicKey();
+        $dataStr = is_array($data) ? json_encode($data, JSON_UNESCAPED_UNICODE) : $data;
+        foreach (str_split($dataStr, 117) as $chunk) {
+            openssl_public_encrypt($chunk, $encryptStr, $key);
+            $encrypted .= $encryptStr;
+        }
+        return base64_encode($encrypted);
+    }
 
+    /**
+     * RSA解密
+     * @param string $str
+     * @return string
+     * @throws Exception
+     */
+    public function rsaDecrypt($str = '')
+    {
+        $decrypted = '';
+        $key = $this->getPublicKey();
+        foreach (str_split(base64_decode($str), 256) as $chunk) {
+            openssl_public_decrypt($chunk, $decryptStr, $key);
+            $decrypted .= $decryptStr;
+        }
+        return json_decode($decrypted, true);
+    }
 
+    /**
+     * 获取RSA公钥
+     * @return false|resource
+     * @throws Exception
+     */
+    private function getPublicKey()
+    {
+        $public_key = "-----BEGIN PUBLIC KEY-----\n" .
+            wordwrap($this->_config['public_key'], 64, "\n", true) .
+            "\n-----END PUBLIC KEY-----";
+        $pub_key = openssl_pkey_get_public($public_key);
+        if (!$pub_key) throw new Exception("无效公钥！");
+        return $pub_key;
+    }
 
+    /**
+     * 3DES 加密
+     * @param $param
+     * @return string
+     */
+    private function des3Encrypt($param)
+    {
+        return @base64_encode(openssl_encrypt($param, 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA));
+    }
+
+    /**
+     * 3DES 解密
+     * @param $param
+     * @return string
+     */
+    private function des3Decrypt($param)
+    {
+        return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA);
+    }
 
 }

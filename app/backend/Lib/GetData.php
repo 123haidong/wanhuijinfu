@@ -3,6 +3,8 @@
 namespace app\backend\Lib;
 
 
+use Monolog\Handler\IFTTTHandler;
+
 class GetData
 {
 
@@ -970,6 +972,58 @@ class GetData
             $data_array[$key]['category'] = 1;
         }
         $data_wait = $data_array;
+        return $data_wait;
+
+    }
+
+
+    /**
+     * 海科数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataSeaPos($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['trade_time'];
+        $datas['amount'] = round((float)$data['money'] / 100, 2);
+
+        $rate = round($data['fee_rate'] / 10000, 4);
+        $datas['service_charge_fee'] = round($datas['amount'] * $rate, 2);
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['card_type'] == 2){
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['trade_number'];
+        $datas['rrn'] = $data['trade_number'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = isset($data['merchant_number']) ? $data['merchant_number'] : "";
+        $datas['merchant_name'] = isset($data['merchant_name']) ? $data['merchant_name'] : "";
+        if ($data['trade_type'] == '01' || $data['trade_type'] == '04'|| $data['trade_type'] == '06'|| $data['trade_type'] == '08'|| $data['trade_type'] == '09') {
+            $datas['fee_type'] = "B";
+        } elseif($data['trade_type'] == '05') {
+            $datas['fee_type'] = "T";
+        }elseif($data['trade_type'] == '02' || $data['trade_type'] == '03'|| $data['trade_type'] == '07') {
+            $datas['fee_type'] = "Q";
+        }
+
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if (isset($data['is_deposit'])){
+            if ($data['is_deposit'] == '01'){
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['is_traffic'])){
+            if ($data['is_traffic'] == '01'){
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
         return $data_wait;
 
     }

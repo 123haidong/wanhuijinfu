@@ -847,8 +847,7 @@ class GetData extends Finance
      *用户交易通知（金控）
      * @return bool|\think\response\Json
      */
-    public
-    function getAllTimeData()
+    public function getAllTimeData()
     {
         Log::record('getAllTimeData');
         //获取三方的数据
@@ -910,8 +909,7 @@ class GetData extends Finance
      *易收呗数据通知
      * @return bool|\think\response\Json
      */
-    public
-    function getEasyData()
+    public function getEasyData()
     {
         Log::record('getEasyData');
         $data = file_get_contents('php://input');
@@ -941,8 +939,7 @@ class GetData extends Finance
      * 接收直连483互通数据
      * @return bool|\think\response\Json
      */
-    public
-    function eachOtherDataConversion()
+    public function eachOtherDataConversion()
     {
         Log::record('eachOtherDataConversion');
         //获取三方的数据
@@ -988,8 +985,7 @@ class GetData extends Finance
      *联动优付数据通知
      * @return bool|\think\response\Json
      */
-    public
-    function getBestPayData()
+    public function getBestPayData()
     {
         Log::record('getBestPayData');
         $data = file_get_contents('php://input');
@@ -1036,8 +1032,7 @@ class GetData extends Finance
      * 易收付数据接收
      * @return string
      */
-    public
-    function getDataBrush()
+    public function getDataBrush()
     {
         //获取三方的数据
         Log::record('getDataBrush');
@@ -1081,8 +1076,7 @@ class GetData extends Finance
      * 海科heiko
      * @return string
      */
-    public
-    function getDataHeiko()
+    public function getDataHeiko()
     {
         //获取三方的数据
         Log::record('getDataHeiko');
@@ -1110,5 +1104,35 @@ class GetData extends Finance
 //            return json("false" . $extSeqId);
 //        }
         return json("RECV_ORD_ID_" . $extSeqId);
+    }
+
+
+    /**
+     * 海Pos
+     * @return string
+     */
+    public function getSeaPos()
+    {
+        //获取三方的数据
+        Log::record('getSeaPos');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        //       $data = 'c6MZwRxhbe9ivszCTPpRMPtfbw8pvwMzsuRnlfofO0usRtSRgWZ007yCOZpwMYSPbnVNqLKUJ9U2fUuldjcXxMgGtTTB6fMhWpK4U1EixwRU1Eu0wtGpy8tY4ZodFfkDKoyTbC/dV5fKtxVNapWLAq8qpbIQSLQLyTPlbdKCeVquGMhxH1yUcs3ajUf/GZAO72hmS6uT+YFn74Z4BnluOlsYyFtXI4JNMHPxaOkWh6fwqQLYWppMQPZ5IEpqWiowCQQr1DjHxqX1cQyeFBbK1k2+FqswVnDhvUtqjS2cClCI7F8p29fqmN7nNEHcc+N9jQ1Jpuq/pC1iyNHmtEcDoalOVo3+nvW+3t+lkqSA5UkWcnbAcOanvHpG+cyUXYQnyFEvgsDmyB1L1xpgSB438PfZk0L5hwnB26IrCfSZGCbNarDpyS3c154rHTu9BLhN8VBNTWLHyGoZZCmux/YcBhs20TiMbqqC4JeOTpXWLfso6YoCe084YDYar7E4JTc6V6+dH7pDMU6oBJpp3nbPhhoXenGqvufO4Ysa4AtliVMifx1gEzlpOQo4E/r/cKcSxiPOmQSPobpdl6viPQqJyNfjkP+BweVa2FGTetQwg1GmDS5NCa5TQUdboUYN5+O7tuKKnwhanmZYAKWU4umyheI0Qi4B1XB2gWVa2cG/SG0j+PRHnLipbmjbKIavyJdgBy9TYKo4YzWgOhkg6jktKL09xrhd3V3xU5NCSjhm+aTuPHngWysBFKi7ga6/IqzVRpKtErd14nXuUrcPa+c+oW5esRMUGTguDFYw8wRA0RLvJ8m1+7nVOWpkCvDxWPOpZs4ntxh8x9MprnXcbkyMkV4Uzjp7/DewajhUgJ9mMAE6dngvC/KLJqv7GR46ADhHVfbq25FHmRkW4Byhqyk0LuNit9fbtoXjOGFKtLByT8g44GcprUmbybRaqmeTuOtYx14bS79qZbmvWTcK0UMaqfn2UObX3eGAohgDzk+3jMhl0Ih71IO4y3IpI/E4CiOzUDc4bbdMmJnUz/G4B3GfhvoABkWagmzwTCIryqbpwZYcqzOwS4/oQFjhsGo7WILKRqSet4DdPSFWOdRMXRbvYaM5aaUA5FJU5ECHORiuUrmNYB2/B30HWYyiJp5oJ2Xsxv0tk1ZbLCaswQMkOnQMOTeVxj9EkaG6fW/r5aN/GSfvgMX+VUE463/PsllkAHl/pBlAfMB2hGa7G97vIqXkfWJqSq+ONx6YbJ123sLd98NvIR01zrkYhuooKgFCQjN6UUV4hZWuQ7meoNpAP+tJRJtir6UK42Fd6sh9ApjLyFIxVo56Z/CmhVAOg6lAGFRcczwh2n+r79w6a84wrxgFAg==';
+        //获取header信息
+        $business = new GetDataBusiness();
+        $data = $business->rsaDecrypt($data);
+        Log::record($data);
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataSeaPos($data);
+            $res = $this->uploadflashdata($wait_data);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            return json('RESP_x');
+        }
+
+
+        return json("RESP_OK");
+
     }
 }
