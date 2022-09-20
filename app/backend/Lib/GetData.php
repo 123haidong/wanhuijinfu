@@ -994,7 +994,7 @@ class GetData
         $datas['tran_time'] = $data['trade_time'];
         $datas['amount'] = round((float)$data['money'] / 100, 2);
 
-        $rate = round($data['fee_rate'] / 10000, 4);
+        $rate = round($data['fee_rate'] / 1000000, 4);
         $datas['service_charge_fee'] = round($datas['amount'] * $rate, 2);
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
