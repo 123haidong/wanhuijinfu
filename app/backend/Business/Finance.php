@@ -175,6 +175,7 @@ class Finance extends FinanceBase
                         Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('activation', 1)->Inc('proprietary_activation', 1)->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
                     } else {
                         Db::name("agent_mcount_" . $month)->where(array('partner_id' => $value, 'date' => date("Ymd")))->Inc('trading', $data['amount'])->Inc('proprietary_trading', $data['amount'])->Inc('trading_number', 1)->update();
+
                     }
                 } else {//上级用户
                     if ($pos['state_id'] == 1) {
@@ -235,6 +236,12 @@ class Finance extends FinanceBase
                     Db::name("agent_mcount")->insert($update_month);
                 } else {
                     Db::name("agent_mcount")->insert($update_month);
+                }
+            }
+
+            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 19 && $pos['is_optimal'] == 2){
+                if ((time() - $pos['act_time'])/86400 >= 150){
+                    Db::name('pos')->where('id', $pos['id'])->update(['is_optimal' => 1]);
                 }
             }
         }

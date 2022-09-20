@@ -977,7 +977,7 @@ class GetData extends Finance
             $result['ret_code'] = "01";
             $result['ret_msge'] = "系统繁忙，请稍后再试~~~";
         }
-        return json_encode($result);
+        return json($result);
     }
 
 
