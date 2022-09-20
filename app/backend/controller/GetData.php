@@ -1126,9 +1126,7 @@ class GetData extends Finance
             $lib = new GetDataLib();
             $wait_data = $lib->dataSeaPos($data);
             $res = $this->uploadflashdata($wait_data);
-            if (!$res){
-                return json('RESP_x');
-            }
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             return json('RESP_x');
