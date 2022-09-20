@@ -995,7 +995,7 @@ class GetData
         $datas['amount'] = round((float)$data['money'] / 100, 2);
 
         $rate = round($data['fee_rate'] / 10000, 4);
-        $datas['service_charge_fee'] = round($datas['amount'] * $rate/100, 2);
+        $datas['service_charge_fee'] = round($datas['amount'] * $rate, 2);
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
