@@ -165,8 +165,13 @@ class GetData
         }
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
-        $data_array[0] = $datas;
-        return $data_array;
+        if ($data['transType'] == 'CASH'){
+            return false;
+        }else{
+            $data_array[0] = $datas;
+            return $data_array;
+        }
+
 
     }
 
