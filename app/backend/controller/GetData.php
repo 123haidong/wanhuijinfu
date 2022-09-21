@@ -1151,7 +1151,7 @@ class GetData extends Finance
         $data = $this->request->param();
         $merchants_id = $data['merchantId'];
         $pos_sn = $data['tuSn'];
-        $pos = Db::name('pos')->where(['pos_sn'=>$pos_sn,'customer_no'=>$merchants_id])->field('act_code,traffic_code')->find();
+        $pos = Db::name('pos')->where(['pos_sn'=>$pos_sn])->field('act_code,traffic_code')->find();
 //        模板Y01流量卡第10天扣费36、模板Y02流量卡第10天扣费48、模板Y03流量卡第10天扣费60、模板Y04流量卡第10天扣费99
 //模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
         $array_traffic = array(
