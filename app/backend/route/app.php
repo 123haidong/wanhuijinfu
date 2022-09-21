@@ -92,7 +92,7 @@ Route::post('getDataEpay', 'backend/GetData/getDataEpay');
  * 乐榕付
  */
 Route::post('getHappyPayData', 'backend/GetData/getHappyPayData');
-//Route::post('bindingHappyPay', 'backend/GetData/getChangjie');
+Route::get('getDataTemplate', 'backend/GetData/getDataTemplate');
 
 /**
  * 直连
@@ -141,6 +141,8 @@ Route::post('dataConstant', 'backend/GetData/getConstant');
  * 海POS
  */
 Route::post('getSeaPos', 'backend/GetData/getSeaPos');
+
+
 
 
 

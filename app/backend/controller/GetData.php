@@ -932,7 +932,7 @@ class GetData extends Finance
             // 这里需要加控制，
             $result['code'] = "0002";
         }
-        return json_encode($result);
+        return json($result);
     }
 
     /**
@@ -954,7 +954,7 @@ class GetData extends Finance
             // 这里需要加控制，
             $result['ret_code'] = "01";
             $result['ret_msge'] = "缺少必要参数~~~";
-            return $result;
+            return json($result);
         }
 //            //这里处理用户逻辑
         try {
@@ -1068,7 +1068,7 @@ class GetData extends Finance
 //            }
         }
         $result = "000000";
-        return $result;
+        return json($result);
     }
 
 
@@ -1135,5 +1135,53 @@ class GetData extends Finance
 
         return json("RESP_OK");
 
+    }
+
+
+    /**
+     * 接口调用通用模板(乐榕付)
+     * @return void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function getDataTemplate()
+    {
+        $data = $this->request->param();
+        $merchants_id = $data['merchantId'];
+        $pos_sn = $data['tuSn'];
+        $pos = Db::name('pos')->where(['pos_sn'=>$pos_sn,'customer_no'=>$merchants_id])->field('act_code,traffic_code')->find();
+//        模板Y01流量卡第10天扣费36、模板Y02流量卡第10天扣费48、模板Y03流量卡第10天扣费60、模板Y04流量卡第10天扣费99
+//模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
+        $array_traffic = array(
+            "Y01"=>['day'=>10,'money'=>36],
+            "Y02"=>['day'=>10,'money'=>36],
+            "Y03"=>['day'=>10,'money'=>36],
+            "Y04"=>['day'=>10,'money'=>36],
+            "Y05"=>['day'=>10,'money'=>36],
+            "Y06"=>['day'=>10,'money'=>36],
+        );
+        if($pos){
+            $result['returnCode'] = 0;
+            $result['returnDesc'] = 'success';
+            if ($pos['act_code'] == null || !$pos['act_code']){
+                $pos['act_code'] = 0;
+            }
+            $result['data']['frozenAmount'] = $pos['act_code'];
+            if ($pos['traffic_code'] == null || !$pos['traffic_code']){
+                $result['returnCode'] = 02;
+                $result['returnDesc'] = '流量卡模板未设置';
+                return json($result);
+            }
+            $result['data']['flowCard']['modeType'] = "B";
+            $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
+            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'];
+        }else{
+            $result['returnCode'] = 01;
+            $result['returnDesc'] = '未查询到此SN相关数据~~~';
+
+        }
+        return json($result);
     }
 }
