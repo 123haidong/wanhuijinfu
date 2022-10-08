@@ -671,6 +671,36 @@ class GetData extends Finance
 
 
     /**
+     * 收付呗(流量卡代扣通知)
+     * @return string
+     */
+    public function getTraffic()
+    {
+        //获取三方的数据
+        $data = $_POST['data'];
+        $datas = [];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = $data['merchantId'];
+        $datas['order_id'] = $data['orderId'];
+        $datas['tran_time'] = date('Y-m-d H:i:s');
+        $datas['category'] = 3;
+        $data_wait[0] = $datas;
+        //这里处理用户逻辑
+        try {
+            //操作流量卡分成
+            $this->uploadflashdata($data_wait);
+            $result = "000000";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "000003";
+        }
+
+        return $result;
+
+    }
+
+
+    /**
      *恒付通数据通知
      * @return bool|\think\response\Json
      */
@@ -1010,12 +1040,12 @@ class GetData extends Finance
                 $result['msg'] = "false";
 
             } else {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataBestPay($datas);
-            $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-            $result['msg'] = "处理成功";
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataBestPay($datas);
+                $this->uploadflashdata($datas);
+                $result['code'] = "0000";
+                $result['msg'] = "处理成功";
             }
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
@@ -1151,25 +1181,25 @@ class GetData extends Finance
         $data = $this->request->param();
         $merchants_id = $data['merchantId'];
         $pos_sn = $data['tuSn'];
-        $pos = Db::name('pos')->where(['pos_sn'=>$pos_sn])->field('act_code,traffic_code')->find();
+        $pos = Db::name('pos')->where(['pos_sn' => $pos_sn])->field('act_code,traffic_code')->find();
 //        模板Y01流量卡第10天扣费36、模板Y02流量卡第10天扣费48、模板Y03流量卡第10天扣费60、模板Y04流量卡第10天扣费99
 //模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
         $array_traffic = array(
-            "Y01"=>['day'=>10,'money'=>36],
-            "Y02"=>['day'=>10,'money'=>36],
-            "Y03"=>['day'=>10,'money'=>36],
-            "Y04"=>['day'=>10,'money'=>36],
-            "Y05"=>['day'=>10,'money'=>36],
-            "Y06"=>['day'=>10,'money'=>36],
+            "Y01" => ['day' => 10, 'money' => 36],
+            "Y02" => ['day' => 10, 'money' => 36],
+            "Y03" => ['day' => 10, 'money' => 36],
+            "Y04" => ['day' => 10, 'money' => 36],
+            "Y05" => ['day' => 10, 'money' => 36],
+            "Y06" => ['day' => 10, 'money' => 36],
         );
-        if($pos){
+        if ($pos) {
             $result['returnCode'] = 0;
             $result['returnDesc'] = 'success';
-            if ($pos['act_code'] == null || !$pos['act_code']){
+            if ($pos['act_code'] == null || !$pos['act_code']) {
                 $pos['act_code'] = 0;
             }
             $result['data']['frozenAmount'] = $pos['act_code'];
-            if ($pos['traffic_code'] == null || !$pos['traffic_code']){
+            if ($pos['traffic_code'] == null || !$pos['traffic_code']) {
                 $result['returnCode'] = 02;
                 $result['returnDesc'] = '流量卡模板未设置';
                 return json($result);
@@ -1177,7 +1207,7 @@ class GetData extends Finance
             $result['data']['flowCard']['modeType'] = "B";
             $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
             $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'];
-        }else{
+        } else {
             $result['returnCode'] = 01;
             $result['returnDesc'] = '未查询到此SN相关数据~~~';
 

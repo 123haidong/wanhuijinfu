@@ -80,7 +80,7 @@ Route::post('linkage/getData', 'backend/GetData/getLinkageData');
  * 收付呗通知
  */
 Route::post('receipts/getData', 'backend/GetData/getReceiptsData');
-//Route::post('receipts/getTraffic', 'backend/GetData/getChangjie');
+Route::post('receipts/getTraffic', 'backend/GetData/getTraffic');
 
 //Epay
 Route::post('getDataEpay', 'backend/GetData/getDataEpay');
