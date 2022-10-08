@@ -798,7 +798,7 @@ class GetData
             $datas['card_type'] = 0;
         }
 
-        if ($data['transTypeInt'] == 3 && $datas['txnRate'] < 0.0039) {
+        if ($data['transTypeInt'] == 3 && $data['txnRate'] < 0.0039) {
             $datas['fee_type'] = "YM";
         } elseif ($data['transTypeInt'] == 2 || $data['transTypeInt'] == 4 || $data['transTypeInt'] == 5) {
             if ($data['transTypeInt'] == 2 && $datas['amount'] > 1000) {
