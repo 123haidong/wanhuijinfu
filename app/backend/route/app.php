@@ -93,6 +93,7 @@ Route::post('getDataEpay', 'backend/GetData/getDataEpay');
  */
 Route::post('getHappyPayData', 'backend/GetData/getHappyPayData');
 Route::get('getDataTemplate', 'backend/GetData/getDataTemplate');
+Route::post('bindingHappyPay', 'backend/GetData/bindingHappyPay');
 
 /**
  * 直连

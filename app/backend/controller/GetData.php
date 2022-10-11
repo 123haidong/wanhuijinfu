@@ -376,9 +376,12 @@ class GetData extends Finance
 //        $data = $_POST['data'];
 //        Log::record($data);
 //        $datas = $data['data'];
+        Log::record("bindingHappyPay");
         $data = file_get_contents('php://input');
+        Log::record($data);
         $datas = json_decode($data, true);
         $datas = json_decode($datas['data'], true);
+        Log::record($datas);
         $business = new GetDataBusiness();
         Log::record($datas);
         if (!isset($datas['machineSn']) || !isset($datas['merchantId']) || !isset($datas['bindTime'])) {
