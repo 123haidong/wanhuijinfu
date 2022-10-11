@@ -189,14 +189,17 @@ class Finance extends BaseController
                         "Y02" => ['day' => 10, 'money' => 36],
                         "Y03" => ['day' => 10, 'money' => 36],
                         "Y04" => ['day' => 10, 'money' => 36],
-                        "Y05" => ['day' => 10, 'money' => 1],
+                        "Y05" => ['day' => 10, 'money' => 2],
                         "Y06" => ['day' => 10, 'money' => 36],
                     );
                     if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;
                         $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                         $data['merchantId'] = $pos['customer_no'];
-                        $this->applyHappyPay($data);
+                        $result = $this->applyHappyPay($data);
+                        if ($result['error_code'] == 0){
+                            Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['traffic_code'=>$array_traffic[$pos['traffic_code']]['money']]);
+                        }
                     }
                 }
             }
