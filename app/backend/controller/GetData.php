@@ -395,6 +395,7 @@ class GetData extends Finance
             $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('partner_id,pos_sn,investment,affiliation,act_code')->find();
             $datas['pos_sn'] = $pos['pos_sn'];
             if ($pos['act_code'] != 0) {
+                $datas['traffic_code'] = $pos['act_code'];
                 $result = $this->applyHappyPay($datas);
                 $apply['investment'] = $pos['investment'];
                 $apply['affiliation'] = $pos['affiliation'];

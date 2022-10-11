@@ -189,10 +189,10 @@ class Finance extends BaseController
                         "Y02" => ['day' => 10, 'money' => 36],
                         "Y03" => ['day' => 10, 'money' => 36],
                         "Y04" => ['day' => 10, 'money' => 36],
-                        "Y05" => ['day' => 10, 'money' => 36],
+                        "Y05" => ['day' => 10, 'money' => 1],
                         "Y06" => ['day' => 10, 'money' => 36],
                     );
-                    if ((time()-$pos['act_time'])/86400 >= $array_traffic[$pos['traffic_code']]['day']){
+                    if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;
                         $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                         $data['merchantId'] = $pos['customer_no'];
@@ -213,7 +213,6 @@ class Finance extends BaseController
         $business = new FinanceBusiness();
         try {
             $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
-
             //2.发起代扣申请
             $agent = $business->getpaid_keys($res['affiliation'], 6);
             $apply['agentId'] = $agent['merchants'];
@@ -230,7 +229,6 @@ class Finance extends BaseController
             $apply = json_encode($apply);
             $result = $business->curl_post($this->happy_url . $url, $apply);
             $result_array = json_decode($result, true);
-
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result_array['error_code'] = 22;

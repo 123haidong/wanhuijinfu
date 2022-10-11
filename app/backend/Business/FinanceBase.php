@@ -1157,7 +1157,7 @@ class FinanceBase
     /**
      *云POS数据验签（数据整合）
      */
-    protected function cloudSign($data)
+    public function cloudSign($data)
     {
         array_walk($data, function (&$v) {
             if (is_array($v)) {
