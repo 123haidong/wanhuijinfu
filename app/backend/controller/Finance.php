@@ -43,7 +43,6 @@ class Finance extends BaseController
 
         $business = new FinanceBusiness();
 
-
         foreach ($data_array as $key => $data) {
 //            if ($data['amount'] > 100000){
 //                return false;
@@ -96,6 +95,7 @@ class Finance extends BaseController
                     }
                 }
             }
+
             //2.2查询用户表
             $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
             if (!$partner) {
@@ -189,16 +189,16 @@ class Finance extends BaseController
                         "Y02" => ['day' => 10, 'money' => 36],
                         "Y03" => ['day' => 10, 'money' => 36],
                         "Y04" => ['day' => 10, 'money' => 36],
-                        "Y05" => ['day' => 10, 'money' => 2],
-                        "Y06" => ['day' => 10, 'money' => 36],
+                        "Y05" => ['day' => 1, 'money' => 60],
+                        "Y06" => ['day' => 31, 'money' => 36],
                     );
                     if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;
                         $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                         $data['merchantId'] = $pos['customer_no'];
                         $result = $this->applyHappyPay($data);
-                        if ($result['error_code'] == 0){
-                            Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['traffic_code'=>$array_traffic[$pos['traffic_code']]['money']]);
+                        if ($result['error_code'] == 0) {
+                            Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
                         }
                     }
                 }
@@ -215,7 +215,8 @@ class Finance extends BaseController
     {
         $business = new FinanceBusiness();
         try {
-            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+            $res = Db::name('pos')->where(['customer_no' => $data['merchantid']])->field('affiliation')->find();
+
             //2.发起代扣申请
             $agent = $business->getpaid_keys($res['affiliation'], 6);
             $apply['agentId'] = $agent['merchants'];
