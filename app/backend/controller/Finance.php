@@ -15,6 +15,9 @@ use app\backend\Business\Finance as FinanceBusiness;
 class Finance extends BaseController
 {
 
+    private $happy_url = "https://pb-api.leshuazf.com/external-api/";
+    private $happy_key = "32D4B920CC964293810AD5F62A911C78";
+
     /**
      * @param $data
      * 计算用户的收益
@@ -53,18 +56,18 @@ class Finance extends BaseController
                     "posSn" => $data['pos_sn'],
                     "guaranteeCash" => 0,
                     "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" =>$data['merchantid'],
+                    "customerNo" => $data['merchantid'],
                     "brandNo" => "8362899668",
                     "brandNoRelation" => "8360822033,8362899668",
-                    "tran_time"       => $data['tran_time'],
-                    "order_id"        => $data['order_id']
+                    "tran_time" => $data['tran_time'],
+                    "order_id" => $data['order_id']
                 );
                 $business->operating_split($apply);
             }
             /**
              * 1.1判断是否走代扣逻辑(云POS)
              */
-            if (isset($data['is_apply'])&& $data['is_apply'] == 1){
+            if (isset($data['is_apply']) && $data['is_apply'] == 1) {
                 $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
                 $pos['mch_no'] = $data['merchantid'];
                 $re = $business->applyWithholdings($pos);
@@ -85,10 +88,12 @@ class Finance extends BaseController
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
-                if (!$pos || $pos['partner_id'] == ""){
+                if (!$pos || $pos['partner_id'] == "") {
                     continue;
-                }else{
-                    Db::name("pos")->where(array('customer_no' => $data['merchantid']))->update(['lrf_sn'=>$data['pos_sn']]);
+                } else {
+                    if ($pos['lrf_sn'] == '' && $pos['receive_type'] == 18) {
+                        Db::name("pos")->where(array('customer_no' => $data['merchantid']))->update(['lrf_sn' => $data['pos_sn']]);
+                    }
                 }
             }
             //2.2查询用户表
@@ -174,7 +179,64 @@ class Finance extends BaseController
             if ($pos['affiliation'] == 1070) {//如果affiliation不为1070，忽略，如果是1070，往下执行
                 $business->standardCashThree($pos);
             }
+            /**
+             * 13.0 流量卡代扣
+             */
+            if ($pos['receive_type'] == 18) {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06') {
+                    $array_traffic = array(
+                        "Y01" => ['day' => 10, 'money' => 36],
+                        "Y02" => ['day' => 10, 'money' => 36],
+                        "Y03" => ['day' => 10, 'money' => 36],
+                        "Y04" => ['day' => 10, 'money' => 36],
+                        "Y05" => ['day' => 10, 'money' => 36],
+                        "Y06" => ['day' => 10, 'money' => 36],
+                    );
+                    if ((time()-$pos['act_time'])/86400 >= $array_traffic[$pos['traffic_code']]['day']){
+                        $data['busiType'] = 32;
+                        $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                        $data['merchantId'] = $pos['customer_no'];
+                        $this->applyHappyPay($data);
+                    }
+                }
+            }
         }
+    }
+
+
+    /**
+     * 乐付申请代扣
+     * @return string
+     */
+    public function applyHappyPay($data)
+    {
+        $business = new FinanceBusiness();
+        try {
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+
+            //2.发起代扣申请
+            $agent = $business->getpaid_keys($res['affiliation'], 6);
+            $apply['agentId'] = $agent['merchants'];
+            $apply['merchantId'] = $data['merchantId'];
+            $apply['reqId'] = $business->make_businessnumber(5);
+            $apply['busiType'] = $data['busiType'];
+            $apply['withholdFee'] = $data['traffic_code'] * 100;
+            $apply['key'] = $this->happy_key;
+            $apply_sing = $business->cloudSign($apply);
+            $apply['sign'] = strtoupper(md5($apply_sing));
+            unset($apply['key']);
+            $apply['source'] = 'pb_externel_zy';
+            $url = "/withholdPlan/create";
+            $apply = json_encode($apply);
+            $result = $business->curl_post($this->happy_url . $url, $apply);
+            $result_array = json_decode($result, true);
+
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result_array['error_code'] = 22;
+            $result_array['msg'] = "操作失败~~~";
+        }
+        return $result_array;
     }
 
 }

@@ -3,6 +3,7 @@
 namespace app\backend\business;
 
 use app\backend\Model\Finance as FinanceModel;
+use think\facade\Db;
 
 class GetData
 {
@@ -568,5 +569,7 @@ rTI/kZaVLC7q
     {
         return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA);
     }
+
+
 
 }

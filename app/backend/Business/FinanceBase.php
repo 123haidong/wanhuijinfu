@@ -1069,9 +1069,7 @@ class FinanceBase
                 'Content-Type: application/json; charset=utf-8',
                 'Content-Length: ' . strlen($data))
         );
-
         // 把post的变量加上
-
         curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
 
         $output = curl_exec($ch);
@@ -1215,6 +1213,22 @@ class FinanceBase
             $result = array();
         }
         return $result;
+    }
+
+
+    /**
+     * 5、生成银行流水号
+     *
+     * @param [int] $num
+     *            [位数]
+     * @return [int] [生成的流水号]
+     */
+    public function make_businessnumber($num)
+    {
+        $max = pow(10, $num) - 1;
+        $min = pow(10, $num - 1);
+
+        return 'happy' . date('YmdHis', time()) . rand($min, $max);
     }
 
 

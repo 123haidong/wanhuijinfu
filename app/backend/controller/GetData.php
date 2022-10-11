@@ -368,6 +368,64 @@ class GetData extends Finance
 
 
     /**
+     * 乐付绑定通知
+     * @return string
+     */
+    public function bindingHappyPay()
+    {
+//        $data = $_POST['data'];
+//        Log::record($data);
+//        $datas = $data['data'];
+        $data = file_get_contents('php://input');
+        $datas = json_decode($data, true);
+        $datas = json_decode($datas['data'], true);
+        $business = new GetDataBusiness();
+        Log::record($datas);
+        if (!isset($datas['machineSn']) || !isset($datas['merchantId']) || !isset($datas['bindTime'])) {
+            // 这里需要加控制，
+            $return = "000004";
+        } else {
+            //1.SN表记录商户编号
+            Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['customer_no' => $datas['merchantId'], 'update_time' => $datas['bindTime']]);
+
+            $datas['busiType'] = 31;
+            $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('partner_id,pos_sn,investment,affiliation,act_code')->find();
+            $datas['pos_sn'] = $pos['pos_sn'];
+            if ($pos['act_code'] != 0) {
+                $result = $this->applyHappyPay($datas);
+                $apply['investment'] = $pos['investment'];
+                $apply['affiliation'] = $pos['affiliation'];
+                $apply['partner_id'] = $pos['partner_id'];
+                $apply['receive_type'] = 18;
+                $apply['type'] = 2;
+                $apply['act_time'] = date("Y-m-d H:i:s");
+                $apply['add_time'] = date("Y-m-d H:i:s");
+                $apply['withholding_cash'] = $pos['act_code'];
+                $apply['pos_sn'] = $pos['pos_sn'];
+                if ($result['error_code'] == 0) {
+                    $apply['rrn'] = $result['data']['reqId'];
+                    $apply['msg'] = "申请成功";
+                    $apply['state_id'] = 1;
+                } else {
+                    $apply['msg'] = $result['error_msg'];
+                    $apply['state_id'] = 2;
+                }
+                Db::name('traffic_withholding_water')->insert($apply);
+                $return = "000000";
+            }
+            $return = "000000";
+        }
+        return $return;
+
+    }
+
+
+
+
+
+
+
+    /**
      * Epay
      * 乐刷数据接收
      * @return string
