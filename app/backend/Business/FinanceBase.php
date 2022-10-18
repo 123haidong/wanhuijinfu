@@ -1191,6 +1191,29 @@ class FinanceBase
     }
 
 
+    /**
+     * （恒付通）签名方法
+     * @param $param
+     * @param $secretKey
+     * @return string
+     */
+    public function signConstant($param, $secretKey)
+    {
+        ksort($param);
+
+        $paramStr = "";
+
+        foreach ($param as $key => $value) {
+            if ($value) {
+                $paramStr .= $key . "=" . $value . "&";
+            }
+        }
+
+        $paramStr = rtrim($paramStr, "&") . $secretKey;
+        return $paramStr;
+    }
+
+
 
     /**
      * 根据机构ID获取机构的公排模式

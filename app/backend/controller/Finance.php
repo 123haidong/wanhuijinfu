@@ -180,7 +180,7 @@ class Finance extends BaseController
                 $business->standardCashThree($pos);
             }
             /**
-             * 13.0 流量卡代扣
+             * 13.0 流量卡代扣(乐榕付)
              */
             if ($pos['receive_type'] == 18) {
                 if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06') {
@@ -204,7 +204,31 @@ class Finance extends BaseController
                 }
             }
         }
+
+
+        /**
+         * 13.0 流量卡代扣(恒付通)
+         */
+        if ($pos['receive_type'] == 28) {
+            if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
+                $array_traffic = array(
+                    "Y01" => ['day' => 10, 'money' => 36],
+                    "Y02" => ['day' => 10, 'money' => 38],
+                    "Y03" => ['day' => 10, 'money' => 48],
+                    "Y04" => ['day' => 10, 'money' => 60],
+                );
+                $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                $data['day'] = $array_traffic[$pos['traffic_code']]['day'];
+                $result = $this->applyConstantPay($data);
+                if ($result['back_code'] == 'SUCCESS') {
+                    Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                }
+
+            }
+        }
     }
+
+
 
 
     /**
@@ -236,6 +260,43 @@ class Finance extends BaseController
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result_array['error_code'] = 22;
+            $result_array['msg'] = "操作失败~~~";
+        }
+        return $result_array;
+    }
+
+
+    private $constant_url = "https://hft.op-server.com/hft/service/main";
+    private $constant_key = "380478E5676D1F423D4A4A7FE7BC2A91";
+    /**
+     * 申请代扣（恒付通）
+     * @return string
+     */
+    public function applyConstantPay($data)
+    {
+        $business = new FinanceBusiness();
+        try {
+            $res = Db::name('pos')->where(['customer_no' => $data['merchantid']])->field('affiliation')->find();
+            //2.发起代扣申请
+            $apply['request_type'] = 'merchant_communction_money';
+            $apply['sign_type'] = 'MD5';
+            $apply['channel_no'] = '82546813';
+            $apply['time_stamp'] = date('YmdHis');
+            $apply['request_no'] = $business->make_businessnumber(5);
+            $apply['merchant_no'] = $data['merchantid'];
+            //$apply['frooze_time'] = date('Y-m-d H:i:s',strtotime('+'.$data['day'].' day'));
+            $apply['frooze_time'] = date('YmdHis');
+            $apply['frooze_money'] = $data['traffic_code'];
+            $apply_sing = $business->signConstant($apply,$this->constant_key);
+            $apply['sign'] = strtoupper(md5($apply_sing));
+            $apply = json_encode($apply);
+            $result = $business->curl_post($this->constant_url, $apply);
+            $result_array = json_decode($result, true);
+
+
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result_array['back_code'] = false;
             $result_array['msg'] = "操作失败~~~";
         }
         return $result_array;
