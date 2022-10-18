@@ -497,7 +497,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['trade_time'];
         $datas['amount'] = $data['trade_total'];
-        $datas['service_charge_fee'] = $data['trade_total'] * $data['trade_rate'] / 10;
+        $datas['service_charge_fee'] = $data['trade_total'] * $data['trade_rate'] / 100;
         $datas['card_type'] = 1;
         if ($data['card_type'] == 2) {
             $datas['card_type'] = 0;
