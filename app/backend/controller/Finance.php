@@ -284,8 +284,8 @@ class Finance extends BaseController
             $apply['time_stamp'] = date('YmdHis');
             $apply['request_no'] = $business->make_businessnumber(5);
             $apply['merchant_no'] = $data['merchantid'];
-            //$apply['frooze_time'] = date('Y-m-d H:i:s',strtotime('+'.$data['day'].' day'));
-            $apply['frooze_time'] = date('YmdHis');
+            $apply['frooze_time'] = date('Y-m-d H:i:s',strtotime('+'.$data['day'].' day'));
+//            $apply['frooze_time'] = date('YmdHis');
             $apply['frooze_money'] = $data['traffic_code'];
             $apply_sing = $business->signConstant($apply,$this->constant_key);
             $apply['sign'] = strtoupper(md5($apply_sing));
