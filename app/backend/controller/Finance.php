@@ -212,10 +212,10 @@ class Finance extends BaseController
         if ($pos['receive_type'] == 28) {
             if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
                 $array_traffic = array(
-                    "Y01" => ['day' => 10, 'money' => 36],
-                    "Y02" => ['day' => 10, 'money' => 38],
-                    "Y03" => ['day' => 10, 'money' => 48],
-                    "Y04" => ['day' => 10, 'money' => 60],
+                    "Y01" => ['day' => 1, 'money' => 48],
+                    "Y02" => ['day' => 10, 'money' => 48],
+                    "Y03" => ['day' => 10, 'money' => 60],
+                    "Y04" => ['day' => 10, 'money' => 36],
                 );
                 $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                 $data['day'] = $array_traffic[$pos['traffic_code']]['day'];
