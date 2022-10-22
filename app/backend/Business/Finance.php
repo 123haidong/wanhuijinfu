@@ -54,7 +54,6 @@ class Finance extends FinanceBase
             }
         }
 
-
         //循环用户层级数组
         foreach ($hierarchy as $key => $value) {
             if ($value == 0) {
@@ -66,6 +65,7 @@ class Finance extends FinanceBase
                 'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
                 'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'] . $value, 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
         }
+
         $res = Db::name('deal_flow_' . $month)->insertAll($insert);
         return $res;
     }

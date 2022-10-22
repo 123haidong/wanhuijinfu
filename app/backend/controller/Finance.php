@@ -107,10 +107,12 @@ class Finance extends BaseController
             if (!$hierarchy) {
                 continue;
             }
+
             /**
              * 3.0判定卡类型优化
              */
             $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
+
             /**
              * 4.0交易表添加数据
              */
@@ -118,6 +120,7 @@ class Finance extends BaseController
             if (!$add_data) {
                 return false;
             }
+
             /**
              * 5.0修改SN表
              */

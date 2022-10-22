@@ -21,7 +21,7 @@ class GetData extends Finance
 
     /**
      * 接收畅捷数据
-     * @return false|string
+     * @return \think\response\Json
      */
     public function getChangjie()
     {
@@ -77,9 +77,6 @@ class GetData extends Finance
             $re['responseDesc'] = "通知失败";
             $re['sendBatchNo'] = $data['sendBatchNo'];
             $re['sign'] = $business->sign($re);
-            $result = json_encode($re);
-            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-            return $result;
         }
 
 //        } else {
@@ -91,15 +88,15 @@ class GetData extends Finance
 //            $re['sendBatchNo'] = $data['sendBatchNo'];
 //            $re['sign'] = $business->sign($re);
 //        }
-        $result = json_encode($re);
-        $result = iconv("UTF-8", "GBK//IGNORE", $result);
-        return $result;
+
+        $result = iconv("UTF-8", "GBK//IGNORE", $re);
+        return json($result);
     }
 
 
     /**
      * 接收快钱数据
-     * @return false|string
+     * @return \think\response\Json
      */
     public function getQuick()
     {
@@ -128,7 +125,6 @@ class GetData extends Finance
 //            return $result;
 //        }
         //验签操作
-//        if ($sign == $data_key) {//验签成功
         //这里处理用户逻辑
         try {
             //1.0走公用方法进行数据转换
@@ -152,23 +148,11 @@ class GetData extends Finance
             $re['responseDesc'] = "通知失败";
             $re['sendBatchNo'] = $data['sendBatchNo'];
             $re['sign'] = $business->sign($re);
-            $result = json_encode($re);
-            $result = iconv("UTF-8", "GBK//IGNORE", $result);
-            return $result;
         }
 
-//        } else {
-//            $re['configAgentId'] = $data['configAgentId'];
-//            $re['dataType'] = $data['dataType'];
-//            $re['revTime'] = $data['sendTime'];
-//            $re['responseCode'] = "01";
-//            $re['responseDesc'] = "通知失败";
-//            $re['sendBatchNo'] = $data['sendBatchNo'];
-//            $re['sign'] = $business->sign($re);
-//        }
-        $result = json_encode($re);
-        $result = iconv("UTF-8", "GBK//IGNORE", $result);
-        return $result;
+
+        $result = iconv("UTF-8", "GBK//IGNORE", $re);
+        return json($result);
     }
 
 
@@ -205,40 +189,36 @@ class GetData extends Finance
             return $result;
         }
         //验签操作
-//        if ($signs[1] == $data_key) {//验签成功
 
         if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
             // 这里需要加控制，
             $result = "000004";
             return $result;
         }
-//            //这里处理用户逻辑
+        //这里处理用户逻辑
         try {
-//                if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
-//                    //1.4.操作流量卡分成
-//                    $traffics = array(
-//                        "posSn" => $datas['TerminalSN'],
-//                        "guaranteeCash" => $datas['CutCardMoney'],
-//                        "actTime" => date("Y-m-d H:i:s", time()),
-//                        "customerNo" => $datas['MemberCode'],
-//                        "brandNo" => "8362899668",
-//                        "brandNoRelation" => "8360822033,8362899668"
-//                    );
-//                    $traffics = json_encode($traffics);
-////                    $res = $this->operating_split($traffics);
-//                }
+            if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
+                //1.4.操作流量卡分成
+                $traffics = array(
+                    "posSn" => $datas['TerminalSN'],
+                    "guaranteeCash" => $datas['CutCardMoney'],
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $datas['MemberCode'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668"
+                );
+                $traffics = json_encode($traffics);
+//                    $res = $this->operating_split($traffics);
+            }
 
             $lib = new GetDataLib();
             $wait_data = $lib->dataElectricSilver($datas);
             $this->uploadflashdata($wait_data);
+            $result = "success";
         } catch (\Exception $e) {
             $result = "000003";
             return $result;
         }
-        $result = "success";
-//        } else {
-//            $result = "000002";
-//        }
         return json($result);
     }
 
@@ -422,11 +402,6 @@ class GetData extends Finance
         return $return;
 
     }
-
-
-
-
-
 
 
     /**
@@ -1103,12 +1078,12 @@ class GetData extends Finance
 //                $result['msg'] = "false";
 //
 //            } else {
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-                $datas = $lib->dataBestPay($datas);
-                $this->uploadflashdata($datas);
-                $result['code'] = "0000";
-                $result['msg'] = "处理成功";
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataBestPay($datas);
+            $this->uploadflashdata($datas);
+            $result['code'] = "0000";
+            $result['msg'] = "处理成功";
 //            }
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
