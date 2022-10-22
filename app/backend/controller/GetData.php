@@ -90,7 +90,7 @@ class GetData extends Finance
 //        }
 
         $result = iconv("UTF-8", "GBK//IGNORE", json_encode($re));
-        return json($result);
+        return json(json_decode($result));
     }
 
 
@@ -152,7 +152,7 @@ class GetData extends Finance
 
 
         $result = iconv("UTF-8", "GBK//IGNORE", json_encode($re));
-        return json($result);
+        return json(json_decode($result));
     }
 
 
