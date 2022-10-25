@@ -348,7 +348,7 @@ class GetData extends Finance
 
 
     /**
-     * 乐付绑定通知
+     * 乐榕付绑定通知
      * @return string
      */
     public function bindingHappyPay()
@@ -361,6 +361,7 @@ class GetData extends Finance
         Log::record($data);
         $datas = json_decode($data, true);
         $datas = json_decode($datas['data'], true);
+
         Log::record($datas);
         $business = new GetDataBusiness();
         Log::record($datas);
@@ -388,10 +389,10 @@ class GetData extends Finance
                 $apply['pos_sn'] = $pos['pos_sn'];
                 if ($result['error_code'] == 0) {
                     $apply['rrn'] = $result['data']['reqId'];
-                    $apply['msg'] = "申请成功";
+                    $apply['error_msg'] = "申请成功";
                     $apply['state_id'] = 1;
                 } else {
-                    $apply['msg'] = $result['error_msg'];
+                    $apply['error_msg'] = $result['error_msg'];
                     $apply['state_id'] = 2;
                 }
                 Db::name('traffic_withholding_water')->insert($apply);

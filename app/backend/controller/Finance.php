@@ -242,7 +242,7 @@ class Finance extends BaseController
     {
         $business = new FinanceBusiness();
         try {
-            $res = Db::name('pos')->where(['customer_no' => $data['merchantid']])->field('affiliation')->find();
+            $res = Db::name('pos')->where(['customer_no' => $data['merchantId']])->field('affiliation')->find();
 
             //2.发起代扣申请
             $agent = $business->getpaid_keys($res['affiliation'], 6);
@@ -260,6 +260,8 @@ class Finance extends BaseController
             $apply = json_encode($apply);
             $result = $business->curl_post($this->happy_url . $url, $apply);
             $result_array = json_decode($result, true);
+
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result_array['error_code'] = 22;
