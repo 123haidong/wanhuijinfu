@@ -193,7 +193,7 @@ class Finance extends BaseController
                         "Y03" => ['day' => 10, 'money' => 36],
                         "Y04" => ['day' => 10, 'money' => 36],
                         "Y05" => ['day' => 1, 'money' => 60],
-                        "Y06" => ['day' => 31, 'money' => 36],
+                        "Y06" => ['day' => 31, 'money' => 48],
                     );
                     if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;
