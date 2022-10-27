@@ -10,6 +10,7 @@ use app\backend\controller\Finance;
 use app\backend\Lib\GetData as GetDataLib;
 use app\backend\service\Crypt3Des;
 use think\validate\ValidateRule;
+use app\backend\Business\Finance as FinanceBusiness;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -715,25 +716,38 @@ class GetData extends Finance
     public function getTraffic()
     {
         //获取三方的数据
-        $data = $_POST['data'];
+        Log::record($_POST['data']);
+
+        $data = json_decode($_POST['data'], true);
+        $data = $data[0];
+        $business = new FinanceBusiness();
         $datas = [];
         $datas['pos_sn'] = $data['sn'];
         $datas['merchantid'] = $data['merchantId'];
-        $datas['order_id'] = $data['orderId'];
+        $datas['order_id'] = $data['feeList'][0]['orderId'];
         $datas['tran_time'] = date('Y-m-d H:i:s');
-        $datas['category'] = 3;
-        $data_wait[0] = $datas;
+
         //这里处理用户逻辑
         try {
             //操作流量卡分成
-            $this->uploadflashdata($data_wait);
+            $apply = array(
+                "posSn" => $datas['pos_sn'],
+                "guaranteeCash" => 0,
+                "actTime" => date("Y-m-d H:i:s", time()),
+                "customerNo" => $datas['merchantid'],
+                "brandNo" => "8362899668",
+                "brandNoRelation" => "8360822033,8362899668",
+                "tran_time" => $datas['tran_time'],
+                "order_id" => $datas['order_id']
+            );
+            $business->operating_split($apply);
             $result = "000000";
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "000003";
         }
 
-        return $result;
+        return json($result);
 
     }
 
