@@ -1239,9 +1239,9 @@ class GetData extends Finance
 //模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
         $array_traffic = array(
             "Y01" => ['day' => 10, 'money' => 36],
-            "Y02" => ['day' => 10, 'money' => 36],
-            "Y03" => ['day' => 10, 'money' => 36],
-            "Y04" => ['day' => 10, 'money' => 36],
+            "Y02" => ['day' => 10, 'money' => 48],
+            "Y03" => ['day' => 10, 'money' => 60],
+            "Y04" => ['day' => 10, 'money' => 99],
             "Y05" => ['day' => 1, 'money' => 60],
             "Y06" => ['day' => 31, 'money' => 48],
             "Y07" => ['day' => 1, 'money' => 48],
