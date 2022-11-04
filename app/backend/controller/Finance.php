@@ -182,27 +182,44 @@ class Finance extends BaseController
             if ($pos['affiliation'] == 1070) {//如果affiliation不为1070，忽略，如果是1070，往下执行
                 $business->standardCashThree($pos);
             }
+
+            $insert['investment'] = $pos['investment'];
+            $insert['affiliation'] = $pos['affiliation'];
+            $insert['partner_id'] = $pos['partner_id'];
+            $insert['act_time'] = date("Y-m-d H:i:s");
+            $insert['add_time'] = date("Y-m-d H:i:s");
+            $insert['pos_sn'] = $pos['pos_sn'];
+            $insert['goods_id'] = $pos['goods_id'];
             /**
              * 13.0 流量卡代扣(乐榕付)
              */
             if ($pos['receive_type'] == 18) {
-                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06') {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06'|| $pos['traffic_code'] == 'Y07') {
                     $array_traffic = array(
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
                         "Y03" => ['day' => 10, 'money' => 60],
-                        "Y04" => ['day' => 10, 'money' => 99],
+                        "Y04" => ['day' => 5, 'money' => 68],
                         "Y05" => ['day' => 1, 'money' => 60],
                         "Y06" => ['day' => 31, 'money' => 48],
                         "Y07" => ['day' => 1, 'money' => 48],
                     );
                     if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
+
                         $data['busiType'] = 32;
                         $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                         $data['merchantId'] = $pos['customer_no'];
                         $result = $this->applyHappyPay($data);
+                        $insert['rrn'] = $result['data']['reqId'];
+
                         if ($result['error_code'] == 0) {
+                            $insert['withholding_cash'] = $data['traffic_code'];
+                            $insert['receive_type'] = 18;
+                            $insert['type'] = 1;
+                            $insert['error_msg'] = "申请成功";
+                            $insert['state_id'] = 1;
                             Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                            Db::name('traffic_withholding_water')->insert($insert);
                         }
                     }
                 }
