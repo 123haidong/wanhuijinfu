@@ -47,40 +47,9 @@ class Finance extends BaseController
 //            if ($data['amount'] > 100000){
 //                return false;
 //            }
-            /**
-             * 1.0判断是否走流量卡逻辑
-             */
-            if ($data['category'] == 3) {//走流量卡分润逻辑
-                $apply = array(
-                    "posSn" => $data['pos_sn'],
-                    "guaranteeCash" => 0,
-                    "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $data['merchantid'],
-                    "brandNo" => "8362899668",
-                    "brandNoRelation" => "8360822033,8362899668",
-                    "tran_time" => $data['tran_time'],
-                    "order_id" => $data['order_id']
-                );
-                $business->operating_split($apply);
-            }
-            /**
-             * 1.1判断是否走代扣逻辑(云POS)
-             */
-            if (isset($data['is_apply']) && $data['is_apply'] == 1) {
-                $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
-                $pos['mch_no'] = $data['merchantid'];
-                $re = $business->applyWithholdings($pos);
-                if ($re) {
-                    $result = "success";
-                } else {
-                    $result = "false";
-                }
-                return $result;
-            }
-
 
             /**
-             * 2.0 取数据表字段
+             * 1.0 取数据表字段
              */
             //2.1查询POS表
             $pos = [];
@@ -95,13 +64,47 @@ class Finance extends BaseController
                     }
                 }
             }
+            /**
+             * 2.0判断是否走流量卡逻辑
+             */
+            if ($data['category'] == 3) {//走流量卡分润逻辑
+                $apply = array(
+                    "posSn" => $pos['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $data['merchantid'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => $data['tran_time'],
+                    "order_id" => $data['order_id']
+                );
+                $business->operating_split($apply);
+            }
+            /**
+             * 3.0判断是否走代扣逻辑(云POS)
+             */
+            if (isset($data['is_apply']) && $data['is_apply'] == 1) {
+                $pos = Db::name('pos')->where('pos_sn', $data['pos_sn'])->field('id,pos_sn,affiliation,traffic_code')->find();
+                $pos['mch_no'] = $data['merchantid'];
+                $re = $business->applyWithholdings($pos);
+                if ($re) {
+                    $result = "success";
+                } else {
+                    $result = "false";
+                }
+                return $result;
+            }
 
-            //2.2查询用户表
+            /**
+             * 4.0查询用户表
+             */
             $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
             if (!$partner) {
                 continue;
             }
-            //2.2查询层级关系
+            /**
+             * 4.1查询层级关系
+             */
             $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
             $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $partner['id']))->field($filed)->find();
             if (!$hierarchy) {
@@ -109,12 +112,12 @@ class Finance extends BaseController
             }
 
             /**
-             * 3.0判定卡类型优化
+             * 5.0判定卡类型优化
              */
             $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
 
             /**
-             * 4.0交易表添加数据
+             * 6.0交易表添加数据
              */
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
             if (!$add_data) {
@@ -122,43 +125,43 @@ class Finance extends BaseController
             }
 
             /**
-             * 5.0修改SN表
+             * 7.0修改SN表
              */
             $pos = $business->updatePos($pos, $data, $hierarchy);//(这里为了覆盖累计交易金额)
             /**
-             * 6.0统计交易和激活
+             * 8.0统计交易和激活
              */
             $business->statistical($pos, $partner, $data, $hierarchy);
             /**
-             * 7.0商户添加流水逻辑、操作积分
+             * 9.0商户添加流水逻辑、操作积分
              */
             $business->addMerchantsWater($pos, $data);
 
             //(2.0用户)
             if ($partner['role_id'] == 5 || $partner['role_id'] == 8) {//（2.0用户）
                 /**
-                 *8.0激活返现
+                 *10.0激活返现
                  */
                 $business->actCashTwo($pos, $partner, $data);
                 /**
-                 * 9.0达标返现
+                 * 11.0达标返现
                  */
                 $business->standardCashTwo($pos);
                 /**
-                 * 10.0操作分润
+                 * 12.0操作分润
                  */
                 $business->operationFenRun($pos, $data);
             } elseif ($partner['role_id'] == 3 || $partner['role_id'] == 4) {//(1.0用户)
                 /**
-                 * 8.0操作用户返现逻辑
+                 * 13.0操作用户返现逻辑
                  */
                 $business->actCashOne($pos, $data, $hierarchy);
                 /**
-                 * 9.0操作用户达标逻辑
+                 * 14.0操作用户达标逻辑
                  */
                 $business->standardCash($pos);
                 /**
-                 * 10.0操作用户分润
+                 * 15.0操作用户分润
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
             }
@@ -170,14 +173,14 @@ class Finance extends BaseController
 //                $business->male_reward($pos['affiliation']);
 //            }
             /**
-             * 11.0公排排名
+             * 16.0公排排名
              */
             $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
             if ($is_binding != 0) {//机器绑定了商户
                 $business->male_line($pos);
             }
             /**
-             * 12.0
+             * 17.0
              */
             if ($pos['affiliation'] == 1070) {//如果affiliation不为1070，忽略，如果是1070，往下执行
                 $business->standardCashThree($pos);
@@ -191,7 +194,7 @@ class Finance extends BaseController
             $insert['pos_sn'] = $pos['pos_sn'];
             $insert['goods_id'] = $pos['goods_id'];
             /**
-             * 13.0 流量卡代扣(乐榕付)
+             * 18.0 流量卡代扣(乐榕付)
              */
             if ($pos['receive_type'] == 18) {
                 if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06'|| $pos['traffic_code'] == 'Y07') {
@@ -228,7 +231,7 @@ class Finance extends BaseController
 
 
         /**
-         * 13.0 流量卡代扣(恒付通)
+         * 19.0 流量卡代扣(恒付通)
          */
         if ($pos['receive_type'] == 28) {
             if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
