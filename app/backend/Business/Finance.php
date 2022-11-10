@@ -598,6 +598,14 @@ class Finance extends FinanceBase
             }
             $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
             $re['t2'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => $data['service_charge_fee'], 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
+            $month_count = Db::name("merchant_month_flow")->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->count();
+            if ($month_count > 0){
+                $re['t3'] = Db::name('merchant_month_flow')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->Inc('amount', $data['amount'])->update();
+            }else{
+                $re['t3'] = Db::name('merchant_month_flow')->insert(['investment_id'=>$pos['investment'],'affiliation'=>$pos['affiliation'],'merchants_id'=>$pos['merchants_id'],'amount'=>$data['amount'],'month' => date("Ym"),'add_time'=>time()]);
+            }
+
+            //添加商户月流水表
         }
     }
 
