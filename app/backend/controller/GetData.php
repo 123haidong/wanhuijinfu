@@ -323,7 +323,7 @@ class GetData extends Finance
         $result = "000000";
         //验签操作
 //        if ($sign == $_POST['sign']) {//验签成功
-        if (!isset($datas['commission']) || !isset($datas['posCode']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
+        if (!isset($datas['commission']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
             // 这里需要加控制，
             $result = "000004";
         }

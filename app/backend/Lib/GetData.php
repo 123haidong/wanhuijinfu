@@ -57,6 +57,7 @@ class GetData
         $datas['tran_time'] = $data['orderTime'];
         $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
+        $datas['card_type'] = 1;
         switch ($data['cardType']) {
             case 1:
                 $datas['card_type'] = 0;
@@ -65,9 +66,15 @@ class GetData
                 $datas['card_type'] = 1;
                 break;
         }
+
         $datas['order_id'] = $data['orderId'];
         $datas['rrn'] = $data['orderId'];
-        $datas['pos_sn'] = $data['posCode'];
+        if (isset($data['posCode'])){
+            $datas['pos_sn'] = $data['posCode'];
+        }else{
+            $datas['pos_sn'] = $data['merchantId'];
+        }
+
         $datas['merchantid'] = isset($data['merchantId']) ? $data['merchantId'] : "";
         $datas['merchant_name'] = isset($data['cupsMerchantName']) ? $data['cupsMerchantName'] : "";
 
