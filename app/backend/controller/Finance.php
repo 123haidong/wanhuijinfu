@@ -3,7 +3,6 @@
 namespace app\backend\controller;
 
 use app\BaseController;
-use http\Exception\BadQueryStringException;
 use think\facade\Db;
 use app\backend\Business\Finance as FinanceBusiness;
 
@@ -56,6 +55,7 @@ class Finance extends BaseController
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
+                $data['pos_sn'] = $pos['pos_sn'];
                 if (!$pos || $pos['partner_id'] == "") {
                     continue;
                 } else {
@@ -155,6 +155,7 @@ class Finance extends BaseController
                 /**
                  * 13.0操作用户返现逻辑
                  */
+
                 $business->actCashOne($pos, $data, $hierarchy);
                 /**
                  * 14.0操作用户达标逻辑

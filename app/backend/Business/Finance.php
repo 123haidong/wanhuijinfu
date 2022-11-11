@@ -380,6 +380,7 @@ class Finance extends FinanceBase
         $hierarchy = array_reverse($hierarchy);
         $active = [];
         $id = $pos['partner_id'];
+        $active_cash = 0;
         if ($pos['state_cash'] == 1 || $pos['state_cash'] == 5) {
             foreach ($hierarchy as $keys => $values) {
                 if ($values == 0) {
@@ -387,18 +388,20 @@ class Finance extends FinanceBase
                 }
                 //3.根据用户ID查询出用户的流量卡分成金额
                 $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
-                if ($active && $active['act_money'] > 1) {//如果分润大于1，跳出分润循环
+                if ($active && $active['act_money'] >= 1) {//如果分润大于1，跳出分润循环
                     $active_cash = $active['act_money'];
                     $id = $values;//将当前用户的id作为此交易的直属。
                     break;
                 }
             }
+
             //2.2查询层级关系
             $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
             $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $id))->field($filed)->find();
             $hierarchy = array_reverse($hierarchy);
+
             $type_style = 2;//激活操作
-            if (!empty($active) && $pos['state_cash'] == 1 && $active['act_money'] > 1) {
+            if (!empty($active) && $pos['state_cash'] == 1 && $active['act_money'] >= 1) {
                 if ($pos['state_cash'] == 1 && (float)$pos['pos_volume'] >= (float)$active['freeze']) {
                     if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
                         $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
