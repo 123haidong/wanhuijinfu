@@ -480,13 +480,8 @@ class GetData
         } else {
             $datas['fee_type'] = "B";
         }
-        if ($data['payType'] == 1 || $data['payType'] == 2 || $data['payType'] == 5) {
-            if ($datas['amount'] <= 1000) {
-                $datas['fee_type'] = "Q";
-            } else {
-                $datas['fee_type'] = "B";
-            }
-
+        if ($data['payType'] == 1 || $data['payType'] == 2) {
+            $datas['fee_type'] = "Q";
         }
         $data_wait[0] = $datas;
         return $data_wait;
