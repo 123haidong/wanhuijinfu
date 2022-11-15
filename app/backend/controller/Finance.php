@@ -293,6 +293,30 @@ class Finance extends BaseController
     }
 
 
+    /**
+     * 获取商户信息
+     * @param $data
+     * @return mixed
+     */
+    public function getMerchants($merchantId)
+    {
+        $business = new FinanceBusiness();
+        //2.发起代扣申请
+        $apply['agentId'] = '1592812';
+        $apply['merchantId'] = $merchantId;
+        $apply['key'] = $this->happy_key;
+        $apply_sing = $business->cloudSign($apply);
+        $apply['sign'] = strtoupper(md5($apply_sing));
+        unset($apply['key']);
+        $apply['source'] = 'pb_externel_zy';
+        $url = "/merchantinfo/v3/getMerchantInfoDetail";
+        $apply = json_encode($apply);
+        $result = $business->curl_post($this->happy_url . $url, $apply);
+        $result_array = json_decode($result, true);
+        return $result_array;
+    }
+
+
     private $constant_url = "https://hft.op-server.com/hft/service/main";
     private $constant_key = "380478E5676D1F423D4A4A7FE7BC2A91";
     /**

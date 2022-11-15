@@ -103,7 +103,7 @@ class GetData
             }
         }
 
-        if ($data['settleState'] == 1) {
+        if ($data['settleState'] == 2 || $data['settleState'] == 1) {
             $datas['status'] = 5;
             $data_array[0] = $datas;
             return $data_array;
