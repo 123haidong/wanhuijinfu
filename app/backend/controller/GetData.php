@@ -717,44 +717,41 @@ class GetData extends Finance
     }
 
 
+
     /**
      * 收付呗(流量卡代扣通知)
-     * @return string
+     * @return \think\response\Json
      */
     public function getTraffic()
     {
         //获取三方的数据
+        Log::record('getTraffic');
         Log::record($_POST['data']);
-
         $data = json_decode($_POST['data'], true);
-        $data = $data[0];
+
         $business = new FinanceBusiness();
-        $datas = [];
-        $datas['pos_sn'] = $data['sn'];
-        $datas['merchantid'] = $data['merchantId'];
-        $datas['order_id'] = $data['feeList'][0]['orderId'];
-        $datas['tran_time'] = date('Y-m-d H:i:s');
-
-        //这里处理用户逻辑
-        try {
-            //操作流量卡分成
-            $apply = array(
-                "posSn" => $datas['pos_sn'],
-                "guaranteeCash" => 0,
-                "actTime" => date("Y-m-d H:i:s", time()),
-                "customerNo" => $datas['merchantid'],
-                "brandNo" => "8362899668",
-                "brandNoRelation" => "8360822033,8362899668",
-                "tran_time" => $datas['tran_time'],
-                "order_id" => $datas['order_id']
-            );
-            $business->operating_split($apply);
-            $result = "000000";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "000003";
+        foreach ($data as $key => $value){
+            //这里处理用户逻辑
+            try {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $value['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $value['merchantId'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $value['feeList'][0]['orderId']
+                );
+                $business->operating_split($apply);
+                $result = "000000";
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result = "000003";
+                return json($result);
+            }
         }
-
         return json($result);
 
     }
