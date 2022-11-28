@@ -58,11 +58,7 @@ class Finance extends BaseController
                 $data['pos_sn'] = $pos['pos_sn'];
                 if (!$pos || $pos['partner_id'] == "") {
                     continue;
-                } else {
-                    if ($pos['lrf_sn'] == '' && $pos['receive_type'] == 18) {
-                        Db::name("pos")->where(array('customer_no' => $data['merchantid']))->update(['lrf_sn' => $data['pos_sn']]);
-                    }
-                }
+                } 
             }
             /**
              * 2.0判断是否走流量卡逻辑
