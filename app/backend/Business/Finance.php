@@ -104,23 +104,24 @@ class Finance extends FinanceBase
                     $update['creditcard_rate'] = $rate;
                 }
             }
-            //002、pos_volume累计交易增加该金额
-            $update['pos_volume'] = $pos['pos_volume'] + $data['amount'];
-            $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
-            $years_month = date('m', strtotime($data['tran_time']));
-            $years_month = $this->years_month[$years_month];
-            $count = Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->count();
-            if ($count == 0) {//如果不存在添加数据
-                $sql = "insert  into cj_pos_years_" . $years . "(pos_sn,partner_id,affiliation,investment_id,goods_id,receive_type," . $years_month . ",update_time) values('" . $data['pos_sn'] . "'," . $pos['partner_id'] . ",'" . $pos['affiliation'] . "','" . $pos['investment'] . "','" . $pos['goods_id'] . "','" . $pos['receive_type'] . "','" . $data['amount'] . "','" . time() . "')";
-                $res = Db::execute($sql);
-            } else {
-                //增加月交易
-                Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->inc($years_month, $data['amount'])->update();
-            }
-            if ($pos['merchants_id'] != 0) {
-                Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
-            }
         }
+        //002、pos_volume累计交易增加该金额
+        $update['pos_volume'] = $pos['pos_volume'] + $data['amount'];
+        $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
+        $years_month = date('m', strtotime($data['tran_time']));
+        $years_month = $this->years_month[$years_month];
+        $count = Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->count();
+        if ($count == 0) {//如果不存在添加数据
+            $sql = "insert  into cj_pos_years_" . $years . "(pos_sn,partner_id,affiliation,investment_id,goods_id,receive_type," . $years_month . ",update_time) values('" . $data['pos_sn'] . "'," . $pos['partner_id'] . ",'" . $pos['affiliation'] . "','" . $pos['investment'] . "','" . $pos['goods_id'] . "','" . $pos['receive_type'] . "','" . $data['amount'] . "','" . time() . "')";
+            $res = Db::execute($sql);
+        } else {
+            //增加月交易
+            Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->inc($years_month, $data['amount'])->update();
+        }
+        if ($pos['merchants_id'] != 0) {
+            Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
+        }
+
 
         $pos['pos_volume'] = $pos['pos_volume'] + $data['amount'];
         return $pos;
@@ -239,8 +240,8 @@ class Finance extends FinanceBase
                 }
             }
 
-            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 19 && $pos['is_optimal'] == 2){
-                if ((time() - $pos['act_time'])/86400 >= 150){
+            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 19 && $pos['is_optimal'] == 2) {
+                if ((time() - $pos['act_time']) / 86400 >= 150) {
                     Db::name('pos')->where('id', $pos['id'])->update(['is_optimal' => 1]);
                 }
             }
@@ -602,10 +603,10 @@ class Finance extends FinanceBase
             $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
             $re['t2'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => $data['service_charge_fee'], 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
             $month_count = Db::name("merchant_month_flow")->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->count();
-            if ($month_count > 0){
+            if ($month_count > 0) {
                 $re['t3'] = Db::name('merchant_month_flow')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->Inc('amount', $data['amount'])->update();
-            }else{
-                $re['t3'] = Db::name('merchant_month_flow')->insert(['investment_id'=>$pos['investment'],'affiliation'=>$pos['affiliation'],'merchants_id'=>$pos['merchants_id'],'amount'=>$data['amount'],'month' => date("Ym"),'add_time'=>time()]);
+            } else {
+                $re['t3'] = Db::name('merchant_month_flow')->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'merchants_id' => $pos['merchants_id'], 'amount' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
             }
 
             //添加商户月流水表
