@@ -5,7 +5,8 @@ namespace app\backend\controller;
 use think\facade\Db;
 use think\Loader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use think\validate\ValidateRule;
+
+
 
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
@@ -17,9 +18,12 @@ class ContentCard extends Finance
 {
 
 
+
     /**
      * 交易导入
-     * @return \think\response\Json|void
+     * @return \think\response\Json
+     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws \PhpOffice\PhpSpreadsheet\Reader\Exception
      */
     public function uploadTradings()
     {
