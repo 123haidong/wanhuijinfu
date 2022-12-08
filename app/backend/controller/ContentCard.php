@@ -30,9 +30,9 @@ class ContentCard extends Finance
         $fileExtendName = substr(strrchr($savename, '.'), 1);
         // 有Xls和Xlsx格式两种
         if ($fileExtendName == 'xlsx') {
-            $objReader = IOFactory::createReader('Xlsx');
+            $objReader = \IOFactory::createReader('Xlsx');
         } else {
-            $objReader = IOFactory::createReader('Xls');
+            $objReader = \IOFactory::createReader('Xls');
         }
         $objReader->setReadDataOnly(TRUE);
 // 读取文件，tp6默认上传的文件，在runtime的相应目录下，可根据实际情况自己更改
