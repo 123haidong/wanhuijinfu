@@ -144,6 +144,12 @@ Route::post('dataConstant', 'backend/GetData/getConstant');
 Route::post('getSeaPos', 'backend/GetData/getSeaPos');
 
 
+/**
+ * 异步导入
+ */
+Route::post('uploadTradings', 'backend/ContentCard/uploadTradings');
+
+
 
 
 

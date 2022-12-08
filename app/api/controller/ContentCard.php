@@ -51,22 +51,23 @@ class ContentCard extends BaseController
         $data = array();
         for ($row = 3; $row <= $highestRow; $row++) {
             $data['pos_sn'] = trim($objPHPExcel->getActiveSheet()->getCell("A" . $row)->getValue());//SN
-            $data['tran_time'] = trim($objPHPExcel->getActiveSheet()->getCell("K" . $row)->getValue());//交易时间
             $data['merchantid'] = trim($objPHPExcel->getActiveSheet()->getCell("B" . $row)->getValue());//商户编号
             $data['merchant_name'] = trim($objPHPExcel->getActiveSheet()->getCell("C" . $row)->getValue());//商户名称
             $data['amount'] = trim($objPHPExcel->getActiveSheet()->getCell("D" . $row)->getValue());//交易金额
             $data['service_charge_fee'] = trim($objPHPExcel->getActiveSheet()->getCell("E" . $row)->getValue());//手续费
-            $data['fee_type'] = trim($objPHPExcel->getActiveSheet()->getCell("G" . $row)->getValue());//交易类型
-            $data['card_type'] = trim($objPHPExcel->getActiveSheet()->getCell("H" . $row)->getValue());//卡类型
-            $data['category'] = trim($objPHPExcel->getActiveSheet()->getCell("I" . $row)->getValue());//推送类型
-            $data['order_id'] = trim($objPHPExcel->getActiveSheet()->getCell("J" . $row)->getValue());//订单号
+            $data['fee_type'] = trim($objPHPExcel->getActiveSheet()->getCell("F" . $row)->getValue());//交易类型
+            $data['card_type'] = trim($objPHPExcel->getActiveSheet()->getCell("G" . $row)->getValue());//卡类型
+            $data['category'] = trim($objPHPExcel->getActiveSheet()->getCell("H" . $row)->getValue());//推送类型
+            $data['order_id'] = trim($objPHPExcel->getActiveSheet()->getCell("I" . $row)->getValue());//订单号
+            $data['tran_time'] = trim($objPHPExcel->getActiveSheet()->getCell("K" . $row)->getValue());//交易时间
             if ($data['pos_sn'] == "") {
                 $return["message"] = "导入成功";
                 header("Access-Control-Allow-Origin: *");
                 return $this->tojson($return);
             }
         }
-        $rt = Db::name('excel')->insert($data);
+
+        $rt = $this->upload($data);
 
         if ($rt !== false) {
             return json(['code' => 20000, 'message' => '导入成功']);

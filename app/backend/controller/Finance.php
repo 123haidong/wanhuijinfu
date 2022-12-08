@@ -17,6 +17,8 @@ class Finance extends BaseController
     private $happy_url = "https://pb-api.leshuazf.com/external-api/";
     private $happy_key = "32D4B920CC964293810AD5F62A911C78";
 
+
+
     /**
      * @param $data
      * 计算用户的收益
@@ -38,6 +40,7 @@ class Finance extends BaseController
 //            'traceno' => "41454",
 //            'category' => 2,
 //        ]];
+
 
 
         $business = new FinanceBusiness();
