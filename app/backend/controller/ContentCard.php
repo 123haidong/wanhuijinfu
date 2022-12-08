@@ -7,8 +7,6 @@ use think\Loader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 
-
-
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
 //基础库 lib	负责封装特定功能的库或引用第三方类库
@@ -38,6 +36,7 @@ class ContentCard extends Finance
         } else {
             $objReader = IOFactory::createReader('Xls');
         }
+
         $objReader->setReadDataOnly(TRUE);
 // 读取文件，tp6默认上传的文件，在runtime的相应目录下，可根据实际情况自己更改
 
