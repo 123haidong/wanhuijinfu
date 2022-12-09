@@ -5,6 +5,7 @@ namespace app\backend\controller;
 use think\facade\Db;
 use think\Loader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 
 require_once '../vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/IOFactory.php';
 
