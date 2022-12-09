@@ -6,6 +6,8 @@ use think\facade\Db;
 use think\Loader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
+require_once '../vendor/phpoffice/phpspreadsheet/src/PhpSpreadsheet/IOFactory.php';
+
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -79,5 +81,7 @@ class ContentCard extends Finance
             return json(['code' => '000001', 'message' => '导入失败']);
         }
     }
+
+
 
 }
