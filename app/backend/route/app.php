@@ -149,6 +149,13 @@ Route::post('getSeaPos', 'backend/GetData/getSeaPos');
  */
 Route::post('uploadTradings', 'backend/ContentCard/uploadTradings');
 
+/**
+ * 商户异步导入
+ */
+Route::post('uploadMerchant', 'backend/ContentCard/uploadMerchant');
+
+
+
 
 
 

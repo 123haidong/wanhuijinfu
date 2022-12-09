@@ -164,6 +164,8 @@ class Finance extends BaseController
                  * 15.0操作用户分润
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
+                //标记导入成功
+                Db::name("excel")->where('rrn',$pos['rrn'])->update(['state_id'=>1]);
             }
 
 //            /**
