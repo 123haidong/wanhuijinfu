@@ -165,7 +165,7 @@ class Finance extends BaseController
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
                 //标记导入成功
-                Db::name("excel")->where('rrn',$pos['rrn'])->update(['state_id'=>1]);
+                Db::name("excel")->where('rrn',$data['rrn'])->update(['state_id'=>1]);
             }
 
 //            /**
