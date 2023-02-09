@@ -45,6 +45,41 @@ class GetData
 
     }
 
+
+    /**
+     * 杉德付宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataChambo($data)
+    {
+        $datas = [];
+        foreach ($data['data'] as $key => $value) {
+            $datas[$key]['tran_time'] = date("Y-m-d H:i:s",strtotime($value['sendDate']));
+            $datas[$key]['amount'] = round((float)$value['transamt'] / 100, 2);
+            $datas[$key]['service_charge_fee'] = round((float)$value['poundage'] / 100, 2);
+            $datas[$key]['card_type'] = $value['crdTyp'];
+            $datas[$key]['order_id'] = $value['mercSysNo'];
+            $datas[$key]['rrn'] = $value['mercSysNo'];
+            $datas[$key]['pos_sn'] = $value['posNum'];
+            $datas[$key]['merchantid'] = isset($value['mercNum']) ? $value['mercNum'] : "";
+            $datas[$key]['merchant_name'] = isset($value['mercName']) ? $value['mercName'] : "";
+            $datas[$key]['fee_type'] = $value['mercFeeType'];
+            if ($datas[$key]['fee_type'] == "支付宝" || $datas[$key]['fee_type'] == "微信") {
+                $datas[$key]['fee_type'] = "Q";
+            } elseif ($datas[$key]['fee_type'] == "双免") {
+                $datas[$key]['fee_type'] = "YM";
+            } else {
+                $datas[$key]['fee_type'] = "B";
+            }
+            $datas[$key]['sys_resp_code'] = "success";
+            $datas[$key]['category'] = 1;
+            $datas[$key]['traceno'] = "";
+        }
+        return $datas;
+
+    }
+
     /**
      * 乐榕付数据转换
      * @param $data
