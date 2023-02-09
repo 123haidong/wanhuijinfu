@@ -916,18 +916,10 @@ class GetData extends Finance
         $data = json_decode($data, true);
 
         //验签操作
-        try {
             $lib = new GetDataLib();
             $datas = $lib->dataChambo($data['data']);
             $this->uploadflashdata($datas);
-            $result = "success";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "false";
-            return $result;
-        }
-
-
+            $result = "SUCCESS";
         return $result;
     }
 
