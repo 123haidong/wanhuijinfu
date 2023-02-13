@@ -374,7 +374,7 @@ class GetData extends Finance
             Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['customer_no' => $datas['merchantId'], 'update_time' => $datas['bindTime']]);
 
             $datas['busiType'] = 31;
-            $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('partner_id,pos_sn,investment,affiliation,act_code')->find();
+            $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('partner_id,pos_sn,investment,affiliation,act_code,traffic_code')->find();
             $datas['pos_sn'] = $pos['pos_sn'];
             if ($pos['act_code'] != 0) {
                 $datas['traffic_code'] = $pos['act_code'];
@@ -398,6 +398,26 @@ class GetData extends Finance
                 }
                 Db::name('traffic_withholding_water')->insert($apply);
                 $return = 000000;
+            }
+
+            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10"){//走流量卡代扣
+                $array_traffic = array(
+                    "Y09" => ['money' => 60],
+                    "Y10" => ['money' => 68],
+                );
+                $data['busiType'] = 32;
+                $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                $data['merchantId'] = $datas['merchantId'];
+                $result = $this->applyHappyPay($data);
+                if ($result['error_code'] == 0) {
+                    $insert['withholding_cash'] = $data['traffic_code'];
+                    $insert['receive_type'] = 18;
+                    $insert['type'] = 1;
+                    $insert['error_msg'] = "申请成功";
+                    $insert['state_id'] = 1;
+                    Db::name('pos')->where(['customer_no' =>$datas['merchantId']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                    Db::name('traffic_withholding_water')->insert($insert);
+                }
             }
             /**
              * 查询并修改商户信息
@@ -1236,7 +1256,7 @@ class GetData extends Finance
 //        模板Y01流量卡第10天扣费36、模板Y02流量卡第10天扣费48、模板Y03流量卡第10天扣费60、模板Y04流量卡第10天扣费99
 //模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
         $array_traffic = array(
-            "0" => ['day' => 0, 'money' => 0],
+            "Y00" => ['day' => 0, 'money' => 0],
             "Y01" => ['day' => 10, 'money' => 36],
             "Y02" => ['day' => 10, 'money' => 48],
             "Y03" => ['day' => 10, 'money' => 60],
@@ -1244,6 +1264,9 @@ class GetData extends Finance
             "Y05" => ['day' => 1, 'money' => 60],
             "Y06" => ['day' => 31, 'money' => 48],
             "Y07" => ['day' => 1, 'money' => 48],
+            "Y08" => ['day' => 30, 'money' => 60],
+            "Y09" => ['day' => 1, 'money' => 60],
+            "Y10" => ['day' => 1, 'money' => 68],
         );
         if ($pos) {
             $result['returnCode'] = 0;
