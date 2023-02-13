@@ -374,7 +374,7 @@ class GetData extends Finance
             Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['customer_no' => $datas['merchantId'], 'update_time' => $datas['bindTime']]);
 
             $datas['busiType'] = 31;
-            $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('partner_id,pos_sn,investment,affiliation,act_code,traffic_code')->find();
+            $pos = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('investment,affiliation,goods_id,partner_id,pos_sn,investment,affiliation,act_code,traffic_code')->find();
             $datas['pos_sn'] = $pos['pos_sn'];
             if ($pos['act_code'] != 0) {
                 $datas['traffic_code'] = $pos['act_code'];
@@ -405,18 +405,28 @@ class GetData extends Finance
                     "Y09" => ['money' => 60],
                     "Y10" => ['money' => 68],
                 );
+                $data = [];
                 $data['busiType'] = 32;
                 $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                 $data['merchantId'] = $datas['merchantId'];
                 $result = $this->applyHappyPay($data);
+                $insert['rrn'] = $result['data']['reqId'];
                 if ($result['error_code'] == 0) {
+                    $insert['investment'] = $pos['investment'];
+                    $insert['affiliation'] = $pos['affiliation'];
+                    $insert['partner_id'] = $pos['partner_id'];
+                    $insert['act_time'] = date("Y-m-d H:i:s");
+                    $insert['add_time'] = date("Y-m-d H:i:s");
+                    $insert['pos_sn'] = $pos['pos_sn'];
+                    $insert['goods_id'] = $pos['goods_id'];
+
                     $insert['withholding_cash'] = $data['traffic_code'];
                     $insert['receive_type'] = 18;
                     $insert['type'] = 1;
                     $insert['error_msg'] = "申请成功";
                     $insert['state_id'] = 1;
-                    Db::name('pos')->where(['customer_no' =>$datas['merchantId']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
                     Db::name('traffic_withholding_water')->insert($insert);
+                    Db::name('pos')->where(['customer_no' =>$datas['merchantId']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
                 }
             }
             /**
