@@ -515,7 +515,7 @@ class GetData extends Finance
             return $result;
         }
         $data = json_decode($rsa, true);
-
+        $result = "OK";
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
@@ -526,7 +526,7 @@ class GetData extends Finance
             $result = "交易异常";
             return $result;
         }
-        $result = "00";
+
 
         return $result;
 
