@@ -154,6 +154,11 @@ Route::post('uploadTradings', 'backend/ContentCard/uploadTradings');
  */
 Route::post('uploadMerchant', 'backend/ContentCard/uploadMerchant');
 
+/**
+ * 开店宝接受数据
+ */
+Route::post('getOpenShopTreasure', 'backend/GetData/getOpenShopTreasure');
+
 
 
 

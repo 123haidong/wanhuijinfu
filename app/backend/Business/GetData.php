@@ -479,6 +479,10 @@ rTI/kZaVLC7q
         'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuh++YMB5KixQD4T3KpXh7+m/T0jf4NEk2r2zVCPmUlBf3f2cvxxJ1HJM238E013rDaRH0gqq3f5+R3SlFJY/NA59Kql7xysJ5zGWbI0yQbJc0BBLL/YBoRnszqF3jJr4wYLzUu6vVVa1D3Uyzu0QpmFhCAO36OQppt62Yat2KPqeGedYodxmjL8CPPj+93F0pWEZRDkROYzoTDlXWIl23ImdXJvZuKPOsOfwCcpgnJAUVMY0rV6/K0QQknNrzq18uH3CxY4MJp8qS9J0bA6JDYtNt34YtV45BcNivEufBF2i1F5KZr6DiZcUwhbLU4WFBqL+08R8otVSpB5h8GpRYwIDAQAB',
     ];
 
+    private $open_shop_config = [
+        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDUxlYrRkLFB5RLFjXyVu9zOG4nO34qFGYrti83ojlycqEVDLM0J9VFaNWVHzjM1kd9m2ay/4CynW8CWRzw3F7uRa02CdDC8yzioXiUp6M9bSLbXupuJQiw97BMWMuUVJ820RvAn7u6Pa0G5NwLyXB6pq33kqpXNFst/VbVgxRZYwIDAQAB',
+    ];
+
     /**
      * 数据签名 SHA256
      * @param array $data
@@ -524,27 +528,31 @@ rTI/kZaVLC7q
      * @return string
      * @throws Exception
      */
-    public function rsaDecrypt($str = '')
+    public function rsaDecrypt($str = '',$config,$length)
     {
         $decrypted = '';
-        $key = $this->getPublicKey();
-        foreach (str_split(base64_decode($str), 256) as $chunk) {
+        $key = $this->getPublicKey($config);
+        foreach (str_split(base64_decode($str), $length) as $chunk) {
             openssl_public_decrypt($chunk, $decryptStr, $key);
             $decrypted .= $decryptStr;
         }
         return json_decode($decrypted, true);
     }
 
+
+
+
     /**
      * 获取RSA公钥
      * @return false|resource
      * @throws Exception
      */
-    private function getPublicKey()
+    private function getPublicKey($config)
     {
         $public_key = "-----BEGIN PUBLIC KEY-----\n" .
-            wordwrap($this->_config['public_key'], 64, "\n", true) .
+            wordwrap($this->$config['public_key'], 64, "\n", true) .
             "\n-----END PUBLIC KEY-----";
+
         $pub_key = openssl_pkey_get_public($public_key);
         if (!$pub_key) throw new Exception("无效公钥！");
         return $pub_key;

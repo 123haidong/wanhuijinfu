@@ -304,6 +304,49 @@ class GetData
         return $datas;
     }
 
+
+    /**
+     * 乐Epay数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function TreasureData($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $brush['merchantid'] = $data['customerNo'];
+        $brush['tran_time'] = date('Y-m-d H:i:s',$data['transTime']);
+        $brush['amount'] = $data['amount'];
+        $brush['service_charge_fee'] = round((float)$data['amount'] * $data['rate'], 2);
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['transType'] == 'DEBIT_BY_CARD' || $data['transType'] == 'CREDIT_BY_CARD') {//
+            $brush['fee_type'] = "B";
+        } elseif ($data['transType'] == 'WECHAT' || $data['transType'] == 'ALIPAY') {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['transType'] == 'CLOUD_PAY') {//云闪付
+            $brush['fee_type'] = "YM";
+        }
+        if ($data['transType'] == 'DEBIT_BY_CARD') {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['posSn'];
+        $brush['merchant_name'] = "";
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        if ($data['type'] == 'SIM_FEE'){
+            $brush['category'] = 3;
+        }
+
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
     public function jsonFormatting($data)
     {
         // 将urlencode的内容进行urldecode

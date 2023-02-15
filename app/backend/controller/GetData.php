@@ -400,7 +400,7 @@ class GetData extends Finance
                 $return = 000000;
             }
 
-            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10"){//走流量卡代扣
+            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10") {//走流量卡代扣
                 $array_traffic = array(
                     "Y09" => ['money' => 60],
                     "Y10" => ['money' => 68],
@@ -426,7 +426,7 @@ class GetData extends Finance
                     $insert['error_msg'] = "申请成功";
                     $insert['state_id'] = 1;
                     Db::name('traffic_withholding_water')->insert($insert);
-                    Db::name('pos')->where(['customer_no' =>$datas['merchantId']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                    Db::name('pos')->where(['customer_no' => $datas['merchantId']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
                 }
             }
             /**
@@ -492,6 +492,46 @@ class GetData extends Finance
         return $result;
 
     }
+
+
+    /**
+     * Epay
+     * 乐刷数据接收
+     * @return string
+     */
+    public function getOpenShopTreasure()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getOpenShopTreasure");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+
+        $rsa = [];
+        try {
+            $rsa = $business->rsaDecrypt($datas,'open_shop_config',128);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+        $data = json_decode($rsa, true);
+
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->TreasureData($data);
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "交易异常";
+            return $result;
+        }
+        $result = "00";
+
+        return $result;
+
+    }
+
 
     /**
      * 汇付密钥
@@ -747,7 +787,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 收付呗(流量卡代扣通知)
      * @return \think\response\Json
@@ -760,7 +799,7 @@ class GetData extends Finance
         $data = json_decode($_POST['data'], true);
 
         $business = new FinanceBusiness();
-        foreach ($data as $key => $value){
+        foreach ($data as $key => $value) {
             //这里处理用户逻辑
             try {
                 //操作流量卡分成
@@ -945,10 +984,10 @@ class GetData extends Finance
         //$data = '{"data":[{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304929","posNum":"00003202K9624650006100","poundage":81,"sendDate":"20230202201438","transamt":21200},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304921","posNum":"00003202K9624650006100","poundage":66,"sendDate":"20230202201105","transamt":17400},{"crdTyp":"0","mercFeeType":"支付宝","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304220","posNum":"00003202K9624650006100","poundage":33,"sendDate":"20230202174631","transamt":8800},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304206","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202174019","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304199","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202173936","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202303800","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202163614","transamt":10000}],"resultCode":"1","resultDesc":"成功"}';
         $data = json_decode($data, true);
         //验签操作
-            $lib = new GetDataLib();
-            $datas = $lib->dataChambo($data);
-            $this->uploadflashdata($datas);
-            $result = "SUCCESS";
+        $lib = new GetDataLib();
+        $datas = $lib->dataChambo($data);
+        $this->uploadflashdata($datas);
+        $result = "SUCCESS";
         return $result;
     }
 
@@ -1231,7 +1270,7 @@ class GetData extends Finance
         //       $data = 'c6MZwRxhbe9ivszCTPpRMPtfbw8pvwMzsuRnlfofO0usRtSRgWZ007yCOZpwMYSPbnVNqLKUJ9U2fUuldjcXxMgGtTTB6fMhWpK4U1EixwRU1Eu0wtGpy8tY4ZodFfkDKoyTbC/dV5fKtxVNapWLAq8qpbIQSLQLyTPlbdKCeVquGMhxH1yUcs3ajUf/GZAO72hmS6uT+YFn74Z4BnluOlsYyFtXI4JNMHPxaOkWh6fwqQLYWppMQPZ5IEpqWiowCQQr1DjHxqX1cQyeFBbK1k2+FqswVnDhvUtqjS2cClCI7F8p29fqmN7nNEHcc+N9jQ1Jpuq/pC1iyNHmtEcDoalOVo3+nvW+3t+lkqSA5UkWcnbAcOanvHpG+cyUXYQnyFEvgsDmyB1L1xpgSB438PfZk0L5hwnB26IrCfSZGCbNarDpyS3c154rHTu9BLhN8VBNTWLHyGoZZCmux/YcBhs20TiMbqqC4JeOTpXWLfso6YoCe084YDYar7E4JTc6V6+dH7pDMU6oBJpp3nbPhhoXenGqvufO4Ysa4AtliVMifx1gEzlpOQo4E/r/cKcSxiPOmQSPobpdl6viPQqJyNfjkP+BweVa2FGTetQwg1GmDS5NCa5TQUdboUYN5+O7tuKKnwhanmZYAKWU4umyheI0Qi4B1XB2gWVa2cG/SG0j+PRHnLipbmjbKIavyJdgBy9TYKo4YzWgOhkg6jktKL09xrhd3V3xU5NCSjhm+aTuPHngWysBFKi7ga6/IqzVRpKtErd14nXuUrcPa+c+oW5esRMUGTguDFYw8wRA0RLvJ8m1+7nVOWpkCvDxWPOpZs4ntxh8x9MprnXcbkyMkV4Uzjp7/DewajhUgJ9mMAE6dngvC/KLJqv7GR46ADhHVfbq25FHmRkW4Byhqyk0LuNit9fbtoXjOGFKtLByT8g44GcprUmbybRaqmeTuOtYx14bS79qZbmvWTcK0UMaqfn2UObX3eGAohgDzk+3jMhl0Ih71IO4y3IpI/E4CiOzUDc4bbdMmJnUz/G4B3GfhvoABkWagmzwTCIryqbpwZYcqzOwS4/oQFjhsGo7WILKRqSet4DdPSFWOdRMXRbvYaM5aaUA5FJU5ECHORiuUrmNYB2/B30HWYyiJp5oJ2Xsxv0tk1ZbLCaswQMkOnQMOTeVxj9EkaG6fW/r5aN/GSfvgMX+VUE463/PsllkAHl/pBlAfMB2hGa7G97vIqXkfWJqSq+ONx6YbJ123sLd98NvIR01zrkYhuooKgFCQjN6UUV4hZWuQ7meoNpAP+tJRJtir6UK42Fd6sh9ApjLyFIxVo56Z/CmhVAOg6lAGFRcczwh2n+r79w6a84wrxgFAg==';
         //获取header信息
         $business = new GetDataBusiness();
-        $data = $business->rsaDecrypt($data);
+        $data = $business->rsaDecrypt($data,'_config',256);
         Log::record($data);
         try {
             $lib = new GetDataLib();
