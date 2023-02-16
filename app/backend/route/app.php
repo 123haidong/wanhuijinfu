@@ -159,6 +159,12 @@ Route::post('uploadMerchant', 'backend/ContentCard/uploadMerchant');
  */
 Route::post('getOpenShopTreasure', 'backend/GetData/getOpenShopTreasure');
 
+/**
+ * 合利宝AES
+ */
+Route::post('getHelibaultData', 'backend/GetData/getHelibaultData');
+
+
 
 
 
