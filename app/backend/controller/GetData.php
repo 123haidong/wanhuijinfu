@@ -552,9 +552,9 @@ class GetData extends Finance
             $result = "解密失败";
             return $result;
         }
-        
+
         $data = json_decode($rsa, true);
-        $result = "OK";
+        $result = "success";
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
