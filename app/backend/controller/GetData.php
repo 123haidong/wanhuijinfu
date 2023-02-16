@@ -546,12 +546,13 @@ class GetData extends Finance
 
         $rsa = [];
         try {
-            $rsa = $business->rsaDecrypt($datas,'open_shop_config',128);
+            $rsa = $business->decryptBestPay($datas,'cnzx6d4qAvg13GsQ');
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
             return $result;
         }
+        
         $data = json_decode($rsa, true);
         $result = "OK";
         //这里处理用户逻辑
