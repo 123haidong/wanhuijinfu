@@ -495,14 +495,52 @@ class GetData extends Finance
 
 
     /**
-     * Epay
-     * 乐刷数据接收
+     * 合利宝（多智）
      * @return string
      */
     public function getOpenShopTreasure()
     {
         $datas = file_get_contents('php://input');
         Log::record("getOpenShopTreasure");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+
+        $rsa = [];
+        try {
+            $rsa = $business->rsaDecrypt($datas,'open_shop_config',128);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+        $data = json_decode($rsa, true);
+        $result = "OK";
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->TreasureData($data);
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "交易异常";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
+
+    /**
+     * 合利宝（多智）
+     * @return string
+     */
+    public function getHelibaultData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getHelibaultData");
         Log::record($datas);
         $business = new GetDataBusiness();
 
