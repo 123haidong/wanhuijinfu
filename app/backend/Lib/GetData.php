@@ -360,22 +360,22 @@ class GetData
         $brush['order_id'] = $data['orderNo'];
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['merchantNo'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',$data['orderTime']);
+        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['orderTime']));
         $brush['amount'] = $data['orderAmt'];
-        $brush['service_charge_fee'] = round((float)$data['amount'] * $data['feeRate'], 2);
+        $brush['service_charge_fee'] = round((float)$data['orderAmt'] * $data['feeRate'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
         if ($data['transType'] == 'pos') {//
             $brush['fee_type'] = "B";
         } elseif ($data['transType'] == 'wechat' || $data['transType'] == 'alipay') {//扫码
             $brush['fee_type'] = "Q";
         } elseif ($data['transType'] == 'flash') {//云闪付
-            if ($data['amount'] <= 1000){
+            if ($data['orderAmt'] <= 1000){
                 $brush['fee_type'] = "YM";
             }else{
                 $brush['fee_type'] = "B";
             }
         }elseif ($data['transType'] == 'unionscan'){
-            if ($data['amount'] <= 1000){
+            if ($data['orderAmt'] <= 1000){
                 $brush['fee_type'] = "Q";
             }else{
                 $brush['fee_type'] = "B";
@@ -393,18 +393,19 @@ class GetData
         $brush['merchant_name'] = $data['merchantName'];
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
-        if (array_key_exists("simcardFee", $data)){
+        if ($data["simcardFee"]>10){
             $brush['category'] = 3;
+        }
+
+        if ($data["serviceFee"]>10){
+            $brush['category'] = 2;
         }
         $brush['traceno'] = "";
         $datas[0] = $brush;
-        if ($data['orderStatus'] == 'Y'){
-            return $datas;
-        }else{
+        if ($data['orderStatus'] == 'N'){
             return false;
         }
-
-
+        return $datas;
     }
 
     public function jsonFormatting($data)

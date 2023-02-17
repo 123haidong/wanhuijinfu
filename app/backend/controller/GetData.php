@@ -534,7 +534,7 @@ class GetData extends Finance
 
 
     /**
-     * 合利宝（多智）
+     * 合利宝（AES）
      * @return string
      */
     public function getHelibaultData()
@@ -548,9 +548,9 @@ class GetData extends Finance
         $datas = explode('data=',$datas);
         $datas = explode('&',$datas[1]);
         $rsa = [];
+
         try {
             $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
-//            $rsa = $business->decrypt_ecb($datas[1]);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -558,11 +558,14 @@ class GetData extends Finance
         }
 
         $data = json_decode($rsa, true);
+
         $result = "success";
+
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $datas = $lib->HelibaultData($data);
+
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
