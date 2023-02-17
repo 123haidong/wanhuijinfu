@@ -3,6 +3,7 @@
 namespace app\backend\controller;
 
 use app\BaseController;
+use app\backend\lib\AES;
 use think\facade\Db;
 use think\facade\Log;
 use app\backend\Business\GetData as GetDataBusiness;
@@ -513,12 +514,11 @@ class GetData extends Finance
             $result = "解密失败";
             return $result;
         }
-        $data = json_decode($rsa, true);
         $result = "OK";
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->TreasureData($data);
+            $datas = $lib->TreasureData($rsa);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -543,10 +543,14 @@ class GetData extends Finance
         Log::record("getHelibaultData");
         Log::record($datas);
         $business = new GetDataBusiness();
-
+        $key = 'cnzx6d4qAvg13GsQ';
+        $aes = new AES($key);
+        $datas = explode('data=',$datas);
+        $datas = explode('&',$datas[1]);
         $rsa = [];
         try {
-            $rsa = $business->decryptBestPay($datas,'cnzx6d4qAvg13GsQ');
+            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+//            $rsa = $business->decrypt_ecb($datas[1]);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -558,7 +562,7 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->TreasureData($data);
+            $datas = $lib->HelibaultData($data);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，

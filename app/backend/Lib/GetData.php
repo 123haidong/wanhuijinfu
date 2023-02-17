@@ -317,7 +317,7 @@ class GetData
         $brush['order_id'] = $data['orderNo'];
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['customerNo'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',$data['transTime']);
+        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['transTime']/1000));
         $brush['amount'] = $data['amount'];
         $brush['service_charge_fee'] = round((float)$data['amount'] * $data['rate'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
@@ -345,6 +345,66 @@ class GetData
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
+    }
+
+
+    /**
+     * 合利宝（AES）
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function HelibaultData($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $brush['merchantid'] = $data['merchantNo'];
+        $brush['tran_time'] = date('Y-m-d H:i:s',$data['orderTime']);
+        $brush['amount'] = $data['orderAmt'];
+        $brush['service_charge_fee'] = round((float)$data['amount'] * $data['feeRate'], 2);
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['transType'] == 'pos') {//
+            $brush['fee_type'] = "B";
+        } elseif ($data['transType'] == 'wechat' || $data['transType'] == 'alipay') {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['transType'] == 'flash') {//云闪付
+            if ($data['amount'] <= 1000){
+                $brush['fee_type'] = "YM";
+            }else{
+                $brush['fee_type'] = "B";
+            }
+        }elseif ($data['transType'] == 'unionscan'){
+            if ($data['amount'] <= 1000){
+                $brush['fee_type'] = "Q";
+            }else{
+                $brush['fee_type'] = "B";
+            }
+        }
+
+        if ($data['cardType'] == 'debit') {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['terminalNo'];
+        $brush['merchant_name'] = $data['merchantName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        if (array_key_exists("simcardFee", $data)){
+            $brush['category'] = 3;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        if ($data['orderStatus'] == 'Y'){
+            return $datas;
+        }else{
+            return false;
+        }
+
+
     }
 
     public function jsonFormatting($data)

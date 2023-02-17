@@ -439,6 +439,19 @@ rTI/kZaVLC7q
     }
 
     /**
+     * AES-256-ECB 解密
+     * @param $text
+     * @return string
+     */
+    function decrypt_ecb($text)
+    {
+        $key = 'cnzx6d4qAvg13GsQ';
+        $decodeText = base64_decode($text);
+        $data = openssl_decrypt($decodeText, 'AES-256-ECB', $key, 1);
+        return $data;
+    }
+
+    /**
      * SHA1PRNG算法
      * @param  [type] $key [description]
      * @return [type]      [description]
@@ -480,7 +493,7 @@ rTI/kZaVLC7q
     ];
 
     private $open_shop_config = [
-        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDUxlYrRkLFB5RLFjXyVu9zOG4nO34qFGYrti83ojlycqEVDLM0J9VFaNWVHzjM1kd9m2ay/4CynW8CWRzw3F7uRa02CdDC8yzioXiUp6M9bSLbXupuJQiw97BMWMuUVJ820RvAn7u6Pa0G5NwLyXB6pq33kqpXNFst/VbVgxRZYwIDAQAB',
+        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChOInloz1AiSjZh+xaMCL1oqqaUflnPFaE7NN1jtH/0lBU8NxvWeY0UXl7mmABZkWo4aqCuen8STUn6jFmLgyz2AvuvLIhusZBdHUpy71G3Qi91TpEts16AYWnu1yQM5/AJ//8q9J9YAGUEbszYKiZVZgYqlZF9Z1UkWPra5cKEQIDAQAB',
     ];
 
     /**
@@ -578,6 +591,95 @@ rTI/kZaVLC7q
         return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA);
     }
 
+
+    /**
+     * 加密方法，对数据进行加密，返回加密后的数据
+     *
+     * @param string $data 要加密的数据
+     *
+     * @return string
+     *
+     */
+    public function encrypt_aes($data)
+    {
+        return openssl_encrypt($data, $this->method(), $this->getSk(), OPENSSL_RAW_DATA);
+    }
+
+    /**
+     * 解密方法，对数据进行解密，返回解密后的数据
+     *
+     * @param string $data 要解密的数据
+     *
+     * @return string
+     *
+     */
+    public function decrypt_aes($data)
+    {
+        return openssl_decrypt($data, $this->method(), $this->getSk(), OPENSSL_RAW_DATA);
+    }
+
+//加密方式 128位
+    private function method()
+    {
+        return 'AES-128-ECB';
+    }
+    private $secretKey = 'cnzx6d4qAvg13GsQ';
+//密钥 16位长度，超出部分不参与加密
+    private function getSk()
+    {
+        return $this->secretKey;
+    }
+
+
+    /**
+     * PHP7 AES 解密
+     * @param string $str 需要解密的字符串
+     * @param string $key 密钥
+     * @param string $type 解密类型，支持base64_decode、hex2bin等
+     * @return bool|string
+     */
+    public  function ssl_decrypt($str, $key, $type='base64_decode') {
+        $decrypt = call_user_func($type, $str);
+
+        return openssl_decrypt($decrypt, 'aes-128-ecb', $key, OPENSSL_RAW_DATA);
+    }
+
+    /**
+     * AES解密
+     * @param $cipherText
+     * @param $key
+     * @return string
+     * @throws \Exception
+     */
+    public function AESDecrypt($cipherText, $key) {
+        $result = openssl_decrypt(base64_decode($cipherText), 'AES-128-ECB', $key, 1);
+        if (!$result) {
+            throw new \Exception('报文解密错误', 2003);
+        }
+        return $result;
+    }
+
+    /**
+     * AES加密
+     * @param $plainText
+     * @param $key
+     * @return string
+     * @throws \Exception
+     */
+    public function  AESEncrypt($plainText, $key) {
+        try {
+            $result = openssl_encrypt($plainText, 'AES-128-ECB', $key, 1);
+
+            if (!$result) {
+                throw new \Exception('报文加密错误');
+            }
+
+            return base64_encode($result);
+        } catch (\Exception $e) {
+            errorHandle::log($e);
+            throw $e;
+        }
+    }
 
 
 
