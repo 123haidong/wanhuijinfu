@@ -382,6 +382,10 @@ class GetData
             }
         }
 
+        if ($data['isVip'] == "Y"){
+            $brush['fee_type'] = "T";
+        }
+
         if ($data['cardType'] == 'debit') {
             $brush['card_type'] = 0;
         } else {
