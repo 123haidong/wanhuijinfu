@@ -543,7 +543,6 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $key = 'cnzx6d4qAvg13GsQ';
-        $aes = new AES($key);
         $datas = explode('data=',$datas);
         $datas = explode('&',$datas[1]);
         $rsa = [];
