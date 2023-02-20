@@ -578,6 +578,141 @@ class GetData extends Finance
 
 
     /**
+     * 拉卡拉（交易）
+     * @return string
+     */
+    public function getLacaraData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getLacaraData");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $key = 'cnzx6d4qAvg13GsQ';
+        $datas = explode('data=',$datas);
+        $datas = explode('&',$datas[1]);
+        $rsa = [];
+
+        try {
+            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+
+        $data = json_decode($rsa, true);
+
+        $result = "success";
+
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->HelibaultData($data);
+
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "交易异常";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
+    /**
+     * 拉卡拉（绑定）
+     * @return string
+     */
+    public function lacaraBinding()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("LacaraBinding");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $key = 'cnzx6d4qAvg13GsQ';
+        $datas = explode('data=',$datas);
+        $datas = explode('&',$datas[1]);
+        $rsa = [];
+
+        try {
+            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+
+        $data = json_decode($rsa, true);
+
+        $result = "success";
+
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->HelibaultData($data);
+
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "交易异常";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
+    /**
+     * 拉卡拉（流量卡）
+     * @return string
+     */
+    public function lacaraFlowCard()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("LacaraFlowCard");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $key = 'cnzx6d4qAvg13GsQ';
+        $datas = explode('data=',$datas);
+        $datas = explode('&',$datas[1]);
+        $rsa = [];
+
+        try {
+            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+
+        $data = json_decode($rsa, true);
+
+        $result = "success";
+
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->HelibaultData($data);
+
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "交易异常";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
+    /**
      * 汇付密钥
      * @var string
      */
