@@ -513,6 +513,7 @@ class GetData extends Finance
             $result = "解密失败";
             return $result;
         }
+
         $result = "OK";
         //这里处理用户逻辑
         try {

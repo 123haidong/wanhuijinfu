@@ -317,7 +317,9 @@ class GetData
         $brush['order_id'] = $data['orderNo'];
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['customerNo'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['transTime']/1000));
+        $time = str_split($data['transTime'],10);
+
+        $brush['tran_time'] = date('Y-m-d H:i:s',$time[0]);
         $brush['amount'] = $data['amount'];
         $brush['service_charge_fee'] = round((float)$data['amount'] * $data['rate'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
