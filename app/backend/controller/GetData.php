@@ -3,7 +3,6 @@
 namespace app\backend\controller;
 
 use app\BaseController;
-use app\backend\lib\AES;
 use think\facade\Db;
 use think\facade\Log;
 use app\backend\Business\GetData as GetDataBusiness;
