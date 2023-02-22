@@ -633,12 +633,11 @@ class GetData extends Finance
         Log::record($datas);
 
         $business = new GetDataBusiness();
-        $datas = explode('data=',$datas);
-        $datas = explode('&',$datas[1]);
-        $rsa = [];
+        $datas = json_decode($datas,true);
+
 
         try {
-            $rsa = $business->rsaDecrypt(urldecode($datas[0]),'lacara_config',128);
+            $rsa = $business->rsaDecrypt(urldecode($datas['data']),'lacara_config',128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
