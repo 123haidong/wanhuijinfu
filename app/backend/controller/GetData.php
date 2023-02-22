@@ -588,13 +588,12 @@ class GetData extends Finance
         Log::record("getLacaraData");
         Log::record($datas);
         $business = new GetDataBusiness();
-        $key = 'cnzx6d4qAvg13GsQ';
         $datas = explode('data=',$datas);
         $datas = explode('&',$datas[1]);
         $rsa = [];
 
         try {
-            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+            $rsa = $business->rsaDecrypt(urldecode($datas[0]),'lacara_config',128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -654,7 +653,6 @@ class GetData extends Finance
         try {
             $lib = new GetDataLib();
             $datas = $lib->HelibaultData($data);
-
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
