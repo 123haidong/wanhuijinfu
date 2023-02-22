@@ -507,7 +507,7 @@ class GetData extends Finance
 
         $rsa = [];
         try {
-            $rsa = $business->rsaDecrypt($datas,'open_shop_config',128);
+            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -532,7 +532,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 合利宝（AES）
      * @return string
@@ -544,12 +543,12 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $key = 'cnzx6d4qAvg13GsQ';
-        $datas = explode('data=',$datas);
-        $datas = explode('&',$datas[1]);
+        $datas = explode('data=', $datas);
+        $datas = explode('&', $datas[1]);
         $rsa = [];
 
         try {
-            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+            $rsa = $business->AESDecrypt(urldecode($datas[0]), 'cnzx6d4qAvg13GsQ');
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -588,32 +587,25 @@ class GetData extends Finance
         Log::record("getLacaraData");
         Log::record($datas);
         $business = new GetDataBusiness();
-        $datas = explode('data=',$datas);
-        $datas = explode('&',$datas[1]);
-        $rsa = [];
-
+        $datas = json_decode($datas, true);
         try {
-            $rsa = $business->rsaDecrypt(urldecode($datas[0]),'lacara_config',128);
+            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
             return $result;
         }
 
-        $data = json_decode($rsa, true);
-
-        $result = "success";
+        $result = "200";
 
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->HelibaultData($data);
-
+            $datas = $lib->LacaraData($data);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "交易异常";
-            return $result;
         }
 
 
@@ -631,32 +623,23 @@ class GetData extends Finance
         $datas = file_get_contents('php://input');
         Log::record("LacaraBinding");
         Log::record($datas);
-
         $business = new GetDataBusiness();
-        $datas = json_decode($datas,true);
-
-
+        $datas = json_decode($datas, true);
         try {
-            $rsa = $business->rsaDecrypt(urldecode($datas['data']),'lacara_config',128);
+            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
             return $result;
         }
-
-        $data = json_decode($rsa, true);
-
-        $result = "success";
-
+        $result = "200";
         //这里处理用户逻辑
         try {
-            $lib = new GetDataLib();
-            $datas = $lib->HelibaultData($data);
-            $res = $this->uploadflashdata($datas);
+            //1.SN表记录商户名和商户编号
+            Db::name('pos')->where(['pos_sn' => $data['posSn']])->update(['customer_no' => $data['externalCustomerNo'], 'merchants_name' => urldecode($datas['customerName']), 'update_time' => time()]);
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "交易异常";
-            return $result;
+            $result = "000003";
         }
 
 
@@ -675,39 +658,55 @@ class GetData extends Finance
         Log::record("LacaraFlowCard");
         Log::record($datas);
         $business = new GetDataBusiness();
-        $key = 'cnzx6d4qAvg13GsQ';
-        $datas = explode('data=',$datas);
-        $datas = explode('&',$datas[1]);
-        $rsa = [];
+        $finance = new FinanceBusiness();
+        $datas = json_decode($datas, true);
 
         try {
-            $rsa = $business->AESDecrypt(urldecode($datas[0]),'cnzx6d4qAvg13GsQ');
+            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
             return $result;
         }
 
-        $data = json_decode($rsa, true);
-
-        $result = "success";
-
+        $result = "200";
         //这里处理用户逻辑
         try {
-            $lib = new GetDataLib();
-            $datas = $lib->HelibaultData($data);
-
-            $res = $this->uploadflashdata($datas);
+            //操作流量卡分成
+            $apply = array(
+                "posSn" => $data['posSn'],
+                "guaranteeCash" => $data['amount'],
+                "actTime" => date("Y-m-d H:i:s", time()),
+                "customerNo" => $data['externalCustomerNo'],
+                "brandNo" => "8362899668",
+                "brandNoRelation" => "8360822033,8362899668",
+                "tran_time" => $data['time'],
+                "order_id" => $this->make_businessnumber(6)
+            );
+            $finance->operating_split($apply);
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "交易异常";
-            return $result;
+            $result = "000003";
         }
-
 
         return $result;
 
     }
+    /**
+     * 5、生成银行流水号
+     *
+     * @param [int] $num
+     *            [位数]
+     * @return [int] [生成的流水号]
+     */
+    public function make_businessnumber($num)
+    {
+        $max = pow(10, $num) - 1;
+        $min = pow(10, $num - 1);
+
+        return 'happy' . date('YmdHis', time()) . rand($min, $max);
+    }
+
 
 
     /**
@@ -1447,7 +1446,7 @@ class GetData extends Finance
         //       $data = 'c6MZwRxhbe9ivszCTPpRMPtfbw8pvwMzsuRnlfofO0usRtSRgWZ007yCOZpwMYSPbnVNqLKUJ9U2fUuldjcXxMgGtTTB6fMhWpK4U1EixwRU1Eu0wtGpy8tY4ZodFfkDKoyTbC/dV5fKtxVNapWLAq8qpbIQSLQLyTPlbdKCeVquGMhxH1yUcs3ajUf/GZAO72hmS6uT+YFn74Z4BnluOlsYyFtXI4JNMHPxaOkWh6fwqQLYWppMQPZ5IEpqWiowCQQr1DjHxqX1cQyeFBbK1k2+FqswVnDhvUtqjS2cClCI7F8p29fqmN7nNEHcc+N9jQ1Jpuq/pC1iyNHmtEcDoalOVo3+nvW+3t+lkqSA5UkWcnbAcOanvHpG+cyUXYQnyFEvgsDmyB1L1xpgSB438PfZk0L5hwnB26IrCfSZGCbNarDpyS3c154rHTu9BLhN8VBNTWLHyGoZZCmux/YcBhs20TiMbqqC4JeOTpXWLfso6YoCe084YDYar7E4JTc6V6+dH7pDMU6oBJpp3nbPhhoXenGqvufO4Ysa4AtliVMifx1gEzlpOQo4E/r/cKcSxiPOmQSPobpdl6viPQqJyNfjkP+BweVa2FGTetQwg1GmDS5NCa5TQUdboUYN5+O7tuKKnwhanmZYAKWU4umyheI0Qi4B1XB2gWVa2cG/SG0j+PRHnLipbmjbKIavyJdgBy9TYKo4YzWgOhkg6jktKL09xrhd3V3xU5NCSjhm+aTuPHngWysBFKi7ga6/IqzVRpKtErd14nXuUrcPa+c+oW5esRMUGTguDFYw8wRA0RLvJ8m1+7nVOWpkCvDxWPOpZs4ntxh8x9MprnXcbkyMkV4Uzjp7/DewajhUgJ9mMAE6dngvC/KLJqv7GR46ADhHVfbq25FHmRkW4Byhqyk0LuNit9fbtoXjOGFKtLByT8g44GcprUmbybRaqmeTuOtYx14bS79qZbmvWTcK0UMaqfn2UObX3eGAohgDzk+3jMhl0Ih71IO4y3IpI/E4CiOzUDc4bbdMmJnUz/G4B3GfhvoABkWagmzwTCIryqbpwZYcqzOwS4/oQFjhsGo7WILKRqSet4DdPSFWOdRMXRbvYaM5aaUA5FJU5ECHORiuUrmNYB2/B30HWYyiJp5oJ2Xsxv0tk1ZbLCaswQMkOnQMOTeVxj9EkaG6fW/r5aN/GSfvgMX+VUE463/PsllkAHl/pBlAfMB2hGa7G97vIqXkfWJqSq+ONx6YbJ123sLd98NvIR01zrkYhuooKgFCQjN6UUV4hZWuQ7meoNpAP+tJRJtir6UK42Fd6sh9ApjLyFIxVo56Z/CmhVAOg6lAGFRcczwh2n+r79w6a84wrxgFAg==';
         //获取header信息
         $business = new GetDataBusiness();
-        $data = $business->rsaDecrypt($data,'_config',256);
+        $data = $business->rsaDecrypt($data, '_config', 256);
         Log::record($data);
         try {
             $lib = new GetDataLib();

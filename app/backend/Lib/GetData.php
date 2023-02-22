@@ -55,7 +55,7 @@ class GetData
     {
         $datas = [];
         foreach ($data['data'] as $key => $value) {
-            $datas[$key]['tran_time'] = date("Y-m-d H:i:s",strtotime($value['sendDate']));
+            $datas[$key]['tran_time'] = date("Y-m-d H:i:s", strtotime($value['sendDate']));
             $datas[$key]['amount'] = round((float)$value['transamt'] / 100, 2);
             $datas[$key]['service_charge_fee'] = round((float)$value['poundage'] / 100, 2);
             $datas[$key]['card_type'] = $value['crdTyp'];
@@ -104,9 +104,9 @@ class GetData
 
         $datas['order_id'] = $data['orderId'];
         $datas['rrn'] = $data['orderId'];
-        if (isset($data['posCode'])){
+        if (isset($data['posCode'])) {
             $datas['pos_sn'] = $data['posCode'];
-        }else{
+        } else {
             $datas['pos_sn'] = $data['merchantId'];
         }
 
@@ -207,9 +207,9 @@ class GetData
         }
         $datas['traceno'] = "";
         $datas['sys_resp_code'] = "success";
-        if ($data['transType'] == 'CASH'){
+        if ($data['transType'] == 'CASH') {
             return false;
-        }else{
+        } else {
             $data_array[0] = $datas;
             return $data_array;
         }
@@ -317,9 +317,9 @@ class GetData
         $brush['order_id'] = $data['orderNo'];
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['customerNo'];
-        $time = str_split($data['transTime'],10);
+        $time = str_split($data['transTime'], 10);
 
-        $brush['tran_time'] = date('Y-m-d H:i:s',$time[0]);
+        $brush['tran_time'] = date('Y-m-d H:i:s', $time[0]);
         $brush['amount'] = $data['amount'];
         $brush['service_charge_fee'] = round((float)$data['amount'] * $data['rate'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
@@ -340,7 +340,7 @@ class GetData
         $brush['merchant_name'] = "";
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
-        if ($data['type'] == 'SIM_FEE'){
+        if ($data['type'] == 'SIM_FEE') {
             $brush['category'] = 3;
         }
 
@@ -362,7 +362,7 @@ class GetData
         $brush['order_id'] = $data['orderNo'];
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['merchantNo'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['orderTime']));
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['orderTime']));
         $brush['amount'] = $data['orderAmt'];
         $brush['service_charge_fee'] = round((float)$data['orderAmt'] * $data['feeRate'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
@@ -371,20 +371,20 @@ class GetData
         } elseif ($data['transType'] == 'wechat' || $data['transType'] == 'alipay') {//扫码
             $brush['fee_type'] = "Q";
         } elseif ($data['transType'] == 'flash') {//云闪付
-            if ($data['orderAmt'] <= 1000){
+            if ($data['orderAmt'] <= 1000) {
                 $brush['fee_type'] = "YM";
-            }else{
+            } else {
                 $brush['fee_type'] = "B";
             }
-        }elseif ($data['transType'] == 'unionscan'){
-            if ($data['orderAmt'] <= 1000){
+        } elseif ($data['transType'] == 'unionscan') {
+            if ($data['orderAmt'] <= 1000) {
                 $brush['fee_type'] = "Q";
-            }else{
+            } else {
                 $brush['fee_type'] = "B";
             }
         }
 
-        if ($data['isVip'] == "Y"){
+        if ($data['isVip'] == "Y") {
             $brush['fee_type'] = "T";
         }
 
@@ -399,18 +399,55 @@ class GetData
         $brush['merchant_name'] = $data['merchantName'];
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
-        if ($data["simcardFee"]>10){
+        if ($data["simcardFee"] > 10) {
             $brush['category'] = 3;
         }
 
-        if ($data["serviceFee"]>10){
+        if ($data["serviceFee"] > 10) {
             $brush['category'] = 2;
         }
         $brush['traceno'] = "";
         $datas[0] = $brush;
-        if ($data['orderStatus'] == 'N'){
+        if ($data['orderStatus'] == 'N') {
             return false;
         }
+        return $datas;
+    }
+
+
+    /**
+     * 拉卡拉（RSA分段解密）
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function LacaraData($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['tranJnl'];
+        $brush['rrn'] = $data['tranJnl'];
+        $brush['merchantid'] = $data['merId'];
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['lastTime']));
+        $brush['amount'] = $data['tranAmt'];
+        $brush['service_charge_fee'] = $data['txtStat'];
+
+        if ($data['tranType'] == 'SD') {//
+            $brush['fee_type'] = "B";
+        } elseif($data['tranType'] == 'SM') {//扫码
+            $brush['fee_type'] = "Q";
+        }
+
+
+        $brush['card_type'] = 1;//贷记卡
+
+        $brush['status'] = "success";;
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        if ($data['txtStat'] != '00') {
+            return false;
+        }
+        $datas[0] = $brush;
         return $datas;
     }
 
@@ -737,7 +774,7 @@ class GetData
     {
         $datas = [];
         foreach ($data['list'] as $key => $value) {
-            if ($value['tradeStatus'] == 1){
+            if ($value['tradeStatus'] == 1) {
                 $datas[$key]['tran_time'] = $value['tradeTime'];
                 $datas[$key]['amount'] = $value['tradeAmount'];
                 $datas[$key]['service_charge_fee'] = $value['tradeAmount'] * $value['tradeRate'];
@@ -758,13 +795,13 @@ class GetData
                     }
                 } elseif ($value['rateType'] == 3) {
                     $datas[$key]['fee_type'] = "Q";
-                }elseif ($value['rateType'] == 0 || $value['rateType'] == 0){
+                } elseif ($value['rateType'] == 0 || $value['rateType'] == 0) {
                     $datas[$key]['fee_type'] = "B";
                 }
                 $datas[$key]['sys_resp_code'] = "success";
                 $datas[$key]['category'] = 1;
                 $datas[$key]['traceno'] = "";
-                if ($value['singleFee'] > 30){
+                if ($value['singleFee'] > 30) {
                     $datas[$key]['category'] = 3;
                 }
             }
@@ -1146,7 +1183,7 @@ class GetData
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
-        if ($data['card_type'] == 2){
+        if ($data['card_type'] == 2) {
             $datas['card_type'] = 0;
         }
         $datas['order_id'] = $data['trade_number'];
@@ -1154,24 +1191,24 @@ class GetData
         $datas['pos_sn'] = $data['sn'];
         $datas['merchantid'] = isset($data['merchant_number']) ? $data['merchant_number'] : "";
         $datas['merchant_name'] = isset($data['merchant_name']) ? $data['merchant_name'] : "";
-        if ($data['trade_type'] == '01' || $data['trade_type'] == '04'|| $data['trade_type'] == '06'|| $data['trade_type'] == '08'|| $data['trade_type'] == '09') {
+        if ($data['trade_type'] == '01' || $data['trade_type'] == '04' || $data['trade_type'] == '06' || $data['trade_type'] == '08' || $data['trade_type'] == '09') {
             $datas['fee_type'] = "B";
-        } elseif($data['trade_type'] == '05') {
+        } elseif ($data['trade_type'] == '05') {
             $datas['fee_type'] = "T";
-        }elseif($data['trade_type'] == '02' || $data['trade_type'] == '03'|| $data['trade_type'] == '07') {
+        } elseif ($data['trade_type'] == '02' || $data['trade_type'] == '03' || $data['trade_type'] == '07') {
             $datas['fee_type'] = "Q";
         }
 
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        if (isset($data['is_deposit'])){
-            if ($data['is_deposit'] == '01'){
+        if (isset($data['is_deposit'])) {
+            if ($data['is_deposit'] == '01') {
                 $datas['category'] = 2;
             }
         }
-        if (isset($data['is_traffic'])){
-            if ($data['is_traffic'] == '01'){
+        if (isset($data['is_traffic'])) {
+            if ($data['is_traffic'] == '01') {
                 $datas['category'] = 3;
             }
         }

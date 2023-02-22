@@ -543,18 +543,21 @@ rTI/kZaVLC7q
 
     /**
      * RSA解密
-     * @param string $str
-     * @return string
-     * @throws Exception
+     * @param $str
+     * @param $config
+     * @param $length
+     * @return mixed
      */
     public function rsaDecrypt($str = '',$config,$length)
     {
         $decrypted = '';
         $key = $this->getPublicKey($config);
+
         foreach (str_split(base64_decode($str), $length) as $chunk) {
             openssl_public_decrypt($chunk, $decryptStr, $key);
             $decrypted .= $decryptStr;
         }
+
         return json_decode($decrypted, true);
     }
 
