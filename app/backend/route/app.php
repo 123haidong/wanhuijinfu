@@ -167,17 +167,17 @@ Route::post('getHelibaultData', 'backend/GetData/getHelibaultData');
 /**
  * 拉卡拉（交易）
  */
-Route::rule('getLacaraData', 'backend/GetData/getLacaraData');
+Route::post('getLacaraData', 'backend/GetData/getLacaraData');
 
 /**
  * 拉卡拉（绑定）
  */
-Route::rule('lacaraBinding', 'backend/GetData/lacaraBinding');
+Route::post('lacaraBinding', 'backend/GetData/lacaraBinding');
 
 /**
  * 拉卡拉（流量卡）
  */
-Route::rule('lacaraFlowCard', 'backend/GetData/lacaraFlowCard');
+Route::post('lacaraFlowCard', 'backend/GetData/lacaraFlowCard');
 
 
 
