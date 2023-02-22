@@ -631,6 +631,8 @@ class GetData extends Finance
         $datas = file_get_contents('php://input');
         Log::record("LacaraBinding");
         Log::record($datas);
+        var_dump($datas);
+        die;
         $business = new GetDataBusiness();
         $datas = explode('data=',$datas);
         $datas = explode('&',$datas[1]);
