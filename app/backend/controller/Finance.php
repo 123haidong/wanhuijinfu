@@ -5,6 +5,8 @@ namespace app\backend\controller;
 use app\BaseController;
 use think\facade\Db;
 use app\backend\Business\Finance as FinanceBusiness;
+use app\backend\Business\GetData as GetDataBusiness;
+use think\facade\Log;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -353,6 +355,74 @@ class Finance extends BaseController
             $result_array['msg'] = "操作失败~~~";
         }
         return $result_array;
+    }
+
+    private $lacara = [
+        'client_id'=>"testsit",
+        'client_secret'=>"EguwEckByf2I6u6z",
+        'token_url' => "https://test.wsmsd.cn/sit/htkauth/oauth/token",
+        'get_merchant_url' => "https://test.wsmsd.cn/sit/htkmerchants/open/merchant/info"
+    ];
+
+    /**
+     * 拉卡拉 获取TOKEN
+     * @return string
+     */
+    public function getLacaraToken()
+    {
+        $business = new FinanceBusiness();
+        try {
+            //2.发起代扣申请
+            $apply['grant_type'] = 'client_credentials';
+            $apply['client_id'] = $this->lacara['client_id'];
+            $apply['client_secret'] = $this->lacara['client_secret'];
+            $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+            $coding = base64_encode('client_id:client_secret');
+            $headers[] = 'Basic: '.$coding;
+            $result = $business->curl_post_from($this->lacara['token_url'], $apply,$headers);
+            $result_array = json_decode($result, true);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result_array['back_code'] = false;
+            $result_array['msg'] = "操作失败~~~";
+        }
+        return $result_array;
+
+    }
+
+
+    /**
+     * 拉卡拉 获取商户信息
+     * @return string
+     */
+    public function getMerchantInformation()
+    {
+        $business = new FinanceBusiness();
+        $business_crypto = new GetDataBusiness();
+        try {
+            //2.发起代扣申请
+            $apply['externalCustomerNo'] = '82255105045000A';
+            $token = $this->getLacaraToken();
+            //Rsa私钥加密
+            $data['data'] =$business_crypto->rsaPrivateEncrypt(json_encode($apply),'lacara_config_saas');
+            $headers[] = 'Content-Type: application/json; charset=utf-8';
+            $headers[] = 'Authorization: bearer'.$token['access_token'];
+            $result = $business->curl_post_from_json($this->lacara['get_merchant_url'], json_encode($data),$headers);
+            $result_array = json_decode($result, true);
+            $return['back_code'] = $result_array['code'];
+            if ($result_array['code'] == '000000'){
+                $rsa = $business_crypto->rsaDecrypt($result_array['data'], 'lacara_config_saas', 128);
+                $return['rsa'] = $rsa['customer']['activeNo'];
+            }else{
+                $return['msg'] = $result_array['message'];
+            }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $return['back_code'] = '000010';
+            $return['msg'] = "操作失败~~~";
+        }
+        return json($return);
+
     }
 
 }

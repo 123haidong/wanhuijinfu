@@ -32,6 +32,30 @@ k3aZa08/JYZRYR9+s9cCLvaqWbpBIcECIDGOaVQ8O+sD/l5nGSkVR/iu3cIi2aTz
 rTI/kZaVLC7q
 -----END RSA PRIVATE KEY-----';
 
+    private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
+    private $private_keys = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBALgsqWNgjvMTO2wzThczhiEQrDWSaK2uXvwpJW85hMp98MlFBbMxAD6L/AMGPjmpeajHxx3016busymva5wTmQ5eUExh7hlGJh1tVYkwfLBJgZxVOFQrE3+LvL2Da/R+TLDfjHXabzv3r0SOGUoN0YLZP+xgiR/PoUFf1DSxuKrDAgMBAAECgYBKxZ8TgI0otIMof3/RvZJT9D/mFAW5lZRsjYvsJw75Yr4SCJqy0E8IFa7/z1YN9Pc2hb0aNWAkHr7QSq7Gk9JMKIVr+5Dg1z16tvAVMvQ/9MVooyp8jEZhqjOe8buBgC4SO1a/pj3ujAYicDHpkkN4Ap+7zRYtMPHaVJRrmDUEiQJBAPRaNhKSEefENsBmuEmhWCWz1x0F8TxMW9ajifcmlCTVtFGjxCtY5PxWD3cZemUgOlDe1vpXGSdxK9jrXfcmBvUCQQDA9BwhkmzMNYbrBcWMS2+bR8ljxYMSKCxVEqXPTzoARwABJ+NtZT96E6ExtItQx7zCiMI5CrM8twX761kr46fXAkBgmc1ouBCWFM8kbzeJ/Fwxw5BWbAP7t6BTEaI4cCr/CPFZmSmzjVgxngBNMGhf1EbZs88/dvF901LnVd13GLSFAkEAsK2VKKRz3NTSclc5mQnl6tBjtmi/aJvCZC+MBfRsjp50gZpto9jGs9hPjDzeKByMWbBx71s93cVUxGSupQJyxwJAOXDh3TIa455zjbbIwrZVauEbdmaPo1Yiezd+c2BQbeZMbQaLHFdwfI/hR0SHy6XdMIyItW3Ktb/xvjOYqRCYkw==";
+    private $platpublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChsjpm0UJX1cI7JLWOcTfH//h+VFVti8JzItFsVywtkJ2evlW4EwjHnKk7rgneMhQLsHr5GE55lNvEJTNOwxhq5MrJtvhuP4Y1L1dMCBXw0EVgPEhJzV/2140VfhkhKwm8Lp3ujGVNivgnRwNtlNBm5+lKgrMGFRU7UkdIOXUrtwIDAQAB";
+    private $_config = [
+        '3des_key' => 'CLOUD',
+        'app_code' => '9eolzBkUVXoLdZJF',
+        'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuh++YMB5KixQD4T3KpXh7+m/T0jf4NEk2r2zVCPmUlBf3f2cvxxJ1HJM238E013rDaRH0gqq3f5+R3SlFJY/NA59Kql7xysJ5zGWbI0yQbJc0BBLL/YBoRnszqF3jJr4wYLzUu6vVVa1D3Uyzu0QpmFhCAO36OQppt62Yat2KPqeGedYodxmjL8CPPj+93F0pWEZRDkROYzoTDlXWIl23ImdXJvZuKPOsOfwCcpgnJAUVMY0rV6/K0QQknNrzq18uH3CxY4MJp8qS9J0bA6JDYtNt34YtV45BcNivEufBF2i1F5KZr6DiZcUwhbLU4WFBqL+08R8otVSpB5h8GpRYwIDAQAB',
+    ];
+
+    private $open_shop_config = [
+        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChOInloz1AiSjZh+xaMCL1oqqaUflnPFaE7NN1jtH/0lBU8NxvWeY0UXl7mmABZkWo4aqCuen8STUn6jFmLgyz2AvuvLIhusZBdHUpy71G3Qi91TpEts16AYWnu1yQM5/AJ//8q9J9YAGUEbszYKiZVZgYqlZF9Z1UkWPra5cKEQIDAQAB',
+    ];
+
+
+    private $lacara_config = [
+        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCb9fAA1B/pczvbXJIlXm5fpZI5oobF27S9sBGvzNXPJdTQ7JnBwDqRC3eyiFEV81wCTddZkhZVyiHrtwceTxSPLqi6dYPwomz1Mw0OCq9pes6+IIVEl8tB98EP2oi1J7nqCUcB8Qt3X8100KqbCDkjF/ZFu7sNwehUR5vq7hZhpQIDAQAB',
+        'private_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCb9fAA1B/pczvbXJIlXm5fpZI5oobF27S9sBGvzNXPJdTQ7JnBwDqRC3eyiFEV81wCTddZkhZVyiHrtwceTxSPLqi6dYPwomz1Mw0OCq9pes6+IIVEl8tB98EP2oi1J7nqCUcB8Qt3X8100KqbCDkjF/ZFu7sNwehUR5vq7hZhpQIDAQAB',
+    ];
+
+    private $lacara_config_saas = [
+        'private_key' => 'MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKnlpXdmJcbZHxh3w3Ghy/5wXtUBQcFzRMXgw2d7uYjzAzbIQ/ZCAj6srWoN/obtkU+G62kgcpByGmiVtK4LS+BoelKM705SzV+mcr8mNmr2jwNq1SwDSfgVxx5z00FtXl3LnKvCujvGYOmx6+nX8h6IiyyLX6IP6cFaqpUXHsZVAgMBAAECgYA4NpeM7etJ48T6H4Y3LsWEJkH6UDQlgbIblsaQkstMmLtTgOebrzN28UNfd8njcu9FVOrHGclOKbK7L+1cOLiduWsZKc/c/gAy9wAR4EhoLvlerH9EEPiPWFxdEDbMxPqlkpqLOo+PxHrhTn4vU4CaPdJtL2ujKn7nmsUdUDWo8QJBANS1TlM6nhPt2XlzN5kGfsJ4kBYNjuLXNA2YdNuC2ttYvEXHJ9T70FN/GnRBBIZu47uHH3Ie5nfep+qMk6a8RP8CQQDMecIyI0z1kVt+tOfWKw2ZFLsi74708qTaeR4W1ABtkngj1+bxoWWXr3KqhjqJkWxnhioSfXqu7CScNzjdM1CrAkAQd+ESjI1EmbumrYb2cAxMXi05p98SLPs4uj8B58WuCda5yEuLL9vXOxX/PjFtfxRepn2GxmGtki2J+UxNMnJdAkAFoORjlO0tZU7rcfdfwdeh+xwbnhSFUZiQGv1lC3jnizybX/oPdK3jOwUhBIjf+IzPXLYTxDh4UC/BzRNXo235AkEAhgYBk6H7RU2iIuvwz1c6CtE1gJ8DvEp1F0KOMWMFB0KCpDXUToix0dlMz962FozYENi4X4zYQo6nFwlXeS3Pfw==',
+        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCp5aV3ZiXG2R8Yd8Nxocv+cF7VAUHBc0TF4MNne7mI8wM2yEP2QgI+rK1qDf6G7ZFPhutpIHKQchpolbSuC0vgaHpSjO9OUs1fpnK/JjZq9o8DatUsA0n4Fccec9NBbV5dy5yrwro7xmDpsevp1/IeiIssi1+iD+nBWqqVFx7GVQIDAQAB',
+    ];
+
     /**
      * 　　　　 * UTF-8编码 GBK编码相互转换/（支持数组）
      * 　　　　* @param array $str 字符串，支持数组传递
@@ -359,7 +383,6 @@ rTI/kZaVLC7q
         return iconv("gbk", "utf-8", $acctDataDecrypt);
     }
 
-    private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
 
     /**
      * 验证 sha256WithRSA 签名
@@ -380,7 +403,6 @@ rTI/kZaVLC7q
     }
 
 
-    private $private_keys = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBALgsqWNgjvMTO2wzThczhiEQrDWSaK2uXvwpJW85hMp98MlFBbMxAD6L/AMGPjmpeajHxx3016busymva5wTmQ5eUExh7hlGJh1tVYkwfLBJgZxVOFQrE3+LvL2Da/R+TLDfjHXabzv3r0SOGUoN0YLZP+xgiR/PoUFf1DSxuKrDAgMBAAECgYBKxZ8TgI0otIMof3/RvZJT9D/mFAW5lZRsjYvsJw75Yr4SCJqy0E8IFa7/z1YN9Pc2hb0aNWAkHr7QSq7Gk9JMKIVr+5Dg1z16tvAVMvQ/9MVooyp8jEZhqjOe8buBgC4SO1a/pj3ujAYicDHpkkN4Ap+7zRYtMPHaVJRrmDUEiQJBAPRaNhKSEefENsBmuEmhWCWz1x0F8TxMW9ajifcmlCTVtFGjxCtY5PxWD3cZemUgOlDe1vpXGSdxK9jrXfcmBvUCQQDA9BwhkmzMNYbrBcWMS2+bR8ljxYMSKCxVEqXPTzoARwABJ+NtZT96E6ExtItQx7zCiMI5CrM8twX761kr46fXAkBgmc1ouBCWFM8kbzeJ/Fwxw5BWbAP7t6BTEaI4cCr/CPFZmSmzjVgxngBNMGhf1EbZs88/dvF901LnVd13GLSFAkEAsK2VKKRz3NTSclc5mQnl6tBjtmi/aJvCZC+MBfRsjp50gZpto9jGs9hPjDzeKByMWbBx71s93cVUxGSupQJyxwJAOXDh3TIa455zjbbIwrZVauEbdmaPo1Yiezd+c2BQbeZMbQaLHFdwfI/hR0SHy6XdMIyItW3Ktb/xvjOYqRCYkw==";
 
     /**
      * RSA 私钥解密
@@ -408,7 +430,7 @@ rTI/kZaVLC7q
         }
     }
 
-    private $platpublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChsjpm0UJX1cI7JLWOcTfH//h+VFVti8JzItFsVywtkJ2evlW4EwjHnKk7rgneMhQLsHr5GE55lNvEJTNOwxhq5MrJtvhuP4Y1L1dMCBXw0EVgPEhJzV/2140VfhkhKwm8Lp3ujGVNivgnRwNtlNBm5+lKgrMGFRU7UkdIOXUrtwIDAQAB";
+
 
     /**
      * 平台公钥加密
@@ -486,21 +508,6 @@ rTI/kZaVLC7q
 //        if(empty($data['sign'])) return false;
 //        return $data['sign'] === $this->getSign($data);
 //    }
-    private $_config = [
-        '3des_key' => 'CLOUD',
-        'app_code' => '9eolzBkUVXoLdZJF',
-        'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuh++YMB5KixQD4T3KpXh7+m/T0jf4NEk2r2zVCPmUlBf3f2cvxxJ1HJM238E013rDaRH0gqq3f5+R3SlFJY/NA59Kql7xysJ5zGWbI0yQbJc0BBLL/YBoRnszqF3jJr4wYLzUu6vVVa1D3Uyzu0QpmFhCAO36OQppt62Yat2KPqeGedYodxmjL8CPPj+93F0pWEZRDkROYzoTDlXWIl23ImdXJvZuKPOsOfwCcpgnJAUVMY0rV6/K0QQknNrzq18uH3CxY4MJp8qS9J0bA6JDYtNt34YtV45BcNivEufBF2i1F5KZr6DiZcUwhbLU4WFBqL+08R8otVSpB5h8GpRYwIDAQAB',
-    ];
-
-    private $open_shop_config = [
-        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChOInloz1AiSjZh+xaMCL1oqqaUflnPFaE7NN1jtH/0lBU8NxvWeY0UXl7mmABZkWo4aqCuen8STUn6jFmLgyz2AvuvLIhusZBdHUpy71G3Qi91TpEts16AYWnu1yQM5/AJ//8q9J9YAGUEbszYKiZVZgYqlZF9Z1UkWPra5cKEQIDAQAB',
-    ];
-
-
-    private $lacara_config = [
-        'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCcl2B5HTExplZvlyEvexrioAYFkil0KJjmL8Oivr3Ktgxsu7lRx3Pv1euI5FofdqKyD61MMmEDx7gmWP9gs/KXmQnLY9opNsVbagoZM7xg/iepmKYmdGh248zupDkHxjQLagVUk5cROTxOFofZebS6dL9GUBOOTNgf617myaq9dwIDAQAB',
-        'private_key' => 'MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAJyXYHkdMTGmVm+XIS97GuKgBgWSKXQomOYvw6K+vcq2DGy7uVHHc+/V64jkWh92orIPrUwyYQPHuCZY/2Cz8peZCctj2ik2xVtqChkzvGD+J6mYpiZ0aHbjzO6kOQfGNAtqBVSTlxE5PE4Wh9l5tLp0v0ZQE45M2B/rXubJqr13AgMBAAECgYAIgUJIobjDyRSFwBAZ25ZUu7tH/y3INNJFIk/+XVzCj0uydim1Et+tpZFC4KAyeEeS4z4W1t+lDGpojsnkDzH8Sxx0GMpXhkzZ9+i9uX/ADMkvx/v3IWhIwWHk+o8yIJoOHcMyvNe+/S4wO1XOZdriP0zxHLemPL88gfZA7kQ7BQJBAM/OaO9DuN4ruASF2eePCY7xJnEOijKsgpEROhQkVQOqotP4aMj0Ht0lRtxsVzZwpZkC3X7rYYZmzVAQfIIVOsMCQQDA6E1B42gjEIDIwFzpUxicCcXrl9FhBo9V0KTjNUPD/3xgl1TdMW7Jd8RpUgHyDDpjLyDippPzwRmPRt8KZ389AkBbDNqHc0nN9qPjP26Reee7PMgWI0PEHjf7LewfpSemup4reB0ZZ3UaelnI/KNd1A+KsmmwUZvikqqE2SRkrr6XAkEAnqs0SJqUoCrF0tmuUlf/6PB88+AG3yh3Ix2fUicQmxj8o7I1ok4zktDJI9vJL97w833jLanYDelpbZjcggFI/QJBAIxIst5zKBiSrGOCrcDbG8ph4puglytzx+Xa70Q/AZc94m/wZFpt+e51R7AIhv7pGZAnKRQ4fLVWFG8sZStbCWE=',
-    ];
 
     /**
      * 数据签名 SHA256
@@ -560,6 +567,27 @@ rTI/kZaVLC7q
 
         return json_decode($decrypted, true);
     }
+
+
+
+    /**
+     * RSA（私钥加密）
+     * @param $str
+     * @param $config
+     * @param $length
+     * @return mixed
+     */
+    public function rsaPrivateEncrypt($str = '',$lacara_config_saas)
+    {
+
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($this->$lacara_config_saas['private_key'], 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+        $pkey=openssl_pkey_get_private($privateKey);//$privateKey为私钥字符串
+        openssl_private_encrypt($str, $encryptedData, $pkey);
+        $encryptedData = base64_encode($encryptedData);
+        return $encryptedData;
+    }
+
+
 
 
 

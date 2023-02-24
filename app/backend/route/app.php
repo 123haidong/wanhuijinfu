@@ -179,6 +179,12 @@ Route::post('lacaraBinding/binding', 'backend/GetData/lacaraBinding');
  */
 Route::post('lacaraFlowCard/traffic', 'backend/GetData/lacaraFlowCard');
 
+/**
+ * 拉卡拉（查询商户信息）
+ */
+Route::post('getMerchantInformation', 'backend/Finance/getMerchantInformation');
+
+
 
 
 

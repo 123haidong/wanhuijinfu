@@ -692,6 +692,9 @@ class GetData extends Finance
         return $result;
 
     }
+
+
+
     /**
      * 5、生成银行流水号
      *

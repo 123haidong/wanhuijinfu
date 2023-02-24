@@ -115,9 +115,10 @@ class FinanceBase
         return $act_cashback;
 
     }
-/**
-* 判断两日期相差月份
-*/
+
+    /**
+     * 判断两日期相差月份
+     */
     public function month_numbers($start_m, $end_m)
     { //日期格式为2018-8-28
         $date1 = explode('-', $start_m);
@@ -314,20 +315,20 @@ class FinanceBase
 //        //启动事务
         Db::startTrans();
         try {
-        //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
-        $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
-        //插入月账单
-        $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20,'type_partner'=>1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
-        //操作机构总分润金额
-        $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
-        $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-        if ($state['traffic_state_id'] == 1) {
-            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
-        }
-        $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+            //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
+            $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
+            //插入月账单
+            $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20, 'type_partner' => 1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
+            //操作机构总分润金额
+            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
+            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+            if ($state['traffic_state_id'] == 1) {
+                $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
+            }
+            $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 //        var_dump($re);
 //        die;
-       // 任意一个表写入失败都会抛出异常：
+            // 任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
@@ -365,7 +366,7 @@ class FinanceBase
             $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $income)->update();
             $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
             $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
-            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type'=>$pos['receive_type'],'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
 //            var_dump($re);
 //            die;
 //            //任意一个表写入失败都会抛出异常：
@@ -854,12 +855,12 @@ class FinanceBase
         //启动事务
 //        Db::startTrans();
 //        try {
-            $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
-            $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
-            $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
-            $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
-            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type'=>$pos['receive_type'],'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
-            //任意一个表写入失败都会抛出异常：
+        $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
+        $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
+        $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
+        $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
+        $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+        //任意一个表写入失败都会抛出异常：
 //            if (in_array(0, $re)) {
 //                Db::rollback();
 //                return false;
@@ -1083,6 +1084,70 @@ class FinanceBase
 
 
     /**
+     * @param $url
+     * @param $data
+     * @return bool|string
+     */
+    public function curl_post_from($url, $data = array(),$headers)
+    {
+
+        $curl = curl_init(); // 启动一个CURL会话
+        curl_setopt($curl, CURLOPT_URL, $url); // 要访问的地址
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0); // 对认证证书来源的检查
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0); // 从证书中检查SSL加密算法是否存在
+        curl_setopt($curl, CURLOPT_USERAGENT, $_SERVER['HTTP_USER_AGENT']); // 模拟用户使用的浏览器
+        curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1); // 使用自动跳转
+        curl_setopt($curl, CURLOPT_AUTOREFERER, 1); // 自动设置Referer
+        curl_setopt($curl, CURLOPT_POST, 1); // 发送一个常规的Post请求
+        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($data)); // Post提交的数据包
+        curl_setopt($curl, CURLOPT_TIMEOUT, 30); // 设置超时限制防止死循环
+        curl_setopt($curl, CURLOPT_HEADER, 0); // 显示返回的Header区域内容
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1); // 获取的信息以文件流的形式返回
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+        $result = curl_exec($curl); // 执行操作
+        if (curl_errno($curl)) {
+            echo 'Errno'.curl_error($curl);//捕抓异常
+        }
+        curl_close($curl); // 关闭CURL会话
+
+        return $result;
+
+    }
+
+
+    /**
+     * @param $url
+     * @param $data
+     * @return bool|string
+     */
+    public function curl_post_from_json($url, $data,$headers)
+    {
+
+        $curl = curl_init(); // 启动一个CURL会话
+        curl_setopt($curl, CURLOPT_URL, $url); // 要访问的地址
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0); // 对认证证书来源的检查
+        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0); // 从证书中检查SSL加密算法是否存在
+        curl_setopt($curl, CURLOPT_USERAGENT, $_SERVER['HTTP_USER_AGENT']); // 模拟用户使用的浏览器
+        curl_setopt($curl, CURLOPT_FOLLOWLOCATION, 1); // 使用自动跳转
+        curl_setopt($curl, CURLOPT_AUTOREFERER, 1); // 自动设置Referer
+        curl_setopt($curl, CURLOPT_POST, 1); // 发送一个常规的Post请求
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $data); // Post提交的数据包
+        curl_setopt($curl, CURLOPT_TIMEOUT, 30); // 设置超时限制防止死循环
+        curl_setopt($curl, CURLOPT_HEADER, 0); // 显示返回的Header区域内容
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1); // 获取的信息以文件流的形式返回
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
+        $result = curl_exec($curl); // 执行操作
+        if (curl_errno($curl)) {
+            return 'Errno'.curl_error($curl);//捕抓异常
+        }
+        curl_close($curl); // 关闭CURL会话
+
+        return $result;
+
+    }
+
+
+    /**
      * 获取快钱签名
      * @param $data
      * @return string
@@ -1213,7 +1278,6 @@ class FinanceBase
         $paramStr = rtrim($paramStr, "&") . $secretKey;
         return $paramStr;
     }
-
 
 
     /**
