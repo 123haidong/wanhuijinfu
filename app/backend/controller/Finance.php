@@ -358,10 +358,10 @@ class Finance extends BaseController
     }
 
     private $lacara = [
-        'client_id'=>"testsit",
-        'client_secret'=>"EguwEckByf2I6u6z",
-        'token_url' => "https://test.wsmsd.cn/sit/htkauth/oauth/token",
-        'get_merchant_url' => "https://test.wsmsd.cn/sit/htkmerchants/open/merchant/info"
+        'client_id'=>"guanghwy",
+        'client_secret'=>"QKcgc4McszPhNdKn",
+        'token_url' => "https://tkapi.lakala.com/auth/oauth/token",
+        'get_merchant_url' => "https://tkapi.lakala.com/htkmerchants/open/merchant/info"
     ];
 
     /**
