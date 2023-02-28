@@ -931,11 +931,12 @@ class GetData
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
         $datas['amount'] = $data['amnount'];
         $datas['service_charge_fee'] = $data['addi_amount'];
-        if ($data['card_type'] == 1) {
-            $datas['card_type'] = 0;
-        } else {
-            $datas['card_type'] = 1;
-        }
+//        if ($data['card_type'] == 1) {
+//            $datas['card_type'] = 0;
+//        } else {
+//            $datas['card_type'] = 1;
+//        }
+        $datas['card_type'] = 1;
         if ($data['card_type'] == 7 || $data['card_type'] == 8) {
             $datas['fee_type'] = "Q";
         } else {
