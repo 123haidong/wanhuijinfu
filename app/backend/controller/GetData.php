@@ -339,6 +339,7 @@ class GetData extends Finance
             } else {
                 $result = "000003";
             }
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "000003";
