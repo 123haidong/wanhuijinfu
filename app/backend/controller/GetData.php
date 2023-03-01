@@ -320,19 +320,19 @@ class GetData extends Finance
         $sign = $business->signbrush($data, "happy_curl");
         $data = json_decode($data, true);
         $datas = $data['data'][0];
-        $result = 000000;
         //验签操作
 //        if ($sign == $_POST['sign']) {//验签成功
         if (!isset($datas['commission']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
             // 这里需要加控制，
             $result = 000004;
+            return $result;
         }
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataHappyPay($datas);
             if ($wait_data) {
-                $res = $this->uploadflashdata($wait_data);
+                $this->uploadflashdata($wait_data);
                 $result = 000000;
             } else {
                 $result = 000003;
@@ -344,7 +344,7 @@ class GetData extends Finance
 //        } else {
 //            $result = "000002";
 //        }
-        return json($result);
+        return $result;
     }
 
 
