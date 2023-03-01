@@ -320,7 +320,7 @@ class GetData extends Finance
         $sign = $business->signbrush($data, "happy_curl");
         $data = json_decode($data, true);
         $datas = $data['data'][0];
-        $result = "000000";
+        $result = 000000;
         //验签操作
 //        if ($sign == $_POST['sign']) {//验签成功
         if (!isset($datas['commission']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
