@@ -12,7 +12,6 @@ use app\backend\service\Crypt3Des;
 use think\validate\ValidateRule;
 use app\backend\Business\Finance as FinanceBusiness;
 use think\facade\Config;
-use lyz7805\think\library\traits\controller\Jump;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -305,7 +304,7 @@ class GetData extends Finance
         }
         return $result;
     }
-    use Jump;
+
 
     /**
      * 接收乐榕付数据
