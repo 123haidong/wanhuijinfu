@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "103dc9f81e5ff555364e9dd7eb1ce904",
+    "content-hash": "1727adceddeaa0789015dba0f1f4b07d",
     "packages": [
         {
             "name": "ezyang/htmlpurifier",
@@ -252,6 +252,62 @@
                 "source": "https://github.com/thephpleague/flysystem-cached-adapter/tree/master"
             },
             "time": "2020-07-25T15:56:04+00:00"
+        },
+        {
+            "name": "lyz7805/tp-response",
+            "version": "v0.5.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lyz7805/tp-response.git",
+                "reference": "3ad89c0fb33627dec6276708a886dc1f89e09fa0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lyz7805/tp-response/zipball/3ad89c0fb33627dec6276708a886dc1f89e09fa0",
+                "reference": "3ad89c0fb33627dec6276708a886dc1f89e09fa0",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.1.0",
+                "topthink/framework": "^6.0.0",
+                "topthink/think-view": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "think": {
+                    "config": {
+                        "response": "src/config/response.php"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "lyz7805\\think\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "lyz7805",
+                    "email": "lyz7805@gmail.com"
+                }
+            ],
+            "description": "适配ThinkPHP6.0的响应类，让响应配置、响应内容更简单、更易用",
+            "keywords": [
+                "jump",
+                "response",
+                "think",
+                "thinkphp",
+                "tp"
+            ],
+            "support": {
+                "issues": "https://github.com/lyz7805/tp-response/issues",
+                "source": "https://github.com/lyz7805/tp-response/tree/master"
+            },
+            "time": "2020-06-23T09:45:05+00:00"
         },
         {
             "name": "maennchen/zipstream-php",

@@ -11,6 +11,8 @@ use app\backend\Lib\GetData as GetDataLib;
 use app\backend\service\Crypt3Des;
 use think\validate\ValidateRule;
 use app\backend\Business\Finance as FinanceBusiness;
+use think\facade\Config;
+use lyz7805\think\library\traits\controller\Jump;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -303,11 +305,11 @@ class GetData extends Finance
         }
         return $result;
     }
-
+    use Jump;
 
     /**
      * 接收乐榕付数据
-     * @return bool|\think\response\Json
+     * @return void
      */
     public function getHappyPayData()
     {
@@ -325,7 +327,7 @@ class GetData extends Finance
         if (!isset($datas['commission']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
             // 这里需要加控制，
             $result = "000004";
-            return $result;
+            return json($result);
         }
         //这里处理用户逻辑
         try {
@@ -344,8 +346,9 @@ class GetData extends Finance
 //        } else {
 //            $result = "000002";
 //        }
-        return $result;
+        return json($result);
     }
+
 
 
     /**
