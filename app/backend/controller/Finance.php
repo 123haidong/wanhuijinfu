@@ -342,6 +342,10 @@ class Finance extends BaseController
             $apply['frooze_time'] = date('Y-m-d H:i:s',strtotime('+'.$data['day'].' day'));
 //            $apply['frooze_time'] = date('YmdHis');
             $apply['frooze_money'] = $data['traffic_code'];
+
+            $apply['execut_type'] = 'TELECOMFEE';
+            $apply['execut_standard'] = 'YEARONCE';
+
             $apply_sing = $business->signConstant($apply,$this->constant_key);
             $apply['sign'] = strtoupper(md5($apply_sing));
             $apply = json_encode($apply);
