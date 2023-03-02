@@ -184,6 +184,11 @@ Route::post('lacaraFlowCard/traffic', 'backend/GetData/lacaraFlowCard');
  */
 Route::post('getMerchantInformation', 'backend/Finance/getMerchantInformation');
 
+/**
+ * 亿远商服
+ */
+Route::post('getYiyuanData', 'backend/GetData/getYiyuanData');
+
 
 
 
