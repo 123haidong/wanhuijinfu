@@ -1078,17 +1078,17 @@ class GetData
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
         $brush['amount'] = $data['transAmt'];
         $brush['service_charge_fee'] = round((float)$data['transAmt']*$data['transRate'] / 100, 2);
-        if ($data['trans_Type'] == 100 || $data['trans_Type'] == 104) {//
+        if ($data['transType'] == 100 || $data['transType'] == 104) {//
             $brush['fee_type'] = "B";
-        } elseif ($data['trans_Type'] == 101 || $data['trans_Type'] == 102) {//扫码
+        } elseif ($data['transType'] == 101 || $data['transType'] == 102) {//扫码
             $brush['fee_type'] = "Q";
-        } elseif ($data['trans_Type'] == 103) {//云闪付
+        } elseif ($data['transType'] == 103) {//云闪付
             if ($data['orderAmt'] <= 1000) {
                 $brush['fee_type'] = "YM";
             } else {
                 $brush['fee_type'] = "B";
             }
-        } elseif ($data['trans_Type'] == 105) {
+        } elseif ($data['transType'] == 105) {
             if ($data['orderAmt'] <= 1000) {
                 $brush['fee_type'] = "Q";
             } else {

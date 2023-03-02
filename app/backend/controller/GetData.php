@@ -350,7 +350,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 乐榕付绑定通知
      * @return string
@@ -547,11 +546,16 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $key = 'cnzx6d4qAvg13GsQ';
         $datas = explode('data=', $datas);
+        $agent = explode('=', $datas[0]);
+        $agent_id = str_replace('&', '', $agent[1]);
+        //根据机构号查询该机构的密钥
+        $agent_key = Db::name('receive_key')->where(['agent_id' => $agent_id, 'platform_id' => 16])->field('decryption_key')->find();
         $datas = explode('&', $datas[1]);
+
         $rsa = [];
 
         try {
-            $rsa = $business->AESDecrypt(urldecode($datas[0]), 'cnzx6d4qAvg13GsQ');
+            $rsa = $business->AESDecrypt(urldecode($datas[0]), $agent_key['decryption_key']);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -629,7 +633,7 @@ class GetData extends Finance
         $datas = json_decode($datas, true);
         $result['rspCode'] = "00";
         $result['rspMsg'] = "推送成功";
-        if ($datas['data']['busType'] == 'Tran'){
+        if ($datas['data']['busType'] == 'Tran') {
             //这里处理用户逻辑
             try {
                 $lib = new GetDataLib();
@@ -645,7 +649,6 @@ class GetData extends Finance
         return json($result);
 
     }
-
 
 
     /**
@@ -728,7 +731,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 5、生成银行流水号
      *
@@ -743,7 +745,6 @@ class GetData extends Finance
 
         return 'happy' . date('YmdHis', time()) . rand($min, $max);
     }
-
 
 
     /**
@@ -1430,7 +1431,6 @@ class GetData extends Finance
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
-
 
 
     /**
