@@ -1401,27 +1401,19 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $business = new GetDataBusiness();
-        $wait_data = json_decode($data, true);
         try {
-            $datas = $business->des3Decrypt($wait_data);
-
+            $datas = $business->des3Decrypt($data);
             $datas = json_decode($datas, true);
             Log::record($datas);
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result['code'] = "0001";
+            $result['code'] = "0003";
             $result['msg'] = "false";
-            return json_encode($result);
+            return json($result);
         }
 
 
         try {
-//            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
-//                // 这里需要加控制，
-//                $result['code'] = "0002";
-//                $result['msg'] = "false";
-//
-//            } else {
             //这里处理用户逻辑
             $lib = new GetDataLib();
             $datas = $lib->dataYiyuan($datas['data']);

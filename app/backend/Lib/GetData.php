@@ -1077,8 +1077,7 @@ class GetData
         $brush['merchantid'] = $data['merchantId'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
         $brush['amount'] = $data['transAmt'];
-        $brush['service_charge_fee'] = $data['fee'];
-        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        $brush['service_charge_fee'] = round((float)$data['transAmt']*$data['transRate'] / 100, 2);
         if ($data['trans_Type'] == 100 || $data['trans_Type'] == 104) {//
             $brush['fee_type'] = "B";
         } elseif ($data['trans_Type'] == 101 || $data['trans_Type'] == 102) {//扫码
@@ -1097,11 +1096,8 @@ class GetData
             }
         }
 
-        if ($data['isVip'] == "Y") {
-            $brush['fee_type'] = "T";
-        }
 
-        if ($data['cardType'] == 'debit') {
+        if ($data['cardKind'] == 1) {
             $brush['card_type'] = 0;
         } else {
             $brush['card_type'] = 1;
@@ -1121,9 +1117,6 @@ class GetData
         }
         $brush['traceno'] = "";
         $datas[0] = $brush;
-        if ($data['transStatus'] == '00') {
-            return false;
-        }
         return $datas;
 
     }
