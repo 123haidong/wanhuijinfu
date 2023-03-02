@@ -1400,11 +1400,10 @@ class GetData extends Finance
         Log::record('getYiyuanData');
         $data = file_get_contents('php://input');
         Log::record($data);
-        $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
-        $key = "IlSumIVffc14iuK08xCbiC8z";
+        $wait_data = json_decode($data, true);
         try {
-            $datas = $business->decryptBestPay($wait_data['data'], $key);
+            $datas = $business->des3Decrypt($wait_data);
 
             $datas = json_decode($datas, true);
             Log::record($datas);
@@ -1425,7 +1424,7 @@ class GetData extends Finance
 //            } else {
             //这里处理用户逻辑
             $lib = new GetDataLib();
-            $datas = $lib->dataBestPay($datas);
+            $datas = $lib->dataYiyuan($datas['data']);
             $this->uploadflashdata($datas);
             $result['code'] = "0000";
             $result['msg'] = "处理成功";

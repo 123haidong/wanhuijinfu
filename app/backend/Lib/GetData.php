@@ -433,7 +433,7 @@ class GetData
 
         if ($data['tranType'] == 'SD') {//
             $brush['fee_type'] = "B";
-        } elseif($data['tranType'] == 'SM') {//扫码
+        } elseif ($data['tranType'] == 'SM') {//扫码
             $brush['fee_type'] = "Q";
         }
 
@@ -469,12 +469,12 @@ class GetData
 
         if ($data['rateCd'] == 'JJK' || $data['rateCd'] == 'DJK') {//
             $brush['fee_type'] = "B";
-        } elseif($data['rateCd'] == 'WX'||$data['rateCd'] == 'ALI') {//扫码
+        } elseif ($data['rateCd'] == 'WX' || $data['rateCd'] == 'ALI') {//扫码
             $brush['fee_type'] = "Q";
-        }elseif($data['rateCd'] == 'UN') {//扫码
-            if ($brush['amount'] <= 1000){
+        } elseif ($data['rateCd'] == 'UN') {//扫码
+            if ($brush['amount'] <= 1000) {
                 $brush['fee_type'] = "Q";
-            }else{
+            } else {
                 $brush['fee_type'] = "B";
             }
         }
@@ -1061,6 +1061,70 @@ class GetData
         $datas['traceno'] = "";
         $data_wait[0] = $datas;
         return $data_wait;
+
+    }
+
+    /**
+     * 亿远商服数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataYiyuan($data)
+    {
+        $brush = [];
+        $brush['order_id'] = $data['transId'];
+        $brush['rrn'] = $data['transId'];
+        $brush['merchantid'] = $data['merchantId'];
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
+        $brush['amount'] = $data['transAmt'];
+        $brush['service_charge_fee'] = $data['fee'];
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['trans_Type'] == 100 || $data['trans_Type'] == 104) {//
+            $brush['fee_type'] = "B";
+        } elseif ($data['trans_Type'] == 101 || $data['trans_Type'] == 102) {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['trans_Type'] == 103) {//云闪付
+            if ($data['orderAmt'] <= 1000) {
+                $brush['fee_type'] = "YM";
+            } else {
+                $brush['fee_type'] = "B";
+            }
+        } elseif ($data['trans_Type'] == 105) {
+            if ($data['orderAmt'] <= 1000) {
+                $brush['fee_type'] = "Q";
+            } else {
+                $brush['fee_type'] = "B";
+            }
+        }
+
+        if ($data['isVip'] == "Y") {
+            $brush['fee_type'] = "T";
+        }
+
+        if ($data['cardType'] == 'debit') {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['psamId'];
+        $brush['merchant_name'] = $data['merchantName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        if ($data["isTaffic"] == '01') {
+            $brush['category'] = 3;
+        }
+
+        if ($data["isDeposit"] == '01') {
+            $brush['category'] = 2;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        if ($data['transStatus'] == '00') {
+            return false;
+        }
+        return $datas;
 
     }
 

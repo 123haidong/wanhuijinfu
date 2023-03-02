@@ -41,6 +41,10 @@ rTI/kZaVLC7q
         'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuh++YMB5KixQD4T3KpXh7+m/T0jf4NEk2r2zVCPmUlBf3f2cvxxJ1HJM238E013rDaRH0gqq3f5+R3SlFJY/NA59Kql7xysJ5zGWbI0yQbJc0BBLL/YBoRnszqF3jJr4wYLzUu6vVVa1D3Uyzu0QpmFhCAO36OQppt62Yat2KPqeGedYodxmjL8CPPj+93F0pWEZRDkROYzoTDlXWIl23ImdXJvZuKPOsOfwCcpgnJAUVMY0rV6/K0QQknNrzq18uH3CxY4MJp8qS9J0bA6JDYtNt34YtV45BcNivEufBF2i1F5KZr6DiZcUwhbLU4WFBqL+08R8otVSpB5h8GpRYwIDAQAB',
     ];
 
+    private $_config_Yiyuan = [
+        '3des_key' => 'IlSumIVffc14iuK08xCbiC8z',
+    ];
+
     private $open_shop_config = [
         'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChOInloz1AiSjZh+xaMCL1oqqaUflnPFaE7NN1jtH/0lBU8NxvWeY0UXl7mmABZkWo4aqCuen8STUn6jFmLgyz2AvuvLIhusZBdHUpy71G3Qi91TpEts16AYWnu1yQM5/AJ//8q9J9YAGUEbszYKiZVZgYqlZF9Z1UkWPra5cKEQIDAQAB',
     ];
@@ -623,9 +627,9 @@ rTI/kZaVLC7q
      * @param $param
      * @return string
      */
-    private function des3Decrypt($param)
+    public function des3Decrypt($param)
     {
-        return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA);
+        return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $this->_config_Yiyuan['3des_key'], OPENSSL_RAW_DATA);
     }
 
 
