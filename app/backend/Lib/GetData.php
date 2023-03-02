@@ -451,6 +451,49 @@ class GetData
         return $datas;
     }
 
+
+    /**
+     * 拉卡拉（梦想+）
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function LacaraDream($data)
+    {
+        $brush = [];
+        $brush['order_id'] = $data['LacaraDream'];
+        $brush['rrn'] = $data['LacaraDream'];
+        $brush['merchantid'] = $data['mercId'];
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['txnTm']));
+        $brush['amount'] = $data['txnTm'];
+        $brush['service_charge_fee'] = $data['mercFee'];
+
+        if ($data['rateCd'] == 'JJK' || $data['rateCd'] == 'DJK') {//
+            $brush['fee_type'] = "B";
+        } elseif($data['rateCd'] == 'WX'||$data['rateCd'] == 'ALI') {//扫码
+            $brush['fee_type'] = "Q";
+        }elseif($data['rateCd'] == 'UN') {//扫码
+            if ($brush['amount'] <= 1000){
+                $brush['fee_type'] = "Q";
+            }else{
+                $brush['fee_type'] = "B";
+            }
+        }
+
+
+        if ($data['crdFlg'] == '05') {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+
+        $brush['status'] = "success";;
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
     public function jsonFormatting($data)
     {
         // 将urlencode的内容进行urldecode

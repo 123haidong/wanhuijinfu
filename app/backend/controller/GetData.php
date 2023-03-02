@@ -616,6 +616,37 @@ class GetData extends Finance
 
     }
 
+    /**
+     * 拉卡拉（梦想）
+     * @return string
+     */
+    public function getLacaraDreamData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getLacaraDreamData");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $datas = json_decode($datas, true);
+        $result['rspCode'] = "00";
+        $result['rspMsg'] = "推送成功";
+        if ($datas['data']['busType'] == 'Tran'){
+            //这里处理用户逻辑
+            try {
+                $lib = new GetDataLib();
+                $datas = $lib->LacaraDream($datas['data']);
+                $res = $this->uploadflashdata($datas);
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result['rspCode'] = "01";
+                $result['rspMsg'] = $e;
+            }
+        }
+
+        return json($result);
+
+    }
+
+
 
     /**
      * 拉卡拉（绑定）

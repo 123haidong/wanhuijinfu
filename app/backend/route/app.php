@@ -185,6 +185,11 @@ Route::post('lacaraFlowCard/traffic', 'backend/GetData/lacaraFlowCard');
 Route::post('getMerchantInformation', 'backend/Finance/getMerchantInformation');
 
 /**
+ * 拉卡拉（梦想+）
+ */
+Route::post('getLacaraDreamData', 'backend/GetData/getLacaraDreamData');
+
+/**
  * 亿远商服
  */
 Route::post('getYiyuanData', 'backend/GetData/getYiyuanData');
