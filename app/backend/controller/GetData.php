@@ -325,7 +325,7 @@ class GetData extends Finance
 //        if ($sign == $_POST['sign']) {//验签成功
         if (!isset($datas['commission']) || !isset($datas['orderAmount']) || !isset($datas['cardType']) || !isset($datas['payType'])) {
             // 这里需要加控制，
-            $result = "000004";
+            $result = '000004';
             return json($result);
         }
         //这里处理用户逻辑
@@ -334,19 +334,19 @@ class GetData extends Finance
             $wait_data = $lib->dataHappyPay($datas);
             if ($wait_data) {
                 $this->uploadflashdata($wait_data);
-                $result = "000000";
+                $result = '000000';
             } else {
-                $result = "000003";
+                $result = '000003';
             }
 
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "000003";
+            $result = '000003';
         }
 //        } else {
 //            $result = "000002";
 //        }
-        return json($result);
+        return $result;
     }
 
 
