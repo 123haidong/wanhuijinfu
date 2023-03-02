@@ -1419,7 +1419,7 @@ class GetData extends Finance
             $datas = $lib->dataYiyuan($datas['data']);
             $this->uploadflashdata($datas);
             $result['code'] = "0000";
-            $result['msg'] = "处理成功";
+            $result['msg'] = "success";
 //            }
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
