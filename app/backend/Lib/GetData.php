@@ -149,10 +149,12 @@ class GetData
     }
 
 
+
+
     /**
      * 汇付数据转换
      * @param $data
-     * @return array|bool|float|int|mixed|\stdClass|string|null·
+     * @return array
      */
     public function dataGenTong($data)
     {
@@ -464,7 +466,7 @@ class GetData
         $brush['rrn'] = $data['logNo'];
         $brush['merchantid'] = $data['mercId'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['txnTm']));
-        $brush['amount'] = $data['txnTm'];
+        $brush['amount'] = $data['txnAmt'];
         $brush['service_charge_fee'] = $data['mercFee'];
 
         if ($data['rateCd'] == 'JJK' || $data['rateCd'] == 'DJK') {//
@@ -488,6 +490,7 @@ class GetData
         $brush['pos_sn'] = $data['snNo'];
         $brush['status'] = "success";;
         $brush['sys_resp_code'] = "success";
+        $brush['merchant_name'] = " ";
         $brush['category'] = 1;
         $brush['traceno'] = "";
         $datas[0] = $brush;
