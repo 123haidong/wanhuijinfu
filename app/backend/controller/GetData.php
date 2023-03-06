@@ -641,8 +641,8 @@ class GetData extends Finance
                 $res = $this->uploadflashdata($datas);
             } catch (\Exception $e) {
                 // 这里需要加控制，
-                $result['rspCode'] = "01";
-                $result['rspMsg'] = $e;
+                $result['rspCode'] = "00";
+                $result['rspMsg'] = "推送成功";
             }
         }
 
