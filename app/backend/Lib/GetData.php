@@ -166,7 +166,6 @@ class GetData
                 $datas['card_type'] = 0;
                 break;
         }
-
         $datas['order_id'] = $data['ordId'];
         $datas['rrn'] = $data['ordId'];
         $datas['pos_sn'] = $data['devId'];
