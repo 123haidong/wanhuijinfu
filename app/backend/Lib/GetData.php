@@ -153,8 +153,6 @@ class GetData
 
     /**
      * 汇付数据转换
-     * @param $data
-     * @return array
      */
     public function dataGenTong($data)
     {
@@ -168,6 +166,7 @@ class GetData
                 $datas['card_type'] = 0;
                 break;
         }
+
         $datas['order_id'] = $data['ordId'];
         $datas['rrn'] = $data['ordId'];
         $datas['pos_sn'] = $data['devId'];
