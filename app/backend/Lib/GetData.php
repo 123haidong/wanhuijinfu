@@ -460,8 +460,8 @@ class GetData
     public function LacaraDream($data)
     {
         $brush = [];
-        $brush['order_id'] = $data['LacaraDream'];
-        $brush['rrn'] = $data['LacaraDream'];
+        $brush['order_id'] = $data['logNo'];
+        $brush['rrn'] = $data['logNo'];
         $brush['merchantid'] = $data['mercId'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['txnTm']));
         $brush['amount'] = $data['txnTm'];
@@ -485,7 +485,7 @@ class GetData
         } else {
             $brush['card_type'] = 1;
         }
-
+        $brush['pos_sn'] = $data['snNo'];
         $brush['status'] = "success";;
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
