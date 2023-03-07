@@ -405,7 +405,7 @@ class Finance extends BaseController
         $business_crypto = new GetDataBusiness();
         try {
             //2.发起代扣申请
-            $apply['externalCustomerNo'] = '82255105045000A';
+            $apply['externalCustomerNo'] = '82213407011071L';
             $token = $this->getLacaraToken();
             //Rsa私钥加密
             $data['data'] =$business_crypto->rsaPrivateEncrypt(json_encode($apply),'lacara_config_saas');

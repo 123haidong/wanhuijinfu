@@ -4,6 +4,7 @@ namespace app\backend\Lib;
 
 
 use Monolog\Handler\IFTTTHandler;
+use think\facade\Db;
 
 class GetData
 {
@@ -147,8 +148,6 @@ class GetData
         }
 
     }
-
-
 
 
     /**
@@ -423,33 +422,33 @@ class GetData
     public function LacaraData($data)
     {
         $brush = [];
-        //Epay 数据转为乐刷数据
-        $brush['order_id'] = $data['tranJnl'];
-        $brush['rrn'] = $data['tranJnl'];
-        $brush['merchantid'] = $data['merId'];
-        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['lastTime']));
-        $brush['amount'] = $data['tranAmt'];
-        $brush['service_charge_fee'] = $data['feeAmt'];
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $brush['merchantid'] = $data['externalCustomerNo'];//外部商户编号
+        $brush['customerNo'] = $data['customerNo'];//内部商户编号
+        $brush['tran_time'] = $data['transTime'];
+        $brush['amount'] = $data['amount'] / 100;
+        $brush['fee_type'] = $data['extTransCode'];
+//        if ($data['transCardType'] == 'SD') {//
+//            $brush['fee_type'] = "B";
+//        } elseif ($data['transCardType'] == 'SD') {//扫码
+//            $brush['fee_type'] = "Q";
+//        }
 
-        if ($data['tranType'] == 'SD') {//
-            $brush['fee_type'] = "B";
-        } elseif ($data['tranType'] == 'SM') {//扫码
-            $brush['fee_type'] = "Q";
+        if ($data['transCardType'] == "00") {
+            $brush['card_type'] = 0;//贷记卡
+        } else {
+            $brush['card_type'] = 1;//贷记卡
         }
-
-
-        $brush['card_type'] = 1;//贷记卡
-        $brush['pos_sn'] = "";
+        $brush['customerName'] = $data['customerName'];
+        $brush['legalName'] = $data['legalName'];
+        $brush['pos_sn'] = $data['posSn'];
         $brush['status'] = "success";;
         $brush['sys_resp_code'] = "success";
         $brush['merchant_name'] = " ";
         $brush['category'] = 1;
         $brush['traceno'] = "";
-        if ($data['txtStat'] != '00') {
-            return false;
-        }
-        $datas[0] = $brush;
-        return $datas;
+        Db::name("lacara_deal")->insert($brush);
     }
 
 
@@ -1079,7 +1078,7 @@ class GetData
         $brush['merchantid'] = $data['merchantId'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
         $brush['amount'] = $data['transAmt'];
-        $brush['service_charge_fee'] = round((float)$data['transAmt']*$data['transRate'] / 100, 2);
+        $brush['service_charge_fee'] = round((float)$data['transAmt'] * $data['transRate'] / 100, 2);
         if ($data['transType'] == 100 || $data['transType'] == 104) {//
             $brush['fee_type'] = "B";
         } elseif ($data['transType'] == 101 || $data['transType'] == 102) {//扫码
