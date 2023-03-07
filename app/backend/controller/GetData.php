@@ -604,7 +604,6 @@ class GetData extends Finance
         }
 
         $result = "200";
-
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();

@@ -429,7 +429,7 @@ class GetData
         $brush['merchantid'] = $data['merId'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['lastTime']));
         $brush['amount'] = $data['tranAmt'];
-        $brush['service_charge_fee'] = $data['txtStat'];
+        $brush['service_charge_fee'] = $data['feeAmt'];
 
         if ($data['tranType'] == 'SD') {//
             $brush['fee_type'] = "B";
@@ -439,9 +439,10 @@ class GetData
 
 
         $brush['card_type'] = 1;//贷记卡
-
+        $brush['pos_sn'] = "";
         $brush['status'] = "success";;
         $brush['sys_resp_code'] = "success";
+        $brush['merchant_name'] = " ";
         $brush['category'] = 1;
         $brush['traceno'] = "";
         if ($data['txtStat'] != '00') {
