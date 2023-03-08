@@ -656,6 +656,47 @@ class GetData extends Finance
     }
 
 
+    /**
+     * 拉卡拉（D0手续费）
+     * @return string
+     */
+    public function getLacaraCommissionZeroData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getLacaraCommissionZeroData");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $datas = json_decode($datas, true);
+        try {
+            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+
+        //根据订单号获取基础信息
+        $deal = Db::name('lacara_deal')->where(['rrn' => $data['oldSeqNo']])->find();
+        $result = "200";
+        if ($deal){
+            $deal['service_charge_fee'] = $deal['amount'] - $data['tranAmt'];
+            $deal_data[0] = $deal;
+            //这里处理用户逻辑
+            try {
+                $res = $this->uploadflashdata($deal_data);
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result = "交易异常";
+            }
+        }else{
+            $result = "暂未接收到交易信息推送~~~";
+        }
+        return $result;
+
+    }
+
+
+
 
     /**
      * 拉卡拉（梦想）

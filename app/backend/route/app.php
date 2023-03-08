@@ -176,6 +176,12 @@ Route::post('getLacaraData/transaction', 'backend/GetData/getLacaraData');
 Route::post('getLacaraCommissionData', 'backend/GetData/getLacaraCommissionData');
 
 /**
+ * 拉卡拉（D0）
+ */
+Route::post('getLacaraCommissionZeroData', 'backend/GetData/getLacaraCommissionZeroData');
+
+
+/**
  * 拉卡拉（绑定）
  */
 Route::post('lacaraBinding/binding', 'backend/GetData/lacaraBinding');
