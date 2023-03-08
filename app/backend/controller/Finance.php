@@ -401,11 +401,15 @@ class Finance extends BaseController
      */
     public function getMerchantInformation()
     {
+        $externalCustomerNo = $_POST['externalCustomerNo'];
+        $affiliation = $_POST['affiliation'];
         $business = new FinanceBusiness();
         $business_crypto = new GetDataBusiness();
+        $return['code'] = '000010';
         try {
             //2.发起代扣申请
-            $apply['externalCustomerNo'] = '82213407011071L';
+//            '82213407011071L'
+            $apply['externalCustomerNo'] = $externalCustomerNo;
             $token = $this->getLacaraToken();
             //Rsa私钥加密
             $data['data'] =$business_crypto->rsaPrivateEncrypt(json_encode($apply),'lacara_config_saas');
@@ -416,14 +420,16 @@ class Finance extends BaseController
             $return['back_code'] = $result_array['code'];
             if ($result_array['code'] == '000000'){
                 $rsa = $business_crypto->rsaDecrypt($result_array['data'], 'lacara_config_saas', 128);
-                $return['rsa'] = $rsa['customer']['activeNo'];
+                $return['returndata']['activeNo'] = $rsa['customer']['activeNo'];
+                $return['returndata']['pos'] = $rsa['pos'];
             }else{
-                $return['msg'] = $result_array['message'];
+                $return['code'] = $result_array['code'];
+                $return['message'] = $result_array['message'];
             }
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $return['back_code'] = '000010';
-            $return['msg'] = "操作失败~~~";
+            $return['code'] = '000010';
+            $return['message']  = "操作失败~~~";
         }
         return json($return);
 
