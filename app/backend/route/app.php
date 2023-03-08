@@ -169,6 +169,12 @@ Route::post('getHelibaultData', 'backend/GetData/getHelibaultData');
  */
 Route::post('getLacaraData/transaction', 'backend/GetData/getLacaraData');
 
+
+/**
+ * 拉卡拉（手续费）
+ */
+Route::post('getLacaraCommissionData', 'backend/GetData/getLacaraCommissionData');
+
 /**
  * 拉卡拉（绑定）
  */
