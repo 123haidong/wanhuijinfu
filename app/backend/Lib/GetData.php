@@ -415,9 +415,9 @@ class GetData
 
 
     /**
-     * 拉卡拉（RSA分段解密）
+     * 拉卡拉交易添加数据表
      * @param $data
-     * @return array|bool|float|int|mixed|\stdClass|string|null
+     * @return void
      */
     public function LacaraData($data)
     {
@@ -443,7 +443,6 @@ class GetData
         $brush['customerName'] = $data['customerName'];
         $brush['legalName'] = $data['legalName'];
         $brush['pos_sn'] = $data['posSn'];
-        $brush['status'] = "success";;
         $brush['sys_resp_code'] = "success";
         $brush['merchant_name'] = " ";
         $brush['category'] = 1;

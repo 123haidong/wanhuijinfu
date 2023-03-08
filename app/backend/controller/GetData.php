@@ -607,7 +607,7 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->LacaraData($data);
+            $lib->LacaraData($data);
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "交易异常";
