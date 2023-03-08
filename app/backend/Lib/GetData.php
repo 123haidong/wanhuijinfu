@@ -428,12 +428,12 @@ class GetData
         $brush['customerNo'] = $data['customerNo'];//内部商户编号
         $brush['tran_time'] = $data['transTime'];
         $brush['amount'] = $data['amount'] / 100;
-        $brush['fee_type'] = $data['extTransCode'];
-//        if ($data['transCardType'] == 'SD') {//
-//            $brush['fee_type'] = "B";
-//        } elseif ($data['transCardType'] == 'SD') {//扫码
-//            $brush['fee_type'] = "Q";
-//        }
+//        $brush['fee_type'] = $data['extTransCode'];
+        if ($data['extTransCode'] == '012401') {//扫码
+            $brush['fee_type'] = "Q";
+        } else {//
+            $brush['fee_type'] = "B";
+        }
 
         if ($data['transCardType'] == "00") {
             $brush['card_type'] = 0;//贷记卡
