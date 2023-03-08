@@ -444,7 +444,7 @@ class GetData
         $brush['legalName'] = $data['legalName'];
         $brush['pos_sn'] = $data['posSn'];
         $brush['sys_resp_code'] = "success";
-        $brush['merchant_name'] = " ";
+        $brush['merchant_name'] = $data['customerName'];
         $brush['category'] = 1;
         $brush['traceno'] = "";
         Db::name("lacara_deal")->insert($brush);
