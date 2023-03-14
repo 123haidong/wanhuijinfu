@@ -700,6 +700,7 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
+
         if ($data['nfcMobilePayFlag'] == 1 && $data['tradeRate'] == 38) {
             $datas['fee_type'] = "YM";
         } else {
