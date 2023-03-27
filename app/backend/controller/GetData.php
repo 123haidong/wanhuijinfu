@@ -1314,6 +1314,7 @@ class GetData extends Finance
             try {
                 $datas = $business->encryptedByPrivateKey($data['param']);
                 $datas = json_decode($datas, true);
+
             } catch (\Exception $e) {
                 //这里需要加控制，
                 $result['code'] = "0001";
@@ -1330,6 +1331,7 @@ class GetData extends Finance
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
                     $datas = $lib->dataAllTime($datas);
+
                     $this->uploadflashdata($datas);
                     $result['code'] = "0000";
                     $result = "success";

@@ -65,6 +65,7 @@ class Finance extends BaseController
                     continue;
                 } 
             }
+
             /**
              * 2.0判断是否走流量卡逻辑
              */
@@ -112,10 +113,12 @@ class Finance extends BaseController
                 continue;
             }
 
+
             /**
              * 5.0判定卡类型优化
              */
             $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
+
 
             /**
              * 6.0交易表添加数据
