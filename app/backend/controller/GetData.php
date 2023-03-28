@@ -1530,7 +1530,7 @@ class GetData extends Finance
         Log::record($data);
         $business = new GetDataBusiness();
         try {
-            $datas = $business->des3Decrypt($data);
+            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
             $datas = json_decode($datas, true);
             Log::record($datas);
         } catch (\Exception $e) {
