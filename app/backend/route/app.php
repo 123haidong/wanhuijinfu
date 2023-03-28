@@ -207,6 +207,12 @@ Route::post('getLacaraDreamData', 'backend/GetData/getLacaraDreamData');
 Route::post('getYiyuanData', 'backend/GetData/getYiyuanData');
 
 
+/**
+ * 元宇客
+ */
+Route::post('getWonWooData', 'backend/GetData/getWonWooData');
+
+
 
 
 

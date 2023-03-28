@@ -1518,6 +1518,49 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     *亿远商服数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getWonWooData()
+    {
+        Log::record('getWonWooData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->des3Decrypt($data);
+            $datas = json_decode($datas, true);
+            Log::record($datas);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = "0003";
+            $result['msg'] = "false";
+            return json($result);
+        }
+        die;
+
+
+        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataYiyuan($datas['data']);
+            $this->uploadflashdata($datas);
+            $result['code'] = "0000";
+            $result['msg'] = "success";
+//            }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "0003";
+            $result['msg'] = "false";
+        }
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
+    }
+
+
     /**
      * 易收付数据接收
      * @return string

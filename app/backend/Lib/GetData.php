@@ -1161,8 +1161,8 @@ class GetData
         if ($data['settleMethod'] == "E") {
             $datas['fee_type'] = "T";
         }
-        $datas['order_id'] = $data['orderNo'];
-        $datas['rrn'] = $data['orderNo'];
+        $datas['order_id'] = $data['requestId'];
+        $datas['rrn'] = $data['requestId'];
         $datas['pos_sn'] = $data['posSn'];
         $datas['merchant_name'] = " ";
         $datas['merchantid'] = $data['customerNo'];

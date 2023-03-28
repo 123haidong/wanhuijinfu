@@ -44,6 +44,7 @@ class Finance extends FinanceBase
     {
         $month = date("Y_m");
         $result = Db::name('deal_flow')->insert(['partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'order_id' => $data['order_id'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => time()]);
+
         $insert = [];
         if ($pos['affiliation'] == 1070) {
             $count_month = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->count();
