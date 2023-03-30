@@ -680,7 +680,7 @@ class Finance extends FinanceBase
             $settlement_ratio = $this->get_settlement_ratio($values, $settlement, $data, $partner, $pos);
             $their_earnings = $this->get_fenrun($data['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
 
-            if ($their_earnings >= 0) {//如果分润大于等于0，跳出分润循环
+            if ($their_earnings > 0) {//如果分润大于等于0，跳出分润循环
                 $id_fenrun = $values;//将当前用户的id作为此交易的直属。
                 break;
             } else {
@@ -693,6 +693,7 @@ class Finance extends FinanceBase
             //查看数据是否需要优化
             $switch = $this->optimizing($id_fenrun,$pos['receive_type']);
         }
+
 
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
