@@ -1529,16 +1529,16 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $business = new GetDataBusiness();
-        try {
-            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
-            $datas = json_decode($datas, true);
-            Log::record($datas);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result['code'] = "0003";
-            $result['msg'] = "false";
-            return json($result);
-        }
+//        try {
+//            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
+//            $datas = json_decode($datas, true);
+//            Log::record($datas);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result['code'] = "0003";
+//            $result['msg'] = "false";
+//            return json($result);
+//        }
         var_dump(5555);
         die;
 
