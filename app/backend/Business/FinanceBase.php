@@ -469,10 +469,10 @@ class FinanceBase
         return $result;
     }
 
-    public function get_switch($id)
+    public function get_switch($id,$receive_type)
     {
-        $result = Db::name('partner')->where('id', $id)->field('switch_fenrun,switch_card')->find();
-        return $result;
+        $cost = Db::name('settlement_cost')->where(['user_id'=>$id,'receive_type'=>$receive_type])->field('switch_fenrun,optimize_share_price,switch_card')->find();
+        return $cost;
     }
 
     public function get_rules($id)
@@ -815,10 +815,10 @@ class FinanceBase
      * @return int
      * 数据优化
      */
-    public function optimizing($id)
+    public function optimizing($id,$receive_type)
     {
         //查询一级代理的优化状态
-        $switch = $this->get_switch($id);
+        $switch = $this->get_switch($id,$receive_type);
         $type_fenrun = 2;
         if ($switch['switch_fenrun'] == 1) {//分润优化开关开启
             $type_fenrun = 1;

@@ -100,7 +100,7 @@ class Finance extends BaseController
             /**
              * 4.0查询用户表
              */
-            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,switch_card,switch_fenrun,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
+            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
             if (!$partner) {
                 continue;
             }
@@ -112,12 +112,12 @@ class Finance extends BaseController
             if (!$hierarchy) {
                 continue;
             }
-
+            $cost = Db::name('settlement_cost')->where(['user_id'=>$pos['partner_id'],'receive_type'=>$pos['receive_type']])->field('switch_fenrun,optimize_share_price,switch_card')->find();
 
             /**
              * 5.0判定卡类型优化
              */
-            $data = $business->optimizeCard($partner, $pos, $data);//1.优化了卡类型 2： 未做任何优化
+            $data = $business->optimizeCard($partner, $pos, $data,$cost);//1.优化了卡类型 2： 未做任何优化
 
 
             /**
@@ -168,7 +168,7 @@ class Finance extends BaseController
                 /**
                  * 15.0操作用户分润
                  */
-                $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
+                $business->operationFenRunOne($pos, $data, $hierarchy, $partner,$cost);
                 //标记导入成功
                 Db::name("excel")->where('rrn',$data['rrn'])->update(['state_id'=>1]);
             }

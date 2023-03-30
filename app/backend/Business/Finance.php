@@ -19,11 +19,11 @@ class Finance extends FinanceBase
      * @return int
      * @throws \think\Exception
      */
-    public function optimizeCard($partner, $pos, $data)
+    public function optimizeCard($partner, $pos, $data,$cost)
     {
         //如果优化得次数大于0、这笔交易是信用卡、交易金额大于等于优化金额、优化数据开启状态,用户的注册时间大于一个月
         $data['optimize_card'] = 2;
-        if (intval($pos['optimize_number']) > 0 && $data['card_type'] == 1 && intval($data['amount']) >= intval($pos['optimize_amount']) && intval($partner['switch_card']) == 1) {
+        if (intval($pos['optimize_number']) > 0 && $data['card_type'] == 1 && intval($data['amount']) >= intval($pos['optimize_amount']) && intval($cost['switch_card']) == 1) {
             $data['optimize_card'] = 1;
             $data['card_type'] = 0;//信用卡转成借记卡
             Db::name('pos')->where('id', $pos['id'])->Dec('optimize_number')->update();//优化次数减一
@@ -691,7 +691,7 @@ class Finance extends FinanceBase
         $type_fenrun = 2;
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
             //查看数据是否需要优化
-            $type_fenrun = $this->optimizing($id_fenrun);
+            $type_fenrun = $this->optimizing($id_fenrun,$pos['receive_type']);
         }
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
@@ -735,7 +735,7 @@ class Finance extends FinanceBase
                         //查看数据是否需要优化
                         $type_fenrun = 2;
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
-                            $type_fenrun = $this->optimizing($value);
+                            $type_fenrun = $this->optimizing($value,$pos['receive_type']);
                         }
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
                     }
