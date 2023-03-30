@@ -1539,6 +1539,7 @@ class GetData extends Finance
             $result['msg'] = "false";
             return json($result);
         }
+        var_dump(5555);
         die;
 
 
