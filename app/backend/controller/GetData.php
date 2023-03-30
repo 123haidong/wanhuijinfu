@@ -1528,6 +1528,7 @@ class GetData extends Finance
         Log::record('getWonWooData');
         $data = file_get_contents('php://input');
         Log::record($data);
+        var_dump($data);
 //        $business = new GetDataBusiness();
 //        try {
 //            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
