@@ -1520,31 +1520,28 @@ class GetData extends Finance
 
 
     /**
-     *亿远商服数据通知
+     *元宇客服数据通知
      * @return bool|\think\response\Json
      */
-    public function getWonWooData()
+    public function getWonData()
     {
-        Log::record('getWonWooData');
+        Log::record('getWonData');
         Log::record('接收数据');
         $data = file_get_contents('php://input');
         Log::record($data);
         var_dump($data);
-//        $business = new GetDataBusiness();
-//        try {
-//            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
-//            $datas = json_decode($datas, true);
-//            Log::record($datas);
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
-//            $result['code'] = "0003";
-//            $result['msg'] = "false";
-//            return json($result);
-//        }
-        var_dump(5555);
-        die;
-
-
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
+            $datas = json_decode($datas, true);
+            Log::record($datas);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = "0003";
+            $result['msg'] = "false";
+            return json($result);
+        }
+        
         try {
             //这里处理用户逻辑
             $lib = new GetDataLib();
