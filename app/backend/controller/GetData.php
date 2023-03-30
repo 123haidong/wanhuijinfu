@@ -1526,6 +1526,7 @@ class GetData extends Finance
     public function getWonWooData()
     {
         Log::record('getWonWooData');
+        Log::record('接收数据');
         $data = file_get_contents('php://input');
         Log::record($data);
         var_dump($data);
