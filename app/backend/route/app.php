@@ -210,7 +210,7 @@ Route::post('getYiyuanData', 'backend/GetData/getYiyuanData');
 /**
  * 元宇客
  */
-Route::post('getWonData', 'backend/GetData/getWonData');
+Route::post('getWonWooData', 'backend/GetData/getWonData');
 
 
 

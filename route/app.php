@@ -18,7 +18,3 @@ Route::get('hello/:name', 'index/hello');
 
 Route::post('backend/index', 'backend/Index/index');
 
-/**
- * 元宇客
- */
-Route::post('getWonWooData', 'backend/GetData/getWonWooData');
