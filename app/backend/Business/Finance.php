@@ -688,15 +688,16 @@ class Finance extends FinanceBase
             }
         }
 
-        $type_fenrun = 2;
+        $switch = ['type_fenrun'=>2,'optimize_share_price'=>0];
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
             //查看数据是否需要优化
-            $type_fenrun = $this->optimizing($id_fenrun,$pos['receive_type']);
+            $switch = $this->optimizing($id_fenrun,$pos['receive_type']);
         }
+
         //3.操作用户自己分润的金额
         if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
             //根据用户的等级得到层级和层级分润参数
-            if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun) === false) {
+            if ($this->operation_amount($id_fenrun, $their_earnings, $pos, $data, $switch) === false) {
                 return false;
             }
         }
@@ -733,11 +734,11 @@ class Finance extends FinanceBase
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
                         //查看数据是否需要优化
-                        $type_fenrun = 2;
+                        $switch = ['type_fenrun'=>2,'optimize_share_price'=>0];
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
-                            $type_fenrun = $this->optimizing($value,$pos['receive_type']);
+                            $switch = $this->optimizing($value,$pos['receive_type']);
                         }
-                        $this->operation_amount($value, $superior_earnings, $pos, $data, $type_fenrun); //操作用户上级金额
+                        $this->operation_amount($value, $superior_earnings, $pos, $data, $switch); //操作用户上级金额
                     }
                 }
 

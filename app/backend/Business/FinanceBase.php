@@ -817,13 +817,8 @@ class FinanceBase
      */
     public function optimizing($id,$receive_type)
     {
-        //查询一级代理的优化状态
         $switch = $this->get_switch($id,$receive_type);
-        $type_fenrun = 2;
-        if ($switch['switch_fenrun'] == 1) {//分润优化开关开启
-            $type_fenrun = 1;
-        }
-        return $type_fenrun;
+        return $switch;
     }
 
 
@@ -835,17 +830,11 @@ class FinanceBase
      * @return false|void
      * @throws \think\exception\PDOException
      */
-    public function operation_amount($id_fenrun, $their_earnings, $pos, $data, $type_fenrun)
+    public function operation_amount($id_fenrun, $their_earnings, $pos, $data,$switch)
     {
         $incomes = $their_earnings;
-        if ($type_fenrun == 1) {//需要优化，
-            $rules = $this->get_rules($pos['affiliation']);
-            if (!$rules) {
-                $optimize_share_price = 0.1;
-            } else {
-                $optimize_share_price = $rules['optimize_share_price'];
-            }
-            $incomes = $their_earnings - $optimize_share_price;
+        if ($switch['switch_fenrun'] == 1) {//需要优化，
+            $incomes = $their_earnings - $switch['optimize_share_price'];
         }
         $month = date("Ym", time());
         $date = date('Ymd');
@@ -861,6 +850,7 @@ class FinanceBase
         $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
         $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
         //任意一个表写入失败都会抛出异常：
+
 //            if (in_array(0, $re)) {
 //                Db::rollback();
 //                return false;
