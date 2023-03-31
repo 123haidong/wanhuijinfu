@@ -1222,6 +1222,7 @@ class GetData
         }
         $datas['order_id'] = $data['posSn'].strtotime($data['createTime']);
         $datas['rrn'] = $data['posSn'].strtotime($data['createTime']);
+
         $datas['pos_sn'] = $data['posSn'];
         $datas['merchant_name'] = " ";
         $datas['merchantid'] = $data['customerNo'];
