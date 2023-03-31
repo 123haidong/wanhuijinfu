@@ -638,7 +638,7 @@ class GetData extends Finance
         //根据订单号获取基础信息
         $deal = Db::name('lacara_deal')->where(['rrn' => $data['orderNo']])->find();
         $result = "200";
-        if ($deal){
+        if ($deal) {
             $deal['service_charge_fee'] = $data['fee'];
             $deal_data[0] = $deal;
             //这里处理用户逻辑
@@ -648,7 +648,7 @@ class GetData extends Finance
                 // 这里需要加控制，
                 $result = "交易异常";
             }
-        }else{
+        } else {
             $result = "暂未接收到交易信息推送~~~";
         }
         return $result;
@@ -678,7 +678,7 @@ class GetData extends Finance
         //根据订单号获取基础信息
         $deal = Db::name('lacara_deal')->where(['rrn' => $data['oldSeqNo']])->find();
         $result = "200";
-        if ($deal){
+        if ($deal) {
             $deal['service_charge_fee'] = $deal['amount'] - $data['tranAmt'];
             $deal_data[0] = $deal;
             //这里处理用户逻辑
@@ -688,14 +688,12 @@ class GetData extends Finance
                 // 这里需要加控制，
                 $result = "交易异常";
             }
-        }else{
+        } else {
             $result = "暂未接收到交易信息推送~~~";
         }
         return $result;
 
     }
-
-
 
 
     /**
@@ -1059,7 +1057,7 @@ class GetData extends Finance
 //        $data = json_decode($data, true);
         Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
-        if ($wait_data['payType'] == 3){
+        if ($wait_data['payType'] == 3) {
             try {
                 if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
                     // 这里需要加控制，
@@ -1076,7 +1074,7 @@ class GetData extends Finance
                 // 这里需要加控制，
                 $result['code'] = "000002";
             }
-        }else{
+        } else {
             $result['code'] = "000000";
         }
 
@@ -1321,6 +1319,7 @@ class GetData extends Finance
                 $result['msg'] = "false";
                 return json_encode($result);
             }
+
             if (isset($datas['customerName'])) {
                 //1.SN表记录商户名和商户编号
                 Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
@@ -1518,7 +1517,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      *元宇客服数据通知
      * @return bool|\think\response\Json
@@ -1529,10 +1527,11 @@ class GetData extends Finance
         Log::record('接收数据');
         $data = file_get_contents('php://input');
         Log::record($data);
-        var_dump($data);
+        $data = json_decode($data, true);
+
         $business = new GetDataBusiness();
         try {
-            $datas = $business->decrypt('MRNwEAGjvj2kAm8QnVHaTslH',$data);
+            $datas = $business->decryptWon($data['data'], 'MRNwEAGjvj2kAm8QnVHaTslH');
             $datas = json_decode($datas, true);
             Log::record($datas);
         } catch (\Exception $e) {
@@ -1541,11 +1540,11 @@ class GetData extends Finance
             $result['msg'] = "false";
             return json($result);
         }
-        
+
         try {
             //这里处理用户逻辑
             $lib = new GetDataLib();
-            $datas = $lib->dataYiyuan($datas['data']);
+            $datas = $lib->dataWon($datas['data']);
             $this->uploadflashdata($datas);
             $result['code'] = "0000";
             $result['msg'] = "success";
