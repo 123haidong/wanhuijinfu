@@ -353,6 +353,21 @@ rTI/kZaVLC7q
         return $ret;
     }
 
+    /**
+     * 元宇客
+     * @param $data
+     * @param $des_key
+     * @return string|null
+     */
+    public function decryptWon($data, $des_key)
+    {
+        $ret = openssl_decrypt($data, 'DES-EDE3', $des_key, 0);
+        if (false === $ret) {
+            return null;
+        }
+        return $ret;
+    }
+
     function des_decrypt($str, $key)
     {
         $str = mcrypt_decrypt(MCRYPT_DES, $key, $str, MCRYPT_MODE_ECB);
@@ -407,7 +422,6 @@ rTI/kZaVLC7q
     }
 
 
-
     /**
      * RSA 私钥解密
      * @param $str
@@ -433,7 +447,6 @@ rTI/kZaVLC7q
             return false;
         }
     }
-
 
 
     /**
@@ -559,7 +572,7 @@ rTI/kZaVLC7q
      * @param $length
      * @return mixed
      */
-    public function rsaDecrypt($str = '',$config,$length)
+    public function rsaDecrypt($str = '', $config, $length)
     {
         $decrypted = '';
         $key = $this->getPublicKey($config);
@@ -573,7 +586,6 @@ rTI/kZaVLC7q
     }
 
 
-
     /**
      * RSA（私钥加密）
      * @param $str
@@ -581,19 +593,15 @@ rTI/kZaVLC7q
      * @param $length
      * @return mixed
      */
-    public function rsaPrivateEncrypt($str = '',$lacara_config_saas)
+    public function rsaPrivateEncrypt($str = '', $lacara_config_saas)
     {
 
         $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($this->$lacara_config_saas['private_key'], 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
-        $pkey=openssl_pkey_get_private($privateKey);//$privateKey为私钥字符串
+        $pkey = openssl_pkey_get_private($privateKey);//$privateKey为私钥字符串
         openssl_private_encrypt($str, $encryptedData, $pkey);
         $encryptedData = base64_encode($encryptedData);
         return $encryptedData;
     }
-
-
-
-
 
 
     /**
@@ -664,7 +672,9 @@ rTI/kZaVLC7q
     {
         return 'AES-128-ECB';
     }
+
     private $secretKey = 'cnzx6d4qAvg13GsQ';
+
 //密钥 16位长度，超出部分不参与加密
     private function getSk()
     {
@@ -679,7 +689,8 @@ rTI/kZaVLC7q
      * @param string $type 解密类型，支持base64_decode、hex2bin等
      * @return bool|string
      */
-    public  function ssl_decrypt($str, $key, $type='base64_decode') {
+    public function ssl_decrypt($str, $key, $type = 'base64_decode')
+    {
         $decrypt = call_user_func($type, $str);
 
         return openssl_decrypt($decrypt, 'aes-128-ecb', $key, OPENSSL_RAW_DATA);
@@ -692,7 +703,8 @@ rTI/kZaVLC7q
      * @return string
      * @throws \Exception
      */
-    public function AESDecrypt($cipherText, $key) {
+    public function AESDecrypt($cipherText, $key)
+    {
         $result = openssl_decrypt(base64_decode($cipherText), 'AES-128-ECB', $key, 1);
         if (!$result) {
             throw new \Exception('报文解密错误', 2003);
@@ -707,7 +719,8 @@ rTI/kZaVLC7q
      * @return string
      * @throws \Exception
      */
-    public function  AESEncrypt($plainText, $key) {
+    public function AESEncrypt($plainText, $key)
+    {
         try {
             $result = openssl_encrypt($plainText, 'AES-128-ECB', $key, 1);
 
@@ -721,8 +734,6 @@ rTI/kZaVLC7q
             throw $e;
         }
     }
-
-
 
 
 }

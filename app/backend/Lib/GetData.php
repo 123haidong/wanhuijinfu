@@ -1066,6 +1066,65 @@ class GetData
     }
 
     /**
+     * 元宇客
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataWon($data)
+    {
+        $brush = [];
+        $brush['order_id'] = $data['agentOrderId'];
+        $brush['rrn'] = $data['agentOrderId'];
+        $brush['merchantid'] = $data['memberNo'];
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['finishDate']));
+        $brush['amount'] = $data['orderAmount'];
+        $brush['service_charge_fee'] = round((float)$data['transAmt'] * $data['transRate'] / 100, 2);
+        if ($data['posTradeType'] == 100 || $data['posTradeType'] == 104) {//
+            $brush['fee_type'] = "B";
+        } elseif ($data['transType'] == 101 || $data['transType'] == 102) {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['transType'] == 103) {//云闪付
+            if ($data['orderAmt'] <= 1000) {
+                $brush['fee_type'] = "YM";
+            } else {
+                $brush['fee_type'] = "B";
+            }
+        } elseif ($data['transType'] == 105) {
+            if ($data['orderAmt'] <= 1000) {
+                $brush['fee_type'] = "Q";
+            } else {
+                $brush['fee_type'] = "B";
+            }
+        }
+
+
+        if ($data['cardKind'] == 1) {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['psamId'];
+        $brush['merchant_name'] = $data['merchantName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        if ($data["isTaffic"] == '01') {
+            $brush['category'] = 3;
+        }
+
+        if ($data["isDeposit"] == '01') {
+            $brush['category'] = 2;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+
+    }
+
+
+
+    /**
      * 亿远商服数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

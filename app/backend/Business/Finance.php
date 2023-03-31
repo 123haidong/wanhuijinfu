@@ -688,7 +688,7 @@ class Finance extends FinanceBase
             }
         }
 
-        $switch = ['type_fenrun'=>2,'optimize_share_price'=>0];
+        $switch = ['switch_fenrun'=>2,'optimize_share_price'=>0];
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
             //查看数据是否需要优化
             $switch = $this->optimizing($id_fenrun,$pos['receive_type']);
