@@ -1621,6 +1621,7 @@ class GetData extends Finance
         Log::record($data_json_two);
 //        $business = new GetDataBusiness();
         $datas = json_decode($data_json_two[1], true);
+
         $extSeqId = $datas['extSeqId'];
         $datas = json_decode($datas['orderDataList'], true);
 
