@@ -1115,7 +1115,7 @@ class GetData
             $brush['category'] = 3;
         }
 
-        if ($data["singleFee"] > 0) {
+        if ($data["reasServeFee"] > 0) {
             $brush['category'] = 2;
         }
         $brush['traceno'] = "";
