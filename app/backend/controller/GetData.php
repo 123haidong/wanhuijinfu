@@ -1516,6 +1516,7 @@ class GetData extends Finance
         return json($result);
     }
 
+    private $won_key = 'MRNwEAGjvj2kAm8QnVHaTslH';
 
     /**
      *元宇客服数据通知
@@ -1531,7 +1532,7 @@ class GetData extends Finance
 
         $business = new GetDataBusiness();
         try {
-            $datas = $business->decryptWon($data['data'], 'MRNwEAGjvj2kAm8QnVHaTslH');
+            $datas = $business->decryptWon($data['data'], $this->won_key);
             $datas = json_decode($datas, true);
             Log::record($datas);
         } catch (\Exception $e) {

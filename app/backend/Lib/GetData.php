@@ -1078,42 +1078,44 @@ class GetData
         $brush['merchantid'] = $data['memberNo'];
         $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['finishDate']));
         $brush['amount'] = $data['orderAmount'];
-        $brush['service_charge_fee'] = round((float)$data['transAmt'] * $data['transRate'] / 100, 2);
-        if ($data['posTradeType'] == 100 || $data['posTradeType'] == 104) {//
+        $brush['service_charge_fee'] = $data['orderAmount'] * $data['memberFeeRate'];
+        if ($data['posTradeType'] == 'POS_DEBIT' || $data['posTradeType'] == 'POS_CREDIT') {//
             $brush['fee_type'] = "B";
-        } elseif ($data['transType'] == 101 || $data['transType'] == 102) {//扫码
+        } elseif ($data['posTradeType'] == 'WXPAY' || $data['posTradeType'] == 'ALIPAY') {//扫码
             $brush['fee_type'] = "Q";
-        } elseif ($data['transType'] == 103) {//云闪付
-            if ($data['orderAmt'] <= 1000) {
+        } elseif ($data['posTradeType'] == 'POS_FLASH') {//云闪付
+            if ($brush['amount'] <= 1000) {
                 $brush['fee_type'] = "YM";
             } else {
                 $brush['fee_type'] = "B";
             }
-        } elseif ($data['transType'] == 105) {
-            if ($data['orderAmt'] <= 1000) {
+        } elseif ($data['posTradeType'] == 'UNIONPAY') {
+            if ($brush['amount'] <= 1000) {
                 $brush['fee_type'] = "Q";
             } else {
                 $brush['fee_type'] = "B";
             }
+        }elseif ($data['posTradeType'] == 'VIP'){
+            $brush['fee_type'] = "T";
         }
 
 
-        if ($data['cardKind'] == 1) {
+        if ($data['posTradeType'] == 'POS_DEBIT') {
             $brush['card_type'] = 0;
         } else {
             $brush['card_type'] = 1;
         }
 
         $brush['status'] = "success";;
-        $brush['pos_sn'] = $data['psamId'];
-        $brush['merchant_name'] = $data['merchantName'];
+        $brush['pos_sn'] = $data['tusn'];
+        $brush['merchant_name'] = $data['realName'];
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
-        if ($data["isTaffic"] == '01') {
+        if ($data["simFee"] > 0) {
             $brush['category'] = 3;
         }
 
-        if ($data["isDeposit"] == '01') {
+        if ($data["singleFee"] > 0) {
             $brush['category'] = 2;
         }
         $brush['traceno'] = "";
