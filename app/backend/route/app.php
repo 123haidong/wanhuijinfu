@@ -213,6 +213,12 @@ Route::post('getYiyuanData', 'backend/GetData/getYiyuanData');
 Route::post('getWonWooData', 'backend/GetData/getWonData');
 
 
+/**
+ * 金小宝
+ */
+Route::post('getKimboData', 'backend/GetData/getKimboData');
+
+
 
 
 

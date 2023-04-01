@@ -1352,6 +1352,73 @@ class GetData extends Finance
     }
 
 
+
+
+    /**
+     *用户交易通知（金控）
+     * @return bool|\think\response\Json
+     */
+    public function getKimboData()
+    {
+        Log::record('getKimboData');
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        $business = new GetDataBusiness();
+        Log::record($data);
+        //获取header信息
+        foreach ($_SERVER as $name => $value) {
+            if (substr($name, 0, 5) == 'HTTP_') {
+                $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
+            }
+        }
+        $data = json_decode($data, true);
+        $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
+        //验签操作
+        $checkSign = $business->verify($data['param'], $xsign);
+        if ($checkSign) {
+            try {
+                $datas = $business->encryptedByPrivateKey($data['param']);
+                $datas = json_decode($datas, true);
+
+            } catch (\Exception $e) {
+                //这里需要加控制，
+                $result['code'] = "0001";
+                $result['msg'] = "false";
+                return json_encode($result);
+            }
+
+            if (isset($datas['customerName'])) {
+                //1.SN表记录商户名和商户编号
+                Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
+                $result['code'] = "0000";
+                $result = "success";
+            } else {
+                try {
+                    //这里处理用户逻辑
+                    $lib = new GetDataLib();
+                    $datas = $lib->dataAllTime($datas);
+
+                    $this->uploadflashdata($datas);
+                    $result['code'] = "0000";
+                    $result = "success";
+                } catch (\Exception $e) {
+                    //抓取到错误信息，直接返回
+                    // 这里需要加控制，
+                    $result['code'] = "0002";
+                    $result['msg'] = "false";
+                }
+            }
+
+        } else {
+            $result['code'] = "0002";
+            $result['msg'] = "false";
+        }
+
+        $rs = $business->encrypt(json_encode($result));
+        return $rs;
+    }
+
+
     /**
      *易收呗数据通知
      * @return bool|\think\response\Json
