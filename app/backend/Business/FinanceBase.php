@@ -840,6 +840,7 @@ class FinanceBase
         $date = date('Ymd');
         $months = date("Y_m", time());
         $month_date = date("Ymd", time());
+        $data['rrn'] = $pos['pos_sn'].strtotime($data['tran_time']).$id_fenrun;
 
         //启动事务
 //        Db::startTrans();

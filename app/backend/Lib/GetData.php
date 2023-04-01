@@ -94,15 +94,15 @@ class GetData
         $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         $datas['card_type'] = 1;
-        switch ($data['cardType']) {
-            case 1:
-                $datas['card_type'] = 0;
-                break;
-            case 0 || 2 || 3 || 4 || 5 || 6:
-                $datas['card_type'] = 1;
-                break;
-        }
-
+//        switch ($data['cardType']) {
+//            case 1:
+//                $datas['card_type'] = 0;
+//                break;
+//            case 0 || 2 || 3 || 4 || 5 || 6:
+//                $datas['card_type'] = 1;
+//                break;
+//        }
+//        $datas['card_type'] = 1;
         $datas['order_id'] = $data['orderId'];
         $datas['rrn'] = $data['orderId'];
         if (isset($data['posCode'])) {
