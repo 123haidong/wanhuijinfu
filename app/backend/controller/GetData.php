@@ -1612,7 +1612,7 @@ class GetData extends Finance
         try {
             //这里处理用户逻辑
             $lib = new GetDataLib();
-            $datas = $lib->dataWon($datas['data']);
+            $datas = $lib->dataWon($datas);
             $this->uploadflashdata($datas);
             $result['code'] = "0000";
             $result['msg'] = "success";
