@@ -201,11 +201,12 @@ class Finance extends BaseController
             $insert['add_time'] = date("Y-m-d H:i:s");
             $insert['pos_sn'] = $pos['pos_sn'];
             $insert['goods_id'] = $pos['goods_id'];
+
             /**
              * 18.0 流量卡代扣(乐榕付)
              */
             if ($pos['receive_type'] == 18) {
-                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06'|| $pos['traffic_code'] == 'Y07') {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06'|| $pos['traffic_code'] == 'Y07'|| $pos['traffic_code'] == 'Y08') {
                     $array_traffic = array(
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
@@ -216,8 +217,8 @@ class Finance extends BaseController
                         "Y07" => ['day' => 1, 'money' => 48],
                         "Y08" => ['day' => 30, 'money' => 60],
                     );
-                    if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
 
+                    if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;
                         $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                         $data['merchantId'] = $pos['customer_no'];
