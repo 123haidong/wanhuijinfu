@@ -313,11 +313,10 @@ class GetData
     {
         $brush = [];
         //Epay 数据转为乐刷数据
-        $brush['order_id'] = $data['orderNo'];
-        $brush['rrn'] = $data['orderNo'];
+        $brush['order_id'] = $data['posSn'].$data['transTime'];
+        $brush['rrn'] = $data['posSn'].$data['transTime'];
         $brush['merchantid'] = $data['customerNo'];
         $time = str_split($data['transTime'], 10);
-
         $brush['tran_time'] = date('Y-m-d H:i:s', $time[0]);
         $brush['amount'] = $data['amount'];
         $brush['service_charge_fee'] = round((float)$data['amount'] * $data['rate'], 2);
