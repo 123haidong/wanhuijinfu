@@ -1383,14 +1383,14 @@ class GetData extends Finance
             } catch (\Exception $e) {
                 //这里需要加控制，
                 $result['code'] = 200;
-                $result = "成功";
+                $result['msg'] = "成功";
             }
 
             if (isset($datas['merchantName'])) {
                 //1.SN表记录商户名和商户编号
                 Db::name('pos')->where(['pos_sn' => $datas['terminalSn']])->update(['customer_no' => $datas['merchantCode'], 'merchants_name' => $datas['merchantName'], 'update_time' => time()]);
-                $result['code'] = "0000";
-                $result = "success";
+                $result['code'] = 200;
+                $result['msg'] = "成功";
             } else {
                 try {
                     //这里处理用户逻辑
@@ -1398,12 +1398,12 @@ class GetData extends Finance
                     $datas = $lib->dataKimbo($datas);
                     $this->uploadflashdata($datas);
                     $result['code'] = 200;
-                    $result = "成功";
+                    $result['msg']= "成功";
                 } catch (\Exception $e) {
                     //抓取到错误信息，直接返回
                     // 这里需要加控制，
                     $result['code'] = 200;
-                    $result = "成功";
+                    $result['msg'] = "成功";
                 }
             }
 
