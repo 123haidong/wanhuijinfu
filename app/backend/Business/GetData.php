@@ -60,6 +60,11 @@ rTI/kZaVLC7q
         'public_key' => 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCagYrzxXSnUP+plDQdxhr9cbSoqetkmGn4NP2sY6VXQWITXloaTwdpmunZ4NmhJlWJBtL1Q1ehKlLVNPCLhyXS2X55MZ5ZCiV5eS+U83D1zcYcMaziDnOGbDMxP58s5hyDhL8+OJnkULjl55uYvvm/sLJrbDvo2Halme4UOemB+wIDAQAB',
     ];
 
+
+    private $jin_config = [
+        'private_key' => 'MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQCVX/vAq91rURp6WzONPqZCJ3tnYa/cmEamx5ZkadQXBH52h/nZBMIri1NW2ZZnrTGmpueL8vlsAuFSMywhB4KlKP9R8a68Tz1qShABOIeGDOFtiAcqxnm+mos9/jMc4La7SB2z5Ge+vbliomqHTAh3+q/bbL+2R/iv9vV9w7cDokXtIli0h9nCg5D7DSosmYuxCeWCUjeSouiJnRM1/r8H5a2NONrZxzUsSAgNEY3dSt2VvHh9Ktzj4sadFVKUqGnISJazpyXRgZzgtFM2cbptkxmzr0sLVuu2O3Zi4KOILDcSfGwTpoRdErx3Cmblr+44XDeXukwc07GhhdGxvQUhAgMBAAECggEBAIGXURlZwXHuXfNTFklu1dzE1hndtS3DamAc/cvFyHvjqTd6RndR2obejAHoKcVui4nSeUWAGYXshcDDpoBNPLm+9KsJ6xdyA40oDfSRL3pLyHM3NUiWAl8rQqwY0g02ozGdoi9EdAEWJjR9RcB1ZU95zIGoOjaRAB7hOR/P4QIjvTzOAjMdO3twCFz8lN+Bt0UgNf0+uNAOzMI4K+iTsa1C9f+EUFSoR70pp1ZTjV+W6ktx4sGkYnQyj68oG5uW4PZAhh9h5NU7CcMcXaR4b1nof5X0mgI3GSPKG+8NdjtaXQi6fWV9uPjis4ZXlSV7y1I57WfVHYbrRGoqGdQ0aMECgYEA0XdZ8wRyKhGwJpHnsp1YHs18/MlPnjGiG7cyFInKewFvLq9tipDASwiH6QDpC2uM1IfS+thSdLuxIu9wus1GodMkJ5/X8+XNzj3YiJyC/OmbsltjFBEoU0eYOMk95tgbA+QRePgB5xhuQmj4LEF9jXQT29EmRzirmGpVY9w+HRkCgYEAto8nRj3c3JwA/JJSerl2zcQRDZnPGDGI5hFIUf9c8ePxk00aq9lFiK9eEnMT0mGoc2b/ieuAuENnD/X0VEKmXZSTEp5UVWsFVHR7Y5Rs9wCOcpg8uep+pzk1p6pVcgloeHmJF+4BQZSb2RyvmDZpeewXxNfaHy1D2b3W3o7KoUkCgYEAg1iKz8ce62BSC618E1V0t0P1NvHo+fJ3i1eRkK1iiUU5+ZVJZBUmbyZ3StUmTOHw2igdVOwmsEotZhGsp4Ym3zxttGcX3DlilwvS5r71qC+4UNvbQe8MUURYoGsYZNNoBUWS6z7guo9oPD5kOCQM3ZFHDpSUox5XA2jSCJ9HV6kCgYAWQcGyCJzCsKpWIKi5mZ7oWz0RAW2EL5XXJshAZve37ehn4wCbbvPRREAd07XY8lsNJsOE1xdsX5tTENNm6nFJ+3Eq1e7GMzQFJeZdL51RR9oWEoVkzTf/vzPRayzbqFX6SibyqeuxSSLvB1ZJImkdmjETqJVJM8WP6Fsn6xS9MQKBgF4vW3ToPANxiVhijd/9WWaGyc8dyZD5MUjPRpKGHcnAGUKKBfS3iTyk2grRbtf8/45XUImOc6IKyR+IlEG5Lv/NlsDU1/jxMuyLnXXos75YxpW6TCHJe/ymKvH1o97HgEYLiHLWSUoyj1GcU6K75Z3Pv+NoMRK6HTfBpcrCXfxs',
+    ];
+
     /**
      * 　　　　 * UTF-8编码 GBK编码相互转换/（支持数组）
      * 　　　　* @param array $str 字符串，支持数组传递
@@ -587,6 +592,29 @@ rTI/kZaVLC7q
 
 
     /**
+     * 私钥解密（金小宝）
+     * @param $content
+     * @param $publicKey
+     * @return string
+     */
+
+    public function decryptJin($content)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($this->jin_config['private_key'], 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
+
+        $content = base64_decode($content);
+        $decrypt='';
+        foreach (str_split($content,256) as $item){
+            $temp='';
+            openssl_private_decrypt($item,$temp,$privateKey);
+            $decrypt.=$temp;
+        }
+        return $decrypt;
+    }
+
+    /**
      * RSA（私钥加密）
      * @param $str
      * @param $config
@@ -596,7 +624,7 @@ rTI/kZaVLC7q
     public function rsaPrivateEncrypt($str = '', $lacara_config_saas)
     {
 
-        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($this->$lacara_config_saas['private_key'], 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($this->lacara_config_saas['private_key'], 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
         $pkey = openssl_pkey_get_private($privateKey);//$privateKey为私钥字符串
         openssl_private_encrypt($str, $encryptedData, $pkey);
         $encryptedData = base64_encode($encryptedData);
