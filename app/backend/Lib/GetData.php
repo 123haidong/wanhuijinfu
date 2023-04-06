@@ -313,8 +313,8 @@ class GetData
     {
         $brush = [];
         //Epay 数据转为乐刷数据
-        $brush['order_id'] = $data['posSn'].$data['transTime'];
-        $brush['rrn'] = $data['posSn'].$data['transTime'];
+        $brush['order_id'] = $data['posSn'] . $data['transTime'];
+        $brush['rrn'] = $data['posSn'] . $data['transTime'];
         $brush['merchantid'] = $data['customerNo'];
         $time = str_split($data['transTime'], 10);
         $brush['tran_time'] = date('Y-m-d H:i:s', $time[0]);
@@ -1094,7 +1094,7 @@ class GetData
             } else {
                 $brush['fee_type'] = "B";
             }
-        }elseif ($data['posTradeType'] == 'VIP'){
+        } elseif ($data['posTradeType'] == 'VIP') {
             $brush['fee_type'] = "T";
         }
 
@@ -1122,7 +1122,6 @@ class GetData
         return $datas;
 
     }
-
 
 
     /**
@@ -1221,8 +1220,8 @@ class GetData
         if ($data['settleMethod'] == "E") {
             $datas['fee_type'] = "T";
         }
-        $datas['order_id'] = $data['posSn'].strtotime($data['createTime']);
-        $datas['rrn'] = $data['posSn'].strtotime($data['createTime']);
+        $datas['order_id'] = $data['posSn'] . strtotime($data['createTime']);
+        $datas['rrn'] = $data['posSn'] . strtotime($data['createTime']);
 
         $datas['pos_sn'] = $data['posSn'];
         $datas['merchant_name'] = " ";
@@ -1230,6 +1229,56 @@ class GetData
         $datas['category'] = 1;
         if ($data['terminalDataFlowFee'] >= 36) {
             $datas['category'] = 3;
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
+     * 金小宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataKimbo($data)
+    {
+
+        $datas = [];
+        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['gmtCreate']));
+        $datas['amount'] = $data['amount']/100;
+        $datas['service_charge_fee'] = $data['tradeFee']/100;
+        if ($data['cardType'] == 0) {
+            $datas['card_type'] = 0;//（畅捷）0：借记卡
+        } else {//2.
+            $datas['card_type'] = 1;//（畅捷）1：信用卡
+        }
+        if ($data['productType'] == 5 || $data['productType'] == 6) {
+            $datas['fee_type'] = "Q";
+        } elseif ($data['productType'] == 7) {
+            if ($datas['amount'] <= 1000) {
+                $datas['fee_type'] = "Q";
+            } else {
+                $datas['fee_type'] = "B";
+            }
+        } else {
+            $datas['fee_type'] = "B";
+        }
+
+        $datas['order_id'] = $data['orderId'];
+        $datas['rrn'] = $data['orderId'];
+
+        $datas['pos_sn'] = $data['terminalSn'];
+        $datas['merchant_name'] = " ";
+        $datas['merchantid'] = $data['merchantCode'];
+        if ($data['serviceType'] == 1) {
+            $datas['category'] = 2;
+        }elseif($data['serviceType'] == 2){
+            $datas['category'] = 3;
+        }else{
+            $datas['category'] = 1;
         }
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";

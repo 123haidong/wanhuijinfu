@@ -1397,15 +1397,14 @@ class GetData extends Finance
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
                     $datas = $lib->dataKimbo($datas);
-
                     $this->uploadflashdata($datas);
-                    $result['code'] = "0000";
-                    $result = "success";
+                    $result['code'] = 200;
+                    $result = "成功";
                 } catch (\Exception $e) {
                     //抓取到错误信息，直接返回
                     // 这里需要加控制，
-                    $result['code'] = "0002";
-                    $result['msg'] = "false";
+                    $result['code'] = 500;
+                    $result['msg'] = "服务器内部错误";
                 }
             }
 
