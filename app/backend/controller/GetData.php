@@ -1382,9 +1382,8 @@ class GetData extends Finance
 
             } catch (\Exception $e) {
                 //这里需要加控制，
-                $result['code'] = 500;
-                $result['msg'] = "数据解密失败~~~";
-                return json_encode($result);
+                $result['code'] = 200;
+                $result = "成功";
             }
 
             if (isset($datas['merchantName'])) {
@@ -1403,10 +1402,11 @@ class GetData extends Finance
                 } catch (\Exception $e) {
                     //抓取到错误信息，直接返回
                     // 这里需要加控制，
-                    $result['code'] = 500;
-                    $result['msg'] = "服务器内部错误";
+                    $result['code'] = 200;
+                    $result = "成功";
                 }
             }
+
 
 //        } else {
 //            $result['code'] = "0002";
