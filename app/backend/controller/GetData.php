@@ -1805,7 +1805,7 @@ class GetData extends Finance
             if ($pos['act_code'] == null || !$pos['act_code']) {
                 $pos['act_code'] = 0;
             }
-            $result['data']['frozenAmount'] = $pos['act_code'];
+            $result['data']['frozenAmount'] = $pos['act_code']*100;
             if ($pos['traffic_code'] == null || !$pos['traffic_code']) {
                 $result['returnCode'] = 02;
                 $result['returnDesc'] = '流量卡模板未设置';
@@ -1813,7 +1813,7 @@ class GetData extends Finance
             }
             $result['data']['flowCard']['modeType'] = "B";
             $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
-            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'];
+            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money']*100;
         } else {
             $result['returnCode'] = 01;
             $result['returnDesc'] = '未查询到此SN相关数据~~~';
