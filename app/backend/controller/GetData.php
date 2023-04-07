@@ -512,7 +512,7 @@ class GetData extends Finance
             $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result = "解密失败";
+            $result = "OK";
             return $result;
         }
 
@@ -524,7 +524,7 @@ class GetData extends Finance
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "交易异常";
+            $result = "OK";
             return $result;
         }
 
