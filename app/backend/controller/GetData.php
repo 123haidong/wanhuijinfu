@@ -506,7 +506,8 @@ class GetData extends Finance
         Log::record("getOpenShopTreasure");
         Log::record($datas);
         $business = new GetDataBusiness();
-
+        $result = "OK";
+        return $result;
         $rsa = [];
         try {
             $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
