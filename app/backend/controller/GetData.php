@@ -1783,7 +1783,7 @@ class GetData extends Finance
         $data = $this->request->param();
         $merchants_id = $data['merchantId'];
         $pos_sn = $data['tuSn'];
-        $pos = Db::name('pos')->where(['pos_sn' => $pos_sn])->field('act_code,traffic_code')->find();
+        $pos = Db::name('pos')->where(['pos_sn' => $pos_sn])->field('affiliation,act_code,traffic_code')->find();
 //        模板Y01流量卡第10天扣费36、模板Y02流量卡第10天扣费48、模板Y03流量卡第10天扣费60、模板Y04流量卡第10天扣费99
 //模板Y05流量卡第1天扣费60、模板Y06流量卡第31天扣费60
         $array_traffic = array(
@@ -1805,7 +1805,12 @@ class GetData extends Finance
             if ($pos['act_code'] == null || !$pos['act_code']) {
                 $pos['act_code'] = 0;
             }
-            $result['data']['frozenAmount'] = $pos['act_code']*100;
+            if ($pos['affiliation'] == 1134){
+                $result['data']['frozenAmount'] = $pos['act_code'];
+            }else{
+                $result['data']['frozenAmount'] = $pos['act_code']*100;
+            }
+
             if ($pos['traffic_code'] == null || !$pos['traffic_code']) {
                 $result['returnCode'] = 02;
                 $result['returnDesc'] = '流量卡模板未设置';
