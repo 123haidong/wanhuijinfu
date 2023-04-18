@@ -1074,17 +1074,17 @@ class GetData extends Finance
                 $lib = new GetDataLib();
                 $datas = $lib->dataReceipts($wait_data);
                 $this->uploadflashdata($datas);
-                $result['code'] = "000000";
+                $result = "000000";
 //            } catch (\Exception $e) {
 //                //抓取到错误信息，直接返回
 //                // 这里需要加控制，
 //                $result['code'] = "000002";
 //            }
         } else {
-            $result['code'] = "000000";
+            $result = "000000";
         }
 
-        return json_encode($result);
+        return $result;
     }
 
 
