@@ -220,6 +220,13 @@ Route::post('getKimboData', 'backend/GetData/getKimboData');
 
 
 
+/**
+ * 金小宝
+ */
+Route::post('getShopCheData', 'backend/GetData/getShopCheData');
+
+
+
 
 
 
