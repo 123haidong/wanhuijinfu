@@ -1747,12 +1747,12 @@ class GetData extends Finance
 
         } catch (\Exception $e) {
             // 这里需要加控制，
-            return json("RESP_OK");
+            return "RESP_OK";
 //            return json('RESP_x');
         }
 
 
-        return json("RESP_OK");
+        return "RESP_OK";
 
     }
 
