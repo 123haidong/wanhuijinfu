@@ -961,8 +961,8 @@ class GetData extends Finance
             $results = $datas;
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = "false";
+            $result['ret_code'] = "0001";
+            $result['rpid'] = $data['rpid'];
             return json_encode($result);
         }
         try {
@@ -975,12 +975,12 @@ class GetData extends Finance
 
             }
 
-            $result['code'] = "0000";
+            $result['ret_code'] = "0000";
             $result['rpid'] = $data['rpid'];
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
-            $result['code'] = "0000";
+            $result['ret_code'] = "0000";
             $result['rpid'] = $data['rpid'];
         }
 
@@ -1330,7 +1330,7 @@ class GetData extends Finance
                 //1.SN表记录商户名和商户编号
                 Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
                 $result['code'] = "0000";
-                $result = "success";
+                $result = "OK";
             } else {
                 try {
                     //这里处理用户逻辑
@@ -1339,12 +1339,12 @@ class GetData extends Finance
 
                     $this->uploadflashdata($datas);
                     $result['code'] = "0000";
-                    $result = "success";
+                    $result = "OK";
                 } catch (\Exception $e) {
                     //抓取到错误信息，直接返回
                     // 这里需要加控制，
                     $result['code'] = "0000";
-                    $result = "success";
+                    $result = "OK";
 //                    $result['code'] = "0002";
 //                    $result['msg'] = "false";
                 }
