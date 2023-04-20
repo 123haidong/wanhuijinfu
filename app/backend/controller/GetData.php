@@ -1355,8 +1355,8 @@ class GetData extends Finance
             $result['msg'] = "false";
         }
 
-        $rs = $business->encrypt(json_encode($result));
-        return $rs;
+//        $rs = $business->encrypt(json_encode($result));
+        return json($result);
     }
 
 
