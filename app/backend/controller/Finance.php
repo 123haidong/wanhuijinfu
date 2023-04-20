@@ -59,7 +59,7 @@ class Finance extends BaseController
             $pos = [];
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
             if (!$pos) {
-                $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
+               $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos || $pos['partner_id'] == "") {
                     continue;
                 } else{
