@@ -112,10 +112,10 @@ Route::post('getGenTongData', 'backend/GetData/getGenTongData');
  */
 Route::post('getData/getDataEpay', 'backend/GetData/getDataEpay');
 
-/**
- * 海科
- */
-Route::post('getDataHeiko', 'backend/GetData/getDataHeiko');
+///**
+// * 海科
+// */
+//Route::post('getDataHeiko', 'backend/GetData/getDataHeiko');
 
 
 /**
