@@ -41,6 +41,13 @@ rTI/kZaVLC7q
         'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuh++YMB5KixQD4T3KpXh7+m/T0jf4NEk2r2zVCPmUlBf3f2cvxxJ1HJM238E013rDaRH0gqq3f5+R3SlFJY/NA59Kql7xysJ5zGWbI0yQbJc0BBLL/YBoRnszqF3jJr4wYLzUu6vVVa1D3Uyzu0QpmFhCAO36OQppt62Yat2KPqeGedYodxmjL8CPPj+93F0pWEZRDkROYzoTDlXWIl23ImdXJvZuKPOsOfwCcpgnJAUVMY0rV6/K0QQknNrzq18uH3CxY4MJp8qS9J0bA6JDYtNt34YtV45BcNivEufBF2i1F5KZr6DiZcUwhbLU4WFBqL+08R8otVSpB5h8GpRYwIDAQAB',
     ];
 
+
+    private $che_config = [
+//        '3des_key' => 'CLOUD',
+//        'app_code' => '9eolzBkUVXoLdZJF',
+        'public_key' => 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA+gTHbNy/Ect8LzGo9wInxkXkha/PkFSQsdodTCikNRpsTeCreSs5peRhe4aj1YxMDT4ZRKlCbFyr1LVt+68Fae2QXaPzVbtDQc4K++ti1fy0nVTqk2goswhhG12PgS3AEVevgGpUIT6cbQLaLSX4ILifSlELE3Pz+7UKUfp5NKIOSEXo+A6mqG/lVpFUEscUWK+NVeXsvSu84Y2oX2aZ4r3Ig6HheLCJVRvMDh+EuNA+UsFJrGov6RZCSmjNbr9Jw4bw9Tdy9BCcW9BiKoLdeWhJAPovN2Gm36LiTpXny3SRYQAkSIjtx63peHr7KRyXdYvWf+k6fHrM3TdPS2DjnwIDAQAB',
+    ];
+
     private $_config_Yiyuan = [
         '3des_key' => 'IlSumIVffc14iuK08xCbiC8z',
     ];
@@ -588,6 +595,33 @@ rTI/kZaVLC7q
         }
 
         return json_decode($decrypted, true);
+    }
+
+
+
+    /**
+     * @function 公钥解密
+     * @param $data
+     * @return string|null
+     */
+    public function pubDecrypt($crypted,$config)
+    {
+        if (!is_string($crypted)) {
+            return null;
+        }
+        $key = $this->getPublicKey($config);
+        $data = str_split(base64_decode($crypted), 256);
+        var_dump($data);
+        var_dump($data[0]);
+        die;
+
+
+        $r = openssl_public_decrypt($data[0], $decrypted, $key);
+        if ($r) {
+            return $decrypted;
+        }
+        return null;
+
     }
 
 
