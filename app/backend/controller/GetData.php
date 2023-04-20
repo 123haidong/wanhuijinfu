@@ -1322,7 +1322,7 @@ class GetData extends Finance
             } catch (\Exception $e) {
                 //这里需要加控制，
                 $result['code'] = "0001";
-                $result['msg'] = "false";
+                $result['message'] = "false";
                 return json_encode($result);
             }
 
@@ -1330,7 +1330,8 @@ class GetData extends Finance
                 //1.SN表记录商户名和商户编号
                 Db::name('pos')->where(['pos_sn' => $datas['posSn']])->update(['customer_no' => $datas['customerNo'], 'merchants_name' => $datas['customerName'], 'update_time' => time()]);
                 $result['code'] = "0000";
-                $result = "OK";
+                $result['message'] = "OK";
+
             } else {
                 try {
                     //这里处理用户逻辑
@@ -1338,28 +1339,41 @@ class GetData extends Finance
                     $datas = $lib->dataAllTime($datas);
 
                     $this->uploadflashdata($datas);
-                    $result['code'] = "0000";
-                    $result = "OK";
+                    $result['code'] = "000000";
+                    $result['message'] = "OK";
                 } catch (\Exception $e) {
                     //抓取到错误信息，直接返回
                     // 这里需要加控制，
-                    $result['code'] = "0000";
-                    $result = "OK";
+                    $result['code'] = "000000";
+                    $result['message'] = "OK";
 //                    $result['code'] = "0002";
 //                    $result['msg'] = "false";
                 }
             }
-
         } else {
             $result['code'] = "0002";
-            $result['msg'] = "false";
+            $result['message'] = "false";
         }
-
-//        $rs = $business->encrypt(json_encode($result));
-        return json($result);
+        $result['trace'] = $this->randomkeys(16);
+        $rs = $business->encrypt(json_encode($result));
+        return json($rs);
     }
 
-
+    /**
+     * 获取指定长度的编号
+     * @param $length
+     * @return string
+     */
+    public function randomkeys($length)
+    {
+        $pattern = '1234567890abcdefghijklmnopqrstuvwxyz 
+    ABCDEFGHIJKLOMNOPQRSTUVWXYZ';
+        $key = "";
+        for ($i = 0; $i < $length; $i++) {
+            $key .= $pattern{mt_rand(0, 35)}; //生成php随机数
+        }
+        return $key;
+    }
 
 
     /**
