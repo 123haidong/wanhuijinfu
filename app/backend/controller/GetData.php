@@ -1312,6 +1312,7 @@ class GetData extends Finance
         }
         $data = json_decode($data, true);
         $xsign = isset($headers['X-Sign']) ? $headers['X-Sign'] : $headers['x-sign'];
+        $client_id = isset($headers['X-Client-Id']) ? $headers['X-Client-Id'] : $headers['x-client-id'];
         //验签操作
         $checkSign = $business->verify($data['param'], $xsign);
         if ($checkSign) {
@@ -1337,7 +1338,6 @@ class GetData extends Finance
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
                     $datas = $lib->dataAllTime($datas);
-
                     $this->uploadflashdata($datas);
                     $result['code'] = "000000";
                     $result['message'] = "OK";
@@ -1346,35 +1346,38 @@ class GetData extends Finance
                     // 这里需要加控制，
                     $result['code'] = "000000";
                     $result['message'] = "OK";
-//                    $result['code'] = "0002";
-//                    $result['msg'] = "false";
                 }
             }
         } else {
-            $result['code'] = "0002";
+            $result['code'] = "000002";
             $result['message'] = "false";
         }
-        $result['trace'] = $this->randomkeys(16);
+        $result['trace'] = $this->getNonceStr(16);
+        $result['data']  = [];
         $rs = $business->encrypt(json_encode($result));
+        $sign = $business->getSignAllTime($rs);
+        header('Content-Type:application/json; charset=utf-8');
+        header('X-Sign:'.$sign);
+        header('X-Security:RSA');
+        header('X-client-ID:'.$client_id);
         return json($rs);
     }
 
     /**
-     * 获取指定长度的编号
-     * @param $length
-     * @return string
+     *
+     * 产生随机字符串，不长于32位
+     * @param int $length
+     * @return 产生的随机字符串
      */
-    public function randomkeys($length)
+    public static function getNonceStr($length = 32)
     {
-        $pattern = '1234567890abcdefghijklmnopqrstuvwxyz 
-    ABCDEFGHIJKLOMNOPQRSTUVWXYZ';
-        $key = "";
-        for ($i = 0; $i < $length; $i++) {
-            $key .= $pattern{mt_rand(0, 35)}; //生成php随机数
+        $chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        $str ="";
+        for ( $i = 0; $i < $length; $i++ )  {
+            $str .= substr($chars, mt_rand(0, strlen($chars)-1), 1);
         }
-        return $key;
+        return $str;
     }
-
 
     /**
      *金小宝
@@ -1764,8 +1767,6 @@ class GetData extends Finance
             return "RESP_OK";
 //            return json('RESP_x');
         }
-
-
         return "RESP_OK";
 
     }

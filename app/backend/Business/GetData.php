@@ -538,6 +538,20 @@ rTI/kZaVLC7q
 //        return $data['sign'] === $this->getSign($data);
 //    }
 
+    public function getSignAllTime($content)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($this->private_keys, 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
+
+        $key = openssl_get_privatekey($privateKey);
+        openssl_sign($content, $signature, $key, "SHA256");
+        openssl_free_key($key);
+        $sign = base64_encode($signature);
+        return $sign;
+    }
+
+
     /**
      * 数据签名 SHA256
      * @param array $data
