@@ -1353,14 +1353,16 @@ class GetData extends Finance
             $result['message'] = "false";
         }
         $result['trace'] = $this->getNonceStr(16);
+
         $result['data']  = [];
-        $rs = $business->encrypt(json_encode($result));
+        $rs = $business->encrypt(json_encode($result['data']));
+        $result['data']  = $rs;
         $sign = $business->getSignAllTime($rs);
         header('Content-Type:application/json; charset=utf-8');
         header('X-Sign:'.$sign);
         header('X-Security:RSA');
         header('X-client-ID:'.$client_id);
-        return json($rs);
+        return json($result);
     }
 
     /**
