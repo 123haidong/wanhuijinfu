@@ -461,6 +461,7 @@ rTI/kZaVLC7q
     }
 
 
+    private $jin_publicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB";
     /**
      * 平台公钥加密
      * @param $content
@@ -472,7 +473,7 @@ rTI/kZaVLC7q
 
 
         $platpublicKey = "-----BEGIN PUBLIC KEY-----\n" .
-            wordwrap($this->platpublicKey, 64, "\n", true) .
+            wordwrap($this->jin_publicKey, 64, "\n", true) .
             "\n-----END PUBLIC KEY-----";
 
         openssl_public_encrypt($content, $encrypted, $platpublicKey, OPENSSL_PKCS1_PADDING);
