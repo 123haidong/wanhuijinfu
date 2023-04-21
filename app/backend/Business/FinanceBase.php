@@ -265,15 +265,20 @@ class FinanceBase
      * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
-    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id)
+    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id,$integral_type)
     {
         $month = date("Y_m");
         if ($money > 0) {
+            if ($integral_type == 1){
+                $integral_filed = 'remaining_integral';
+            }else{
+                $integral_filed = 'two_integral';
+            }
             //启动事务
             Db::startTrans();
             try {
                 //操作用户自己的账单
-                $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->Inc('remaining_integral', $integral)->update();
+                $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->Inc($integral_filed, $integral)->update();
                 if ($superior_cashback > 0) {
                     $re['t2'] = Db::name("partner")->where("id", $superior_id)->Inc('actmoney', $superior_cashback)->update();
                     $re['t5'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $superior_id, 'type' => 2, 'price' => $superior_cashback, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);

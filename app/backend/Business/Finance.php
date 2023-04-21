@@ -540,7 +540,7 @@ class Finance extends FinanceBase
                 $type_style = 1;
                 if ((float)$pos['pos_volume'] >= (float)$active['freeze']) {
                     if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
-                        $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id']);
+                        $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'],$active['integral_type']);
                     } else {
                         Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
                     }
@@ -550,7 +550,7 @@ class Finance extends FinanceBase
             $active = $this->getCashback($pos['affiliation'], $pos['goods_id']);//返现数据
             if ($active) {
                 if ($data['category'] == 2) {
-                    $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id']);
+                    $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'],$active['integral_type']);
                 }
             }
 
