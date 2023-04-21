@@ -1354,7 +1354,7 @@ class GetData extends Finance
         }
         $result['trace'] = $this->getNonceStr(16);
 
-        $result['data']  = [];
+        $result['data']  = (object)[];
         $rs = $business->encrypt(json_encode($result['data']));
         $result['data']  = $rs;
         $sign = $business->getSignAllTime($rs);
