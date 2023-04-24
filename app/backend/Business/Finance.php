@@ -19,7 +19,7 @@ class Finance extends FinanceBase
      * @return int
      * @throws \think\Exception
      */
-    public function optimizeCard($partner, $pos, $data,$cost)
+    public function optimizeCard($partner, $pos, $data, $cost)
     {
         //如果优化得次数大于0、这笔交易是信用卡、交易金额大于等于优化金额、优化数据开启状态,用户的注册时间大于一个月
         $data['optimize_card'] = 2;
@@ -540,7 +540,7 @@ class Finance extends FinanceBase
                 $type_style = 1;
                 if ((float)$pos['pos_volume'] >= (float)$active['freeze']) {
                     if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
-                        $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'],$active['integral_type']);
+                        $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'], $active['integral_type']);
                     } else {
                         Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
                     }
@@ -550,7 +550,7 @@ class Finance extends FinanceBase
             $active = $this->getCashback($pos['affiliation'], $pos['goods_id']);//返现数据
             if ($active) {
                 if ($data['category'] == 2) {
-                    $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'],$active['integral_type']);
+                    $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'], $active['integral_type']);
                 }
             }
 
@@ -688,9 +688,9 @@ class Finance extends FinanceBase
             }
         }
 
-        $switch = ['switch_fenrun'=>2,'optimize_share_price'=>0];
+        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0];
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
-            $switch = ['switch_fenrun'=>$settlement['switch_fenrun'],'optimize_share_price'=>$settlement['optimize_share_price']];
+            $switch = ['switch_fenrun' => $settlement['switch_fenrun'], 'optimize_share_price' => $settlement['optimize_share_price']];
 //            //查看数据是否需要优化
 //            $switch = $this->optimizing($id_fenrun,$pos['receive_type']);
         }
@@ -736,9 +736,9 @@ class Finance extends FinanceBase
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
                         //查看数据是否需要优化
-                        $switch = ['switch_fenrun'=>2,'optimize_share_price'=>0];
+                        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0];
                         if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
-                            $switch = ['switch_fenrun'=>$superior_settlement['switch_fenrun'],'optimize_share_price'=>$superior_settlement['optimize_share_price']];
+                            $switch = ['switch_fenrun' => $superior_settlement['switch_fenrun'], 'optimize_share_price' => $superior_settlement['optimize_share_price']];
                         }
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $switch); //操作用户上级金额
                     }
@@ -813,8 +813,24 @@ class Finance extends FinanceBase
             }
 
             if ($role['role_id'] == 5 || $role['role_id'] == 8) {
-                Db::name("pos")->where("pos_sn", $data['posSn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
-                return true;
+//                Db::name("pos")->where("pos_sn", $data['posSn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
+//                return true;
+
+                $_active = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//返现数据
+//                02、无数据、或有数据traffic_cash为0时：忽略
+//        03、traffic_cash大于0时：
+//           A、修改cj_partner表：直属代理商的actmoney增加traffic_cash值
+//           B、修改cj_adminuser表：大于机构的partner_earnings服务商累计收益增加traffic_cash值
+//           C、修改cj_pos表：该机具的traffic_state_id变为2已扣费，traffic_deduction_count扣费次数加1
+//           D、添加cj_financial_2022_05表：type_partner为1、type为3，其他字段为默认
+
+                if ($_active) {
+                    if ($_active['traffic_cash'] > 0) {
+                        if ($this->operation_splits($pos['partner_id'], $_active['traffic_cash'], $month, $unique, 1, $pos) === false) {
+                            return false;
+                        }
+                    }
+                }
             }
             $id_fenrun = $pos['partner_id'];
             if ($role['role_id'] == 3 || $role['role_id'] == 4) {

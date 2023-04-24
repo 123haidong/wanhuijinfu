@@ -304,6 +304,51 @@ class FinanceBase
         }
     }
 
+
+    /**
+     * 操作流量卡分润
+     * @param $id
+     * @param $income
+     * @param $month
+     * @param $unique
+     * @param $type_card
+     * @param $pos
+     * @return false|void
+     * @throws \think\exception\PDOException
+     */
+    public function operation_splits($id, $income, $month, $unique, $type_card, $pos)
+    {
+//        //启动事务
+        Db::startTrans();
+        try {
+            //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
+            $re['t1'] = Db::name("partner")->where("id", $id)->Inc('actmoney', $income)->update();
+            //插入月账单
+            $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 3, 'type_partner' => 1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
+            //操作机构总分润金额
+            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
+            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+            if ($state['traffic_state_id'] == 1) {
+                $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
+            }
+            $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+
+            // 任意一个表写入失败都会抛出异常：
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                // 提交事务
+                Db::commit();
+//                return true;
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
+    }
+
     /**
      * 操作流量卡分润
      * @param $id

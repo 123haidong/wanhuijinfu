@@ -626,16 +626,31 @@ rTI/kZaVLC7q
         }
         $key = $this->getPublicKey($config);
         $data = str_split(base64_decode($crypted), 256);
-        var_dump($data);
-        var_dump($data[0]);
-        die;
-
-
-        $r = openssl_public_decrypt($data[0], $decrypted, $key);
+        $r = openssl_public_decrypt($this->strToHex($data[0]), $decrypted, $key);
         if ($r) {
             return $decrypted;
         }
         return null;
+
+    }
+
+    /**
+
+     *字符串转十六进制函数
+
+     *@pream string $str='abc';
+
+     */
+
+    public function strToHex($str) {
+
+        $hex = "";
+
+        for ($i = 0;$i < strlen($str);$i++) $hex.= dechex(ord($str[$i]));
+
+        $hex = strtoupper($hex);
+
+        return $hex;
 
     }
 
