@@ -385,12 +385,14 @@ class GetData
         if ($data['isVip'] == "Y") {
             $brush['fee_type'] = "T";
         }
-
-        if ($data['cardType'] == 'debit') {
-            $brush['card_type'] = 0;
-        } else {
-            $brush['card_type'] = 1;
+        $brush['card_type'] = 1;
+        if (array_key_exists("cardType", $data)) {
+            if ($data['cardType'] == 'debit') {
+                $brush['card_type'] = 0;
+            }
         }
+
+
 
         $brush['status'] = "success";;
         $brush['pos_sn'] = $data['terminalNo'];

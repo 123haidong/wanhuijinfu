@@ -626,6 +626,8 @@ rTI/kZaVLC7q
         }
         $key = $this->getPublicKey($config);
         $data = str_split(base64_decode($crypted), 256);
+
+
         $r = openssl_public_decrypt($this->strToHex($data[0]), $decrypted, $key);
         if ($r) {
             return $decrypted;

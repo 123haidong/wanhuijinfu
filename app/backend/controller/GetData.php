@@ -958,6 +958,7 @@ class GetData extends Finance
         try {
             $datas = $business->encryptedByPrivateKeys($data['data'], $key);
             $datas = json_decode($datas, true);
+            Log::record($datas);
             $results = $datas;
         } catch (\Exception $e) {
             //这里需要加控制，
