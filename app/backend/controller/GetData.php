@@ -1819,18 +1819,10 @@ class GetData extends Finance
         Log::record('getShopCheData');
         $data = file_get_contents('php://input');
         Log::record($data);
-        //$data = "LrlihcYUexJ21u54aOCoas/S1d7v2v0NdmEiKDrmc5LdPmYy+HPTctFen4iatC9ylK2enl6ikl0IIEAAPHlA34XEMCEgwoCi2wOGxBFEPzF7idN/vrihmEg9mnEjrUygx/XodMeEbr8LmqatOc8Swq2knHAfE5ej71tO+YEwwkdKEBq/of+VCyaDysMKMZCyieq4UEpwgFxOQ+chTOJ2nREFVo/9XUF/Q4vT9wHJko8mBt0wCoo6kw8h0K5XZ9YlsVQ3zjIXyP8Z0sVzRGxT5hdnZR/iPXC2HkVuhT1D6j+Y9JD4RjioYc+ggur3E2lCW9YKAAr4OVBum4CThOiRQJWmJHiYWZqL0R+4ZALDJAx+kY/crEQPvj13I3VK1BwH";
-//        $data = $this->strToHex($data);
-//        var_dump($data);
-        //获取header信息
-//        $business = new GetDataBusiness();
-//        $data = $business->pubDecrypt($data, 'che_config');
-//        Log::record($data);
-//        var_dump($data);
-//        die;
+        $datas = json_decode($data, true);
         try {
         $lib = new GetDataLib();
-        $wait_data = $lib->dataSeaPos($data);
+        $wait_data = $lib->dataShopChe($datas);
         $res = $this->uploadflashdata($wait_data);
 //
         } catch (\Exception $e) {
