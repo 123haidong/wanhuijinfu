@@ -824,7 +824,7 @@ class Finance extends FinanceBase
 //           B、修改cj_adminuser表：大于机构的partner_earnings服务商累计收益增加traffic_cash值
 //           C、修改cj_pos表：该机具的traffic_state_id变为2已扣费，traffic_deduction_count扣费次数加1
 //           D、添加cj_financial_2022_05表：type_partner为1、type为3，其他字段为默认
-    
+
                 if ($_active) {
                     if ($_active['traffic_cash'] > 0) {
                         if ($this->operation_splits($pos['partner_id'], $_active['traffic_cash'], $month, $unique, 1, $pos) === false) {

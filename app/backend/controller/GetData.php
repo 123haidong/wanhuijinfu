@@ -1823,20 +1823,20 @@ class GetData extends Finance
 //        $data = $this->strToHex($data);
 //        var_dump($data);
         //获取header信息
-        $business = new GetDataBusiness();
-        $data = $business->pubDecrypt($data, 'che_config');
-        Log::record($data);
-        var_dump($data);
-        die;
-//        try {
+//        $business = new GetDataBusiness();
+//        $data = $business->pubDecrypt($data, 'che_config');
+//        Log::record($data);
+//        var_dump($data);
+//        die;
+        try {
         $lib = new GetDataLib();
         $wait_data = $lib->dataSeaPos($data);
         $res = $this->uploadflashdata($wait_data);
 //
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-//            return json('RESP_x');
-//        }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            return json('RESP_x');
+        }
 
 
         return json("RESP_OK");
