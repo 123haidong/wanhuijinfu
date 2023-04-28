@@ -55,18 +55,20 @@ class Finance extends FinanceBase
             }
         }
 
-        //循环用户层级数组
-        foreach ($hierarchy as $key => $value) {
-            if ($value == 0) {
-                break;
-            }
-            $type = $pos['partner_id'] == $value ? 1 : 2;
-            $insert[] = ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],
-                'partner_id' => $value, 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => $type, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],
-                'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
-                'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
-        }
-
+//        //循环用户层级数组
+//        foreach ($hierarchy as $key => $value) {
+//            if ($value == 0) {
+//                break;
+//            }
+//            $type = $pos['partner_id'] == $value ? 1 : 2;
+//            $insert[] = ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],
+//                'partner_id' => $value, 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => $type, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],
+//                'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
+//                'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
+//        }
+//
+//        $res = Db::name('deal_flow_' . $month)->insertAll($insert);
+        $insert =  ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],'partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => 1, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
         $res = Db::name('deal_flow_' . $month)->insertAll($insert);
         return $res;
     }
@@ -87,7 +89,7 @@ class Finance extends FinanceBase
         $years = date("Y");
         $update = [];
         if ($pos['state_id'] == 1 || $pos['state_id'] == 0) {//修改cj_pos表：取三方推送的商户名称、商户编号字段修改cj_pos表的merchants_name、customer_no字段（字段不为空的不修改），同时state_id变为2已激活，deal_month为当前日期，act_time为交易时间
-            if ($pos['merchants_name'] == "" || $pos['merchants_name'] == " ") {
+            if ($pos['merchantid'] == "") {
                 $update['customer_no'] = $data['merchantid'];
                 $update['merchants_name'] = $data['merchant_name'];
             }
@@ -101,7 +103,7 @@ class Finance extends FinanceBase
             if (empty($pos['creditcard_rate']) || $pos['creditcard_rate'] == 0.0000) {
                 $rate = $data['service_charge_fee'] / $data['amount'];
                 $rate = sprintf("%.4f", $rate);
-                if ($rate == 0.0053 || $rate == 0.0055 || $rate == 0.0058 || $rate == 0.006) {
+                if ($rate >= 0.0053 && $rate <= 0.006) {
                     $update['creditcard_rate'] = $rate;
                 }
             }

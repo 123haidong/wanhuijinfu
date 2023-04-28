@@ -186,10 +186,10 @@ class Finance extends BaseController
             /**
              * 16.0公排排名
              */
-            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
-            if ($is_binding != 0) {//机器绑定了商户
-                $business->male_line($pos);
-            }
+//            $is_binding = $pos['merchants_id'] !== null ? $pos['merchants_id'] : 0;
+//            if ($is_binding != 0) {//机器绑定了商户
+//                $business->male_line($pos);
+//            }
             /**
              * 17.0
              */
