@@ -57,6 +57,9 @@ class Finance extends BaseController
              */
             //2.1查询POS表
             $pos = [];
+            if (date('m',strtotime($data['tran_time'] )) != date('m')){
+                return true;
+            }
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
             if (!$pos) {
                $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
