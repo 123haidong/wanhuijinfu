@@ -1431,5 +1431,43 @@ class GetData
 
     }
 
+    /**
+     * 开店宝（车）数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataShopChe($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmount'];
+        $datas['service_charge_fee'] = $data['transFee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['transType'] == "debitPay") {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['ksnNo'];
+        $datas['merchantid'] = isset($data['merCode']) ? $data['merCode'] : "";
+        $datas['merchant_name'] = "";
+        if ($data['transType'] == 'scanPay') {
+            $datas['fee_type'] = "Q";
+        } else{
+            $datas['fee_type'] = "B";
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
 
 }

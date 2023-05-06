@@ -1824,7 +1824,7 @@ class GetData extends Finance
         $lib = new GetDataLib();
         $wait_data = $lib->dataShopChe($datas);
         $res = $this->uploadflashdata($wait_data);
-//
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             return json('RESP_x');
