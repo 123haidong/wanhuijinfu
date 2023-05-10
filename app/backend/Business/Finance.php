@@ -243,8 +243,12 @@ class Finance extends FinanceBase
                 }
             }
 
-            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 19 && $pos['is_optimal'] == 2) {
-                if ((time() - $pos['act_time']) / 86400 >= 150) {
+            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && ($pos['receive_type'] == 17 || $pos['receive_type'] == 19 || $pos['receive_type'] == 29) && $pos['is_optimal'] == 2) {
+                $days = 150;
+                if ($pos['receive_type'] == 17){
+                    $days = 180;
+                }
+                if ((time() - $pos['act_time']) / 86400 >= $days) {
                     Db::name('pos')->where('id', $pos['id'])->update(['is_optimal' => 1]);
                 }
             }
