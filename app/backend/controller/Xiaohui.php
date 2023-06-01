@@ -1,0 +1,279 @@
+<?php
+
+namespace app\backend\controller;
+
+use League\Flysystem\Adapter\NullAdapter;
+use think\facade\Db;
+use app\backend\Business\Xiaohui as XiaohuiBusiness;
+
+//控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
+//业务逻辑层 business	负责调用第三方库或模型层获取数据
+//基础库 lib	负责封装特定功能的库或引用第三方类库
+//模型层 model	负责连接数据库返回数据
+
+class Xiaohui
+{
+    /**
+     * @param $data
+     * 计算用户的收益
+     */
+    public function uploadflashdata($data)
+    {
+//        1、转化成系统统一字段：
+//      01、交易类别：category
+//          a、正常交易：category为1
+//          b、服务费代扣交易：category为2
+//          c、流量卡代扣交易：category为3
+//       02、卡类型：card_type
+//          a、贷记卡：card_type为1
+//          b、借记卡：card_type为0
+//          c、未知：card_type为2
+//       03、交易类型：fee_type
+//          a、标准：fee_type为1
+//          b、双免：fee_type为2
+//          c、扫码：fee_type为3
+//          d、快捷：fee_type为4
+//          e、特惠：fee_type为5
+//     2、取数据表字段：
+//       01、查询pos表取字段：
+//          a、三方推送SN时：以pos_sn为条件查询pos表
+//          b、三方不推送SN时：以customer_no商户编号为条件查询pos表
+//          c、取出字段：id、company_id、merchants_id、platform_id、pos_sn、state_id、customer_no、merchants_name、traffic_state_id、activity_id、is_activity、activity_pice、completion_reward、act_month、total_volume
+//       02、取出结算成本：card_type不为0借记卡时
+//          a、查询sh_company_platform表：取出对应company_id、platform_id的数据的settlement_id
+//          b、再查询sh_settlement表：取出对应ID的数据的credit_card、sweep、cloud、scan_code、quick
+//       03、查询sh_merchants表：card_type不为0借记卡时
+//           a、取出对应用户的level、is_vip
+//           b、is_vip为2时：查询sh_company_level表取出对应company_id、level_id数据的red_proportion
+//        04、计算出红包金额和积分值：card_type不为0借记卡时
+//           a、积分值=手续费
+//           b、is_vip为1时：红包金额为0
+//           c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
+//     3、操作数据表：
+//       01、判定修改pos表：
+//          a、该SN的state_id为1时：修改该SN的state_id为2、act_time为当前时间、act_month为当前月份
+//          b、该SN的customer_no为空时：修改该SN的customer_no、merchants_name值
+//          c、category为3时：修改该SN的traffic_state_id为2
+//          d、费率creditcard_rate为0、card_type为1、fee_type为1时：creditcard_rate改为（手续费除以交易金额的值，保留小数点4位）
+//       02、添加sh_deal_flow交易总表：rrn为SN+交易时间
+//       03、添加sh_deal_flow_2022_07交易月表：
+//             001、is_vip为1时：is_receive为3、red_pice为0、rrn为SN+交易时间
+//             002、is_vip为2时：is_receive为1、red_pice为计算出的红包金额、rrn为SN+交易时间
+//       04、修改sh_company_total表：对应公司ID、当前月份的trading增加交易金额值、trading_number加1
+//       05、修改sh_merchants_total表：对应商户ID、当前月份的trading增加交易金额值、trading_number加1
+//       06、修改sh_merchants表：对应商户的total_volume增加交易金额值、integral和total_integral增加积分值
+//       07、card_type不为0时：
+//          a、修改pos表：该SN的total_volume增加交易金额值
+//          b、修改sh_pos_month表：对应SN、当前月份的trading增加交易金额值、trading_number加1
+
+
+        $business = new XiaohuiBusiness();
+        /**
+         * 1.0 取数据表字段
+         */
+        //2.1查询POS表
+        $pos = [];
+        if (date('m', strtotime($data['tran_time'])) != date('m')) {
+            return true;
+        }
+
+        $pos = Db::connect('xiaohui')->table('sh_pos')->where(array('pos_sn' => $data['pos_sn']))->find();
+
+        if (!$pos) {
+            $pos = Db::connect('xiaohui')->table('sh_pos')->where(array('customer_no' => $data['merchantid']))->find();
+            if (!$pos) {
+                return false;
+            } else {
+                if (empty($pos['partner_id'])) {
+                    return false;
+                }
+                $data['pos_sn'] = $pos['pos_sn'];
+            }
+        }
+
+        if ($data['fee_type'] == "B") {
+            $data['fee_type'] = 1;
+        } elseif ($data['fee_type'] == "YM" || $data['fee_type'] == "YN") {
+            $data['fee_type'] = 2;
+        } elseif ($data['fee_type'] == "Q") {
+            $data['fee_type'] = 3;
+        } elseif ($data['fee_type'] == "QK") {
+            $data['fee_type'] = 4;
+        } elseif ($data['fee_type'] == "T") {
+            $data['fee_type'] = 5;
+        }
+        $data['is_vip'] = 1;
+        $data['red_price'] = 0;
+
+        if ($data['card_type'] != 0) {
+            $company_platform = Db::connect('xiaohui')->table('sh_company_platform')->where(['company_id' => $pos['company_id'], 'platform_id' => $pos['platform_id']])->field('settlement_id')->find();
+            $cost = Db::connect('xiaohui')->table('sh_settlement')->where(['id' => $company_platform['settlement_id']])->field('credit_card,sweep,cloud,scan_code,quick')->find();
+
+            $merchants = Db::connect('xiaohui')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->field('level,is_vip')->find();
+
+            $settlement_ratio = $this->get_settlement_ratio($cost, $data);
+            $data['is_vip'] = $merchants['is_vip'];
+            if ($merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
+                $company_level = Db::connect('xiaohui')->table('sh_company_level')->where(['company_id' => $pos['company_id'], 'level_id' => $merchants['level']])->field('red_proportion')->find();
+                if (!$company_level){
+                    $company_level['red_proportion'] = 0;
+                }
+                $data['red_price'] = ($data['service_charge_fee'] - $data['amount'] * $settlement_ratio / 100) * $company_level['red_proportion'] / 100;
+
+                if (!strpos(($data['red_price']),'.') && $data['red_price']!=0) {
+                    $data['red_price'] = $data['red_price'] - 0.12;
+                }
+
+                $data['red_price'] = number_format($data['red_price'], 2);
+            }
+//            04、计算出红包金额和积分值：card_type不为0借记卡时
+//           a、积分值=手续费
+//           b、is_vip为1时：红包金额为0
+            $data['integral'] = $data['service_charge_fee'];
+
+            if ($this->operation_amount($pos, $data) === false) {
+                return false;
+            }
+        }
+        $this->addTransaction($pos, $data);
+
+
+    }
+
+
+    /**
+     * 增加交易数据
+     * @param $pos
+     * @param $data
+     * @return int
+     * @throws \think\Exception
+     */
+    static public function addTransaction($pos, $data)
+    {
+        $months = date("Y_m", time());
+        $month_date = date("Ymd", time());
+        $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']);
+        $re['t5'] = Db::connect('xiaohui')->table('sh_deal_flow')->insert(['pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
+        //任意一个表写入失败都会抛出异常：
+        $is_receive = 1;
+        if ($data['red_price'] == 0) {
+            $is_receive = 3;
+        }
+        $res = Db::connect('xiaohui')->table('sh_deal_flow_' . $months)->insert(['company_id' => $pos['company_id'], 'pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'merchants_id' => $pos['merchants_id'], 'category' => $data['category'], 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'], 'customer_no' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
+            'single_poundage' => 0, 'is_receive' => $is_receive, 'red_price' => $data['red_price'], 'trading_day' => $month_date, 'platform_id' => $pos['platform_id'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
+//        $insert =  ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],'partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => 1, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
+//        $res = Db::name('deal_flow_' . $month)->insert($insert);
+        return $res;
+    }
+
+    /**
+     * @param $id_fenrun
+     * @param $their_earnings
+     * @param $pos
+     * @param $data
+     * @return false|void
+     * @throws \think\exception\PDOException
+     */
+    public function operation_amount($pos, $data)
+    {
+        $month = date("Ym", time());
+        $months = date("Y_m", time());
+        $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']);
+//        01、判定修改pos表：
+//          a、该SN的state_id为1时：修改该SN的state_id为2、act_time为当前时间、act_month为当前月份
+//          b、该SN的customer_no为空时：修改该SN的customer_no、merchants_name值
+//          c、category为3时：修改该SN的traffic_state_id为2
+//          d、费率creditcard_rate为0、card_type为1、fee_type为1时：creditcard_rate改为（手续费除以交易金额的值，保留小数点4位）
+//       02、添加sh_deal_flow交易总表：rrn为SN+交易时间
+//       03、添加sh_deal_flow_2022_07交易月表：
+//             001、is_vip为1时：is_receive为3、red_price为0、rrn为SN+交易时间
+//             002、is_vip为2时：is_receive为1、red_price为计算出的红包金额、rrn为SN+交易时间
+//       04、修改sh_company_total表：对应公司ID、当前月份的trading增加交易金额值、trading_number加1
+//       05、修改sh_merchants_total表：对应商户ID、当前月份的trading增加交易金额值、trading_number加1
+//       06、修改sh_merchants表：对应商户的total_volume增加交易金额值、integral和total_integral增加积分值
+//       07、card_type不为0时：
+//          a、修改pos表：该SN的total_volume增加交易金额值
+//          b、修改sh_pos_month表：对应SN、当前月份的trading增加交易金额值、trading_number加1
+        //启动事务
+        $company_total = Db::connect('xiaohui')->table("sh_company_total")->where(['company_id' => $pos['company_id'], 'month' => $month])->count();
+        $merchants_total = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'], 'month' => $month])->count();
+        $pos_month = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->count();
+        Db::startTrans();
+        try {
+        if ($pos['state_id'] == 1) {
+            $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date("Y-m-d H:i:s"), 'act_month' => $month]);
+        }
+
+        if (empty($pos['customer_no']) || $pos['customer_no'] == "" || $pos['customer_no'] == " ") {
+            $re['t2'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
+        }
+        if ($data['category'] == 3) {
+            $re['t3'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['traffic_state_id' => 2]);
+        }
+
+        if ($pos['creditcard_rate'] == 0 && $data['card_type'] == 1 && $data['fee_type'] == 1) {
+            $rate = number_format($data['service_charge_fee'] / $data['amount'], 4);
+            $re['t4'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['creditcard_rate' => $rate]);
+        }
+        $activation_number = 0;
+        if ($pos['state_id'] == 1) {
+            $activation_number = 1;
+        }
+        $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
+
+        if ($company_total == 0) {
+            $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'merchants_number' => 0, 'activation_number' =>$activation_number,'month'=>date('Ym')]);
+            } else {
+            $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->where(['company_id' => $pos['company_id'],'month'=>date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+        }
+
+        $re['t6'] = Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $pos['merchants_id']])->Inc('total_volume', $data['amount'])->Inc('integral', $data['integral'])->Inc('total_integral', $data['integral'])->update();
+        if ($merchants_total == 0){
+            $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->insert(['company_id' => $pos['company_id'],'merchants_id'=>$pos['merchants_id'],'trading'=>$data['amount'],'trading_number'=>1,'month'=>date('Ym')]);
+        }else{
+            $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'],'month'=>date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+        }
+        if ($pos_month == 0){
+            $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->insert(['company_id' => $pos['company_id'],'clerk_id'=>$pos['clerk_id'],'merchants_id'=>$pos['merchants_id'],'platform_id'=>$pos['platform_id'],'trading'=>$data['amount'],'trading_number'=>1,'pos_sn' => $pos['pos_sn'], 'month' => $month]);
+        }else{
+            $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+        }
+
+
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                // 提交事务
+                Db::commit();
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
+
+    }
+
+
+    /**
+     *根据用户的id查询用户的结算比例
+     */
+    public function get_settlement_ratio($settlement, $data)
+    {
+        if ($data['fee_type'] == 2) {
+            $settlement_ratio = $settlement['cloud'];
+        } elseif ($data['fee_type'] == 3) {
+            $settlement_ratio = $settlement['sweep'];
+        } elseif ($data['fee_type'] == 4) {
+            $settlement_ratio = $settlement['quick'];
+        } elseif ($data['fee_type'] == 5) {
+            $settlement_ratio = $settlement['scan_code'];
+        } elseif ($data['fee_type'] == 1) {
+            $settlement_ratio = $settlement['credit_card'];
+        }
+        return $settlement_ratio;
+    }
+
+
+}

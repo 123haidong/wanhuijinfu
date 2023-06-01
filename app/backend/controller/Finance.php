@@ -20,7 +20,6 @@ class Finance extends BaseController
     private $happy_key = "32D4B920CC964293810AD5F62A911C78";
 
 
-
     /**
      * @param $data
      * 计算用户的收益
@@ -44,34 +43,33 @@ class Finance extends BaseController
 //        ]];
 
 
-
         $business = new FinanceBusiness();
 
         foreach ($data_array as $key => $data) {
 //            if ($data['amount'] > 100000){
 //                return false;
 //            }
-
             /**
              * 1.0 取数据表字段
              */
             //2.1查询POS表
             $pos = [];
-            if (date('m',strtotime($data['tran_time'] )) != date('m')){
+            if (date('m', strtotime($data['tran_time'])) != date('m')) {
                 return true;
             }
             $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
             if (!$pos) {
-               $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
+                $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos) {
                     continue;
-                } else{
-                    if (empty($pos['partner_id'])){
+                } else {
+                    if (empty($pos['partner_id'])) {
                         continue;
                     }
                     $data['pos_sn'] = $pos['pos_sn'];
                 }
             }
+
 
             /**
              * 2.0判断是否走流量卡逻辑
@@ -119,12 +117,12 @@ class Finance extends BaseController
             if (!$hierarchy) {
                 continue;
             }
-            $cost = Db::name('settlement_cost')->where(['user_id'=>$pos['partner_id'],'receive_type'=>$pos['receive_type']])->field('switch_fenrun,optimize_share_price,switch_card')->find();
+            $cost = Db::name('settlement_cost')->where(['user_id' => $pos['partner_id'], 'receive_type' => $pos['receive_type']])->field('switch_fenrun,optimize_share_price,switch_card')->find();
 
             /**
              * 5.0判定卡类型优化
              */
-            $data = $business->optimizeCard($partner, $pos, $data,$cost);//1.优化了卡类型 2： 未做任何优化
+            $data = $business->optimizeCard($partner, $pos, $data, $cost);//1.优化了卡类型 2： 未做任何优化
 
 
             /**
@@ -177,7 +175,7 @@ class Finance extends BaseController
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
                 //标记导入成功
-                Db::name("excel")->where('rrn',$data['rrn'])->update(['state_id'=>1]);
+                Db::name("excel")->where('rrn', $data['rrn'])->update(['state_id' => 1]);
             }
 
 //            /**
@@ -212,7 +210,7 @@ class Finance extends BaseController
              * 18.0 流量卡代扣(乐榕付)
              */
             if ($pos['receive_type'] == 18) {
-                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06'|| $pos['traffic_code'] == 'Y07'|| $pos['traffic_code'] == 'Y08') {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04' || $pos['traffic_code'] == 'Y05' || $pos['traffic_code'] == 'Y06' || $pos['traffic_code'] == 'Y07' || $pos['traffic_code'] == 'Y08') {
                     $array_traffic = array(
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
@@ -243,32 +241,33 @@ class Finance extends BaseController
                     }
                 }
             }
-        }
+            /**
+             * 19.0 流量卡代扣(恒付通)
+             */
+            if ($pos['receive_type'] == 28) {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
+                    $array_traffic = array(
+                        "Y01" => ['day' => 1, 'money' => 48],
+                        "Y02" => ['day' => 10, 'money' => 48],
+                        "Y03" => ['day' => 10, 'money' => 60],
+                        "Y04" => ['day' => 10, 'money' => 36],
+                    );
+                    $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                    $data['day'] = $array_traffic[$pos['traffic_code']]['day'];
+                    $result = $this->applyConstantPay($data);
+                    if ($result['back_code'] == 'SUCCESS') {
+                        Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                    }
 
-
-        /**
-         * 19.0 流量卡代扣(恒付通)
-         */
-        if ($pos['receive_type'] == 28) {
-            if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
-                $array_traffic = array(
-                    "Y01" => ['day' => 1, 'money' => 48],
-                    "Y02" => ['day' => 10, 'money' => 48],
-                    "Y03" => ['day' => 10, 'money' => 60],
-                    "Y04" => ['day' => 10, 'money' => 36],
-                );
-                $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
-                $data['day'] = $array_traffic[$pos['traffic_code']]['day'];
-                $result = $this->applyConstantPay($data);
-                if ($result['back_code'] == 'SUCCESS') {
-                    Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
                 }
+            }
 
+            if ($pos['affiliation'] == 1145) {//走小慧宝逻辑
+                $hui = new Xiaohui();
+                $hui->uploadflashdata($data);
             }
         }
     }
-
-
 
 
     /**
@@ -334,6 +333,7 @@ class Finance extends BaseController
 
     private $constant_url = "https://hft.op-server.com/hft/service/main";
     private $constant_key = "380478E5676D1F423D4A4A7FE7BC2A91";
+
     /**
      * 申请代扣（恒付通）
      * @return string
@@ -350,14 +350,14 @@ class Finance extends BaseController
             $apply['time_stamp'] = date('YmdHis');
             $apply['request_no'] = $business->make_businessnumber(5);
             $apply['merchant_no'] = $data['merchantid'];
-            $apply['frooze_time'] = date('Y-m-d H:i:s',strtotime('+'.$data['day'].' day'));
+            $apply['frooze_time'] = date('Y-m-d H:i:s', strtotime('+' . $data['day'] . ' day'));
 //            $apply['frooze_time'] = date('YmdHis');
             $apply['frooze_money'] = $data['traffic_code'];
 
             $apply['execut_type'] = 'TELECOMFEE';
             $apply['execut_standard'] = 'YEARONCE';
 
-            $apply_sing = $business->signConstant($apply,$this->constant_key);
+            $apply_sing = $business->signConstant($apply, $this->constant_key);
             $apply['sign'] = strtoupper(md5($apply_sing));
             $apply = json_encode($apply);
             $result = $business->curl_post($this->constant_url, $apply);
@@ -373,8 +373,8 @@ class Finance extends BaseController
     }
 
     private $lacara = [
-        'client_id'=>"guanghwy",
-        'client_secret'=>"QKcgc4McszPhNdKn",
+        'client_id' => "guanghwy",
+        'client_secret' => "QKcgc4McszPhNdKn",
         'token_url' => "https://tkapi.lakala.com/auth/oauth/token",
         'get_merchant_url' => "https://tkapi.lakala.com/htkmerchants/open/merchant/info"
     ];
@@ -393,8 +393,8 @@ class Finance extends BaseController
             $apply['client_secret'] = $this->lacara['client_secret'];
             $headers[] = 'Content-Type: application/x-www-form-urlencoded';
             $coding = base64_encode('client_id:client_secret');
-            $headers[] = 'Basic: '.$coding;
-            $result = $business->curl_post_from($this->lacara['token_url'], $apply,$headers);
+            $headers[] = 'Basic: ' . $coding;
+            $result = $business->curl_post_from($this->lacara['token_url'], $apply, $headers);
             $result_array = json_decode($result, true);
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -423,24 +423,24 @@ class Finance extends BaseController
             $apply['externalCustomerNo'] = $externalCustomerNo;
             $token = $this->getLacaraToken();
             //Rsa私钥加密
-            $data['data'] =$business_crypto->rsaPrivateEncrypt(json_encode($apply),'lacara_config_saas');
+            $data['data'] = $business_crypto->rsaPrivateEncrypt(json_encode($apply), 'lacara_config_saas');
             $headers[] = 'Content-Type: application/json; charset=utf-8';
-            $headers[] = 'Authorization: bearer'.$token['access_token'];
-            $result = $business->curl_post_from_json($this->lacara['get_merchant_url'], json_encode($data),$headers);
+            $headers[] = 'Authorization: bearer' . $token['access_token'];
+            $result = $business->curl_post_from_json($this->lacara['get_merchant_url'], json_encode($data), $headers);
             $result_array = json_decode($result, true);
             $return['back_code'] = $result_array['code'];
-            if ($result_array['code'] == '000000'){
+            if ($result_array['code'] == '000000') {
                 $rsa = $business_crypto->rsaDecrypt($result_array['data'], 'lacara_config_saas', 128);
                 $return['returndata']['activeNo'] = $rsa['customer']['activeNo'];
                 $return['returndata']['pos'] = $rsa['pos'];
-            }else{
+            } else {
                 $return['code'] = $result_array['code'];
                 $return['message'] = $result_array['message'];
             }
         } catch (\Exception $e) {
             // 这里需要加控制，
             $return['code'] = '000010';
-            $return['message']  = "操作失败~~~";
+            $return['message'] = "操作失败~~~";
         }
         return json($return);
 
