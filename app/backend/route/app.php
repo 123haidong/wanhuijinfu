@@ -226,6 +226,23 @@ Route::post('getKimboData', 'backend/GetData/getKimboData');
 Route::post('getShopCheData', 'backend/GetData/getShopCheData');
 
 
+/**
+ * 通过openid 获取 UnionID
+ */
+Route::post('getUnionIDByOpenid', 'backend/Xiaohui/getUnionIDByOpenid');
+
+/**
+ * 推送消息给用户绑定的额微信
+ */
+Route::post('sendWxMessage', 'backend/Xiaohui/sendWxMessage');
+
+
+/**
+ * 获取微信公众号服务器推送的信息
+ */
+Route::post('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
+
+
 
 
 

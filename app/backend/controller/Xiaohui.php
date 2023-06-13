@@ -5,7 +5,7 @@ namespace app\backend\controller;
 use League\Flysystem\Adapter\NullAdapter;
 use think\facade\Db;
 use app\backend\Business\Xiaohui as XiaohuiBusiness;
-
+use app\backend\Business\Wx as WxBusiness;
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
 //基础库 lib	负责封装特定功能的库或引用第三方类库
@@ -254,6 +254,52 @@ class Xiaohui
         }
 
     }
+
+
+    /**
+     *  通过openid 获取 UnionID
+     * @return mixed
+     */
+    public function getUnionIDByOpenid()
+    {
+        $business = new WxBusiness();
+        $data = [];
+        $result = $business->getUnionIDByOpenid();
+        return $result;
+    }
+
+
+    /**
+     *  推送消息给用户绑定的额微信
+     * @return mixed
+     */
+    public function sendWxMessage()
+    {
+        $business = new WxBusiness();
+        $data = [];
+        $result = $business->send($data);
+        return $result;
+    }
+
+
+    /**
+     *  推送消息给用户绑定的额微信
+     * @return mixed
+     */
+    public function getPublicOpenid()
+    {
+        $data = file_get_contents('php://input');
+        $business = new WxBusiness();
+        $data = [];
+        $result = $business->getPublicOpenid($data);
+        return $result;
+    }
+
+
+
+
+
+
 
 
     /**

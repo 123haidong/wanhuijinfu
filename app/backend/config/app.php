@@ -29,4 +29,8 @@ return [
     'error_message'    => '页面错误！请稍后再试～',
     // 显示错误信息
     'show_error_msg'   => false,
+    //小程序APPID
+    'wx_appid'   => 'wx63c463a1596cd7fb',
+    //小程序密钥
+    'wx_secret'   => '6ea0677efdd4c888d7916a8004997610',
 ];

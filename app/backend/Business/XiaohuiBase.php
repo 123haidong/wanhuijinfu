@@ -1355,7 +1355,7 @@ class XiaohuiBase
         $max = pow(10, $num) - 1;
         $min = pow(10, $num - 1);
 
-        return 'happy' . date('YmdHis', time()) . rand($min, $max);
+        return 'xiaohui' . date('YmdHis', time()) . rand($min, $max);
     }
 
 
