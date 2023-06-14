@@ -1,6 +1,6 @@
 <?php
 namespace app\backend\business;
-include_once "errorCode.php";
+use app\backend\Business\ErrorCode;
 
 /**
  * Prpcrypt class

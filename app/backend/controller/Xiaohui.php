@@ -6,6 +6,8 @@ use League\Flysystem\Adapter\NullAdapter;
 use think\facade\Db;
 use app\backend\Business\Xiaohui as XiaohuiBusiness;
 use app\backend\Business\Wx as WxBusiness;
+use app\backend\Business\wechatCallbackapi;
+
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
 //基础库 lib	负责封装特定功能的库或引用第三方类库
@@ -115,12 +117,12 @@ class Xiaohui
             $data['is_vip'] = $merchants['is_vip'];
             if ($merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
                 $company_level = Db::connect('xiaohui')->table('sh_company_level')->where(['company_id' => $pos['company_id'], 'level_id' => $merchants['level']])->field('red_proportion')->find();
-                if (!$company_level){
+                if (!$company_level) {
                     $company_level['red_proportion'] = 0;
                 }
                 $data['red_price'] = ($data['service_charge_fee'] - $data['amount'] * $settlement_ratio / 100) * $company_level['red_proportion'] / 100;
 
-                if (!strpos(($data['red_price']),'.') && $data['red_price']!=0) {
+                if (!strpos(($data['red_price']), '.') && $data['red_price'] != 0) {
                     $data['red_price'] = $data['red_price'] - 0.12;
                 }
 
@@ -200,44 +202,44 @@ class Xiaohui
         $pos_month = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->count();
         Db::startTrans();
         try {
-        if ($pos['state_id'] == 1) {
-            $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date("Y-m-d H:i:s"), 'act_month' => $month]);
-        }
+            if ($pos['state_id'] == 1) {
+                $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date("Y-m-d H:i:s"), 'act_month' => $month]);
+            }
 
-        if (empty($pos['customer_no']) || $pos['customer_no'] == "" || $pos['customer_no'] == " ") {
-            $re['t2'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
-        }
-        if ($data['category'] == 3) {
-            $re['t3'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['traffic_state_id' => 2]);
-        }
+            if (empty($pos['customer_no']) || $pos['customer_no'] == "" || $pos['customer_no'] == " ") {
+                $re['t2'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
+            }
+            if ($data['category'] == 3) {
+                $re['t3'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['traffic_state_id' => 2]);
+            }
 
-        if ($pos['creditcard_rate'] == 0 && $data['card_type'] == 1 && $data['fee_type'] == 1) {
-            $rate = number_format($data['service_charge_fee'] / $data['amount'], 4);
-            $re['t4'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['creditcard_rate' => $rate]);
-        }
-        $activation_number = 0;
-        if ($pos['state_id'] == 1) {
-            $activation_number = 1;
-        }
-        $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
+            if ($pos['creditcard_rate'] == 0 && $data['card_type'] == 1 && $data['fee_type'] == 1) {
+                $rate = number_format($data['service_charge_fee'] / $data['amount'], 4);
+                $re['t4'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['creditcard_rate' => $rate]);
+            }
+            $activation_number = 0;
+            if ($pos['state_id'] == 1) {
+                $activation_number = 1;
+            }
+            $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
 
-        if ($company_total == 0) {
-            $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'merchants_number' => 0, 'activation_number' =>$activation_number,'month'=>date('Ym')]);
+            if ($company_total == 0) {
+                $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'merchants_number' => 0, 'activation_number' => $activation_number, 'month' => date('Ym')]);
             } else {
-            $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->where(['company_id' => $pos['company_id'],'month'=>date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
-        }
+                $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+            }
 
-        $re['t6'] = Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $pos['merchants_id']])->Inc('total_volume', $data['amount'])->Inc('integral', $data['integral'])->Inc('total_integral', $data['integral'])->update();
-        if ($merchants_total == 0){
-            $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->insert(['company_id' => $pos['company_id'],'merchants_id'=>$pos['merchants_id'],'trading'=>$data['amount'],'trading_number'=>1,'month'=>date('Ym')]);
-        }else{
-            $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'],'month'=>date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
-        }
-        if ($pos_month == 0){
-            $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->insert(['company_id' => $pos['company_id'],'clerk_id'=>$pos['clerk_id'],'merchants_id'=>$pos['merchants_id'],'platform_id'=>$pos['platform_id'],'trading'=>$data['amount'],'trading_number'=>1,'pos_sn' => $pos['pos_sn'], 'month' => $month]);
-        }else{
-            $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
-        }
+            $re['t6'] = Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $pos['merchants_id']])->Inc('total_volume', $data['amount'])->Inc('integral', $data['integral'])->Inc('total_integral', $data['integral'])->update();
+            if ($merchants_total == 0) {
+                $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->insert(['company_id' => $pos['company_id'], 'merchants_id' => $pos['merchants_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'month' => date('Ym')]);
+            } else {
+                $re['t7'] = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'], 'month' => date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+            }
+            if ($pos_month == 0) {
+                $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->insert(['company_id' => $pos['company_id'], 'clerk_id' => $pos['clerk_id'], 'merchants_id' => $pos['merchants_id'], 'platform_id' => $pos['platform_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'pos_sn' => $pos['pos_sn'], 'month' => $month]);
+            } else {
+                $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
+            }
 
 
             if (in_array(0, $re)) {
@@ -288,18 +290,17 @@ class Xiaohui
      */
     public function getPublicOpenid()
     {
-        $data = file_get_contents('php://input');
-        $business = new WxBusiness();
+//        $data = file_get_contents('php://input');
+//        $business = new WxBusiness();
+//        $data = [];
+//        $result = $business->getPublicOpenid($data);
+//        return $result;
+
+        $business = new wechatCallbackapi();
         $data = [];
-        $result = $business->getPublicOpenid($data);
+        $result = $business->valid();
         return $result;
     }
-
-
-
-
-
-
 
 
     /**

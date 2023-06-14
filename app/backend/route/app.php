@@ -240,7 +240,7 @@ Route::post('sendWxMessage', 'backend/Xiaohui/sendWxMessage');
 /**
  * 获取微信公众号服务器推送的信息
  */
-Route::post('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
+Route::rule('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
 
 
 
