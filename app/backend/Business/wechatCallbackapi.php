@@ -6,9 +6,9 @@ define("MESS","输入点啥吧");
 
 $wechatObj = new wechatCallbackapi();
 
-$wechatObj->valid();
+//$wechatObj->valid();
 
-//$wechatObj->responseMsg();
+$wechatObj->responseMsg();
 
 class wechatCallbackapi
 
