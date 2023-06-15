@@ -41,7 +41,7 @@ class Finance extends BaseController
 //            'traceno' => "41454",
 //            'category' => 2,
 //        ]];
-
+        set_time_limit(0);
 
         $business = new FinanceBusiness();
 
@@ -174,8 +174,11 @@ class Finance extends BaseController
                  * 15.0操作用户分润
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
-                //标记导入成功
-                Db::name("excel")->where('rrn', $data['rrn'])->update(['state_id' => 1]);
+                $count = Db::name("excel")->where('rrn', $data['rrn'])->count();
+                if ($count > 0){
+                    //标记导入成功
+                    Db::name("excel")->where('rrn', $data['rrn'])->update(['state_id' => 1]);
+                }
             }
 
 //            /**
