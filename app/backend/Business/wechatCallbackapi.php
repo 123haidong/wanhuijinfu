@@ -36,11 +36,13 @@ class wechatCallbackapi
 
     {
 
-        $postStr = $GLOBALS["HTTP_RAW_POST_DATA"];
+        $postStr = file_get_contents("php://input");
 
         if (!empty($postStr)){
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
+            var_dump($postObj);
+            die;
 
             $fromUsername = $postObj->FromUserName;
 
@@ -66,15 +68,12 @@ class wechatCallbackapi
 
             }else{
 
-                echo MESS;
+                return MESS;
 
             }
 
         }else {
-
-            echo MESS;
-
-            exit;
+            return MESS;
 
         }
 

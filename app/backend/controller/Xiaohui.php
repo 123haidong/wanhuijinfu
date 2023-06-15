@@ -298,7 +298,7 @@ class Xiaohui
 
         $business = new wechatCallbackapi();
         $data = [];
-        $result = $business->valid();
+        $result = $business->responseMsg();
         return $result;
     }
 
