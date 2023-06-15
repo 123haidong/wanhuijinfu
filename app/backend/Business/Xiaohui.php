@@ -6,7 +6,7 @@ use Monolog\Handler\IFTTTHandler;
 use think\facade\Db;
 use app\backend\Model\Finance as FinanceModel;
 use util\Filter;
-use app\backend\Business\FinanceBase;
+use app\backend\Business\XiaohuiBase;
 use function Composer\Autoload\includeFile;
 
 class Xiaohui extends XiaohuiBase
