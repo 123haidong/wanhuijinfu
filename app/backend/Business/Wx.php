@@ -45,7 +45,6 @@ class Wx extends XiaohuiBase
     {
         $appid = Config::get('app.wx_appid');
         $secret = Config::get('app.wx_secret');
-        var_dump($appid);
 
         $url = $this->url . 'appid=' . $appid . '&secret=' . $secret;
         $wx = $this->curl_get($url);
