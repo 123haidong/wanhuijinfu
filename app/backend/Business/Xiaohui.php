@@ -1,6 +1,6 @@
 <?php
 
-namespace app\backend\business;
+namespace app\backend\Business;
 
 use Monolog\Handler\IFTTTHandler;
 use think\facade\Db;

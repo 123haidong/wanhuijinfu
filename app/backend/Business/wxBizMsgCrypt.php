@@ -6,7 +6,7 @@
  * @copyright Copyright (c) 1998-2014 Tencent Inc.
  */
 
-namespace app\backend\business;
+namespace app\backend\Business;
 include_once "sha1.php";
 include_once "xmlparse.php";
 include_once "PKCS7Encoder.php";
