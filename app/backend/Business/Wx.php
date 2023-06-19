@@ -4,7 +4,7 @@ namespace app\backend\business;
 
 use DOMDocument;
 use think\facade\Config;
-use app\backend\business\XiaohuiBase;
+use app\backend\Business\XiaohuiBase;
 
 class Wx extends XiaohuiBase
 {
