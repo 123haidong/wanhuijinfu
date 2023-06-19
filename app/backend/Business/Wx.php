@@ -2,15 +2,9 @@
 
 namespace app\backend\business;
 
-use app\backend\business\Wx as WxBusiness;
 use DOMDocument;
-use Monolog\Handler\IFTTTHandler;
 use think\facade\Config;
-use think\facade\Db;
-use app\backend\Model\Finance as FinanceModel;
-use util\Filter;
-use app\backend\Business\FinanceBase;
-use function Composer\Autoload\includeFile;
+use app\backend\business\XiaohuiBase;
 
 class Wx extends XiaohuiBase
 {
