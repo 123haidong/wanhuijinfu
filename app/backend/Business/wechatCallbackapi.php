@@ -41,20 +41,17 @@ class wechatCallbackapi
         if (!empty($postStr)){
 
             $postObj = simplexml_load_string($postStr, 'SimpleXMLElement', LIBXML_NOCDATA);
-            var_dump($postObj);
-            die;
 
             $fromUsername = $postObj->FromUserName;
 
             $toUsername = $postObj->ToUserName;
 
-            $keyword = trim($postObj->Content);
 
             $time = time();
 
             $textTpl = "%s0";
 
-            if(!empty( $keyword ))
+            if(!empty( $fromUsername  ))
 
             {
 
@@ -64,7 +61,8 @@ class wechatCallbackapi
 
                 $resultStr = sprintf($textTpl, $fromUsername, $toUsername, $time, $msgType, $contentStr);
 
-                echo $resultStr;
+                return $resultStr;
+
 
             }else{
 

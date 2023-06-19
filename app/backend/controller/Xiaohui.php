@@ -290,15 +290,18 @@ class Xiaohui
      */
     public function getPublicOpenid()
     {
-//        $data = file_get_contents('php://input');
-//        $business = new WxBusiness();
-//        $data = [];
-//        $result = $business->getPublicOpenid($data);
-//        return $result;
-
         $business = new wechatCallbackapi();
         $data = [];
-        $result = $business->responseMsg();
+        $result = $business->responseMsg();//获取到的微信公众号的Openid
+        //根据公众号openid查询数据表中是否存在UnionId
+        $count = Db::connect('xiaohui')->table("sh_unionid")->where(['openid' => $result])->count();
+        //1.0存在
+        if ($count){
+            $this->sendWxMessage();
+        }else{        //1.1不存在，根据openid查询公众号的UnionId
+            $unionid = $this->getUnionIDByOpenid();
+            Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid,'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
+        }
         return $result;
     }
 
