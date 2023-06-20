@@ -49,7 +49,7 @@ class wechatCallbackapi
 
             $time = time();
 
-            $textTpl = "%s0";
+            $textTpl = "%s";
 
             if(!empty( $fromUsername  ))
 

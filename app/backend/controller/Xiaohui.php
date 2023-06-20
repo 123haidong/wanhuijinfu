@@ -297,13 +297,13 @@ class Xiaohui
         $count = Db::connect('xiaohui')->table("sh_unionid")->where(['openid' => $result])->count();
         //1.0存在
         if ($count){
-            $this->sendWxMessage();
+//            $this->sendWxMessage();
         }else{        //1.1不存在，根据openid查询公众号的UnionId
             $business = new WxBusiness();
             $unionid = $business->getUnionIDByOpenid($result);
-            Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid,'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
+            Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid['unionid'],'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
         }
-        return $result;
+//        return $result;
     }
 
 
