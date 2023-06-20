@@ -49,6 +49,7 @@ class Wx extends XiaohuiBase
         $url = $this->url . 'appid=' . $appid . '&secret=' . $secret;
         $wx = $this->curl_get($url);
         $wx = json_decode($wx, true);
+        var_dump($wx);
         return $wx;
     }
 
@@ -111,7 +112,7 @@ class Wx extends XiaohuiBase
     public function getUnionIDByOpenid($openid)
     {
         $wx = $this->getAccessToken();
-//        var_dump($wx);
+        var_dump($wx);
 //        $data['openid'] = "o26sz6ax42WUNJ58V1_934LK08Yk";
         $url = $this->url_getuid . 'access_token=' . $wx['access_token'].'&openid='.$openid.'&lang=zh_CN';
         $wx_return = $this->curl_get($url);
