@@ -257,18 +257,18 @@ class Xiaohui
 
     }
 
-
-    /**
-     *  通过openid 获取 UnionID
-     * @return mixed
-     */
-    public function getUnionIDByOpenid()
-    {
-        $business = new WxBusiness();
-        $data = [];
-        $result = $business->getUnionIDByOpenid();
-        return $result;
-    }
+//
+//    /**
+//     *  通过openid 获取 UnionID
+//     * @return mixed
+//     */
+//    public function getUnionIDByOpenid()
+//    {
+//        $business = new WxBusiness();
+//        $data = [];
+//        $result = $business->getUnionIDByOpenid();
+//        return $result;
+//    }
 
 
     /**
@@ -299,7 +299,8 @@ class Xiaohui
         if ($count){
             $this->sendWxMessage();
         }else{        //1.1不存在，根据openid查询公众号的UnionId
-            $unionid = $this->getUnionIDByOpenid($result);
+            $business = new WxBusiness();
+            $unionid = $business->getUnionIDByOpenid($result);
             Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid,'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
         }
         return $result;
