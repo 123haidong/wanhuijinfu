@@ -108,11 +108,12 @@ class Wx extends XiaohuiBase
      * 通过openid 获取 UnionID
      * @return mixed
      */
-    public function getUnionIDByOpenid()
+    public function getUnionIDByOpenid($openid)
     {
         $wx = $this->getAccessToken();
-        $data['openid'] = "o26sz6ax42WUNJ58V1_934LK08Yk";
-        $url = $this->url_getuid . 'access_token=' . $wx['access_token'].'&openid='.$data['openid'].'&lang=zh_CN';
+        var_dump($wx);
+//        $data['openid'] = "o26sz6ax42WUNJ58V1_934LK08Yk";
+        $url = $this->url_getuid . 'access_token=' . $wx['access_token'].'&openid='.$openid.'&lang=zh_CN';
         $wx_return = $this->curl_get($url);
         $wx = json_decode($wx_return, true);
         return $wx;

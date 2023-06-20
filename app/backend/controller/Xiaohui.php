@@ -299,7 +299,7 @@ class Xiaohui
         if ($count){
             $this->sendWxMessage();
         }else{        //1.1不存在，根据openid查询公众号的UnionId
-            $unionid = $this->getUnionIDByOpenid();
+            $unionid = $this->getUnionIDByOpenid($result);
             Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid,'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
         }
         return $result;
