@@ -281,14 +281,19 @@ class Xiaohui
             ->where(['m.id'=>$id])
             ->field('u.openid')
             ->find();
-        //根据用户ID查询用户的openid
-        $data['openid'] = $user['openid'];
-        $data['amount'] = $amount;
-        $data['tran_time'] = $tran_time;
-        $data['type']      = $this->tran_type[$type];
-        $business = new WxBusiness();
-        $result = $business->send($data);
-        return $result;
+        if ($user){
+            //根据用户ID查询用户的openid
+            $data['openid'] = $user['openid'];
+            $data['amount'] = $amount;
+            $data['tran_time'] = $tran_time;
+            $data['type']      = $this->tran_type[$type];
+            $business = new WxBusiness();
+            $result = $business->send($data);
+            return $result;
+        }else{
+            return true;
+        }
+
     }
 
 
