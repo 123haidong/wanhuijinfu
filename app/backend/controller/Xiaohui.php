@@ -240,13 +240,12 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
-
-
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
             } else {
                 // 提交事务
+                $this->sendWxMessage($pos['merchants_id'],$data['red_price']);
                 Db::commit();
             }
         } catch (\Exception $e) {
@@ -275,8 +274,17 @@ class Xiaohui
      *  推送消息给用户绑定的额微信
      * @return mixed
      */
-    public function sendWxMessage()
+    public function sendWxMessage($id,$red_price)
     {
+        $user = Db::connect('xiaohui')
+            ->table("sh_merchants")->alias('m')
+            ->join("sh_unionid u", "u.unionid=m.unionid", "left")
+            ->where(['m.id'=>$id])
+            ->field('u.openid')
+            ->find();
+        //根据用户ID查询用户的openid
+        $data['openid'] = $user['openid'];
+        $data['red_price'] = $red_price;
         $business = new WxBusiness();
         $data = [];
         $result = $business->send($data);
