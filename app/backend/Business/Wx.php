@@ -19,23 +19,23 @@ class Wx extends XiaohuiBase
      */
     public function send($send)
     {
-//        $appid = Config::get('app.wx_appid');
+        $appid = Config::get('app.wx_public_appid');
         $wx = $this->getAccessToken();
         $url = $this->url_send . 'access_token=' . $wx['access_token'];
         $data['touser'] = $send['openid'];
 //        $data['touser'] = "o26sz6ax42WUNJ58V1_934LK08Yk";
 //        $data['url']    = '/pagesA/transactionDetails/transactionDetails';
         $data['template_id'] = "RbexN_lxzh7BzaFMegjzvq-BE5jdVDi0hpWGy_SHzAA";
-//        $data['miniprogram']['appid'] = $appid;
-//        $data['miniprogram']['pagepath'] = "/pagesA/transactionDetails/transactionDetails";
+        $data['miniprogram']['appid'] = $appid;
+        $data['miniprogram']['pagepath'] = "/pagesA/transactionDetails/transactionDetails";
 
-        $data['data']['keyword1']['value'] = date('Y-m-d H:i:s');
-        $data['data']['keyword2']['value'] = "红包";
-        $data['data']['keyword3']['value'] = $send['red_price'];
+        $data['data']['keyword1']['value'] = $send['tran_time'];
+        $data['data']['keyword2']['value'] = $send['type'];
+        $data['data']['keyword3']['value'] = $send['amount'];
+        $data['data']['remark']['value'] = "您有一个红包待领取~~~";
         $data['client_msg_id'] = $this->make_businessnumber(10);
         $data_encode = json_encode($data);
         $wx_return = $this->curl_post($url,$data_encode);
-//        var_dump($wx_return);
         $wx_return = json_decode($wx_return, true);
         return $wx_return;
     }

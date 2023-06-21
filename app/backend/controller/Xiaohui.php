@@ -201,7 +201,7 @@ class Xiaohui
         $merchants_total = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'], 'month' => $month])->count();
         $pos_month = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->count();
         Db::startTrans();
-        try {
+//        try {
             if ($pos['state_id'] == 1) {
                 $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date("Y-m-d H:i:s"), 'act_month' => $month]);
             }
@@ -240,19 +240,20 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
-            if (in_array(0, $re)) {
-                Db::rollback();
-                return false;
-            } else {
+//            if (in_array(0, $re)) {
+//                Db::rollback();
+//                return false;
+//            } else {
                 // 提交事务
-                $this->sendWxMessage($pos['merchants_id'],$data['red_price']);
-                Db::commit();
-            }
-        } catch (\Exception $e) {
-            // 回滚事务
-            Db::rollback();
-            return false;
-        }
+
+                $this->sendWxMessage($pos['merchants_id'],$data['amount'],date("Y-m-d H:i:s",strtotime($data['tran_time'])),$data['fee_type']);
+//                Db::commit();
+//            }
+//        } catch (\Exception $e) {
+//            // 回滚事务
+//            Db::rollback();
+//            return false;
+//        }
 
     }
 
@@ -268,13 +269,12 @@ class Xiaohui
 //        $result = $business->getUnionIDByOpenid();
 //        return $result;
 //    }
-
-
+    private $tran_type = ['1'=>"标准",'2'=>"双免",'3'=>"扫码",'4'=>"快捷",'5'=>"特惠"];
     /**
      *  推送消息给用户绑定的额微信
      * @return mixed
      */
-    public function sendWxMessage($id,$red_price)
+    public function sendWxMessage($id,$amount,$tran_time,$type)
     {
         $user = Db::connect('xiaohui')
             ->table("sh_merchants")->alias('m')
@@ -284,7 +284,9 @@ class Xiaohui
             ->find();
         //根据用户ID查询用户的openid
         $data['openid'] = $user['openid'];
-        $data['red_price'] = $red_price;
+        $data['amount'] = $amount;
+        $data['tran_time'] = $tran_time;
+        $data['type']      = $this->tran_type[$type];
         $business = new WxBusiness();
         $result = $business->send($data);
         return $result;

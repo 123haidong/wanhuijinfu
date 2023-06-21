@@ -33,4 +33,5 @@ return [
     'wx_appid'   => 'wx63c463a1596cd7fb',
     //小程序密钥
     'wx_secret'   => '6ea0677efdd4c888d7916a8004997610',
+    'wx_public_appid'            => 'wxbce4a7e34e22f7b2'
 ];
