@@ -244,8 +244,8 @@ class Xiaohui
                 Db::rollback();
                 return false;
             } else {
-                 //提交事务
-                $this->sendWxMessage($pos['merchants_id'],$data['amount'],date("Y-m-d H:i:s",strtotime($data['tran_time'])),$data['fee_type']);
+                //提交事务
+                $this->sendWxMessage($pos['merchants_id'], $data['amount'], date("Y-m-d H:i:s", strtotime($data['tran_time'])), $data['fee_type']);
                 Db::commit();
             }
         } catch (\Exception $e) {
@@ -268,29 +268,30 @@ class Xiaohui
 //        $result = $business->getUnionIDByOpenid();
 //        return $result;
 //    }
-    private $tran_type = ['1'=>"标准",'2'=>"双免",'3'=>"扫码",'4'=>"快捷",'5'=>"特惠"];
+    private $tran_type = ['1' => "标准", '2' => "双免", '3' => "扫码", '4' => "快捷", '5' => "特惠"];
+
     /**
      *  推送消息给用户绑定的额微信
      * @return mixed
      */
-    public function sendWxMessage($id,$amount,$tran_time,$type)
+    public function sendWxMessage($id, $amount, $tran_time, $type)
     {
         $user = Db::connect('xiaohui')
             ->table("sh_merchants")->alias('m')
             ->join("sh_unionid u", "u.unionid=m.unionid", "left")
-            ->where(['m.id'=>$id])
+            ->where(['m.id' => $id])
             ->field('u.openid')
             ->find();
-        if ($user){
+        if ($user && isset($user['openid']) && !empty($user['openid'])) {
             //根据用户ID查询用户的openid
             $data['openid'] = $user['openid'];
             $data['amount'] = $amount;
             $data['tran_time'] = $tran_time;
-            $data['type']      = $this->tran_type[$type];
+            $data['type'] = $this->tran_type[$type];
             $business = new WxBusiness();
             $result = $business->send($data);
             return $result;
-        }else{
+        } else {
             return true;
         }
 
@@ -309,12 +310,12 @@ class Xiaohui
         //根据公众号openid查询数据表中是否存在UnionId
         $count = Db::connect('xiaohui')->table("sh_unionid")->where(['openid' => $result])->count();
         //1.0存在
-        if ($count){
+        if ($count) {
 //            $this->sendWxMessage();
-        }else{        //1.1不存在，根据openid查询公众号的UnionId
+        } else {        //1.1不存在，根据openid查询公众号的UnionId
             $business = new WxBusiness();
             $unionid = $business->getUnionIDByOpenid($result);
-            Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid'=>$unionid['unionid'],'openid'=>$result,'add_time'=>date('Y-m-d H:i:s')]);
+            Db::connect('xiaohui')->table("sh_unionid")->insert(['unionid' => $unionid['unionid'], 'openid' => $result, 'add_time' => date('Y-m-d H:i:s')]);
         }
 //        return $result;
     }
