@@ -201,7 +201,7 @@ class Xiaohui
         $merchants_total = Db::connect('xiaohui')->table("sh_merchants_total")->where(['merchants_id' => $pos['merchants_id'], 'month' => $month])->count();
         $pos_month = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->count();
         Db::startTrans();
-//        try {
+        try {
             if ($pos['state_id'] == 1) {
                 $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date("Y-m-d H:i:s"), 'act_month' => $month]);
             }
@@ -240,20 +240,19 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
-//            if (in_array(0, $re)) {
-//                Db::rollback();
-//                return false;
-//            } else {
-                // 提交事务
-
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                 //提交事务
                 $this->sendWxMessage($pos['merchants_id'],$data['amount'],date("Y-m-d H:i:s",strtotime($data['tran_time'])),$data['fee_type']);
-//                Db::commit();
-//            }
-//        } catch (\Exception $e) {
-//            // 回滚事务
-//            Db::rollback();
-//            return false;
-//        }
+                Db::commit();
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
 
     }
 
