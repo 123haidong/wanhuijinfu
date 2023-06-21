@@ -12,6 +12,11 @@ class Wx extends XiaohuiBase
     private $url = "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&";
     private $url_send = "https://api.weixin.qq.com/cgi-bin/message/template/send?";
     private $url_getuid = "https://api.weixin.qq.com/cgi-bin/user/info?";
+
+    /**
+     * @param $send
+     * @return mixed
+     */
     public function send($send)
     {
 //        $appid = Config::get('app.wx_appid');
@@ -32,7 +37,7 @@ class Wx extends XiaohuiBase
         $wx_return = $this->curl_post($url,$data_encode);
 //        var_dump($wx_return);
         $wx_return = json_decode($wx_return, true);
-        return $wx;
+        return $wx_return;
     }
 
     public function getAccessToken()

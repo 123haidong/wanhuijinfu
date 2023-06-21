@@ -286,7 +286,6 @@ class Xiaohui
         $data['openid'] = $user['openid'];
         $data['red_price'] = $red_price;
         $business = new WxBusiness();
-        $data = [];
         $result = $business->send($data);
         return $result;
     }
