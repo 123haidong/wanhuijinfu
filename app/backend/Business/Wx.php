@@ -28,11 +28,11 @@ class Wx extends XiaohuiBase
         $data['template_id'] = "RbexN_lxzh7BzaFMegjzvq-BE5jdVDi0hpWGy_SHzAA";
         $data['miniprogram']['appid'] = $appid;
         $data['miniprogram']['pagepath'] = "/pagesA/transactionDetails/transactionDetails";
-        $data['data']['first'] = "您好，您已刷卡成功~~~";
+        $data['data']['first']['value'] = "您好，您已刷卡成功~~~";
         $data['data']['keyword1']['value'] = $send['tran_time'];
         $data['data']['keyword2']['value'] = $send['type'];
-        $data['data']['keyword3']['value'] = $send['amount'];
-        $data['data']['remark'] = "您有一个红包待领取~~~";
+        $data['data']['keyword3']['value'] = $send['amount']." (红包待领取~~~)";
+        $data['data']['remark']['value'] = "您有一个红包待领取~~~";
         $data['client_msg_id'] = $this->make_businessnumber(10);
         $data_encode = json_encode($data);
         $wx_return = $this->curl_post($url,$data_encode);
