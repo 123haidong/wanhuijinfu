@@ -128,6 +128,9 @@ class Finance extends BaseController
             /**
              * 6.0交易表添加数据
              */
+            if (!isset($data['single_poundage'])){
+                $data['single_poundage'] = 0;
+            }
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
             if (!$add_data) {
                 return false;

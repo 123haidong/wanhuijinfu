@@ -64,7 +64,7 @@ class Finance extends FinanceBase
             $insert[] = ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],
                 'partner_id' => $value, 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => $type, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],
                 'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
-                'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
+                'sys_resp_code' => $data['sys_resp_code'],'single_poundage'=>$data['single_poundage'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
         }
 
         $res = Db::name('deal_flow_' . $month)->insertAll($insert);
