@@ -94,6 +94,9 @@ class GetData
         $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         $datas['card_type'] = 1;
+        if (isset($data['extraFee'])){
+            $datas['single_poundage'] = $data['extraFee']/1000000;
+        }
 //        switch ($data['cardType']) {
 //            case 1:
 //                $datas['card_type'] = 0;

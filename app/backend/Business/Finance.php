@@ -245,7 +245,7 @@ class Finance extends FinanceBase
 
             if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && ($pos['receive_type'] == 17 || $pos['receive_type'] == 19 || $pos['receive_type'] == 29) && $pos['is_optimal'] == 2) {
                 $days = 150;
-                if ($pos['receive_type'] == 17){
+                if ($pos['receive_type'] == 17) {
                     $days = 180;
                 }
                 if ((time() - $pos['act_time']) / 86400 >= $days) {
@@ -682,8 +682,10 @@ class Finance extends FinanceBase
             if (!$settlement) {
                 continue;
             }
+
             //获取对应交易类型的结算成本
             $settlement_ratio = $this->get_settlement_ratio($values, $settlement, $data, $partner, $pos);
+
             $their_earnings = $this->get_fenrun($data['card_type'], $data['amount'], $data['service_charge_fee'], $settlement_ratio, $settlement['cap_values'], $data['optimize_card']);
 
             if ($their_earnings > 0) {//如果分润大于等于0，跳出分润循环
@@ -737,7 +739,6 @@ class Finance extends FinanceBase
                 }
                 $instead_settlement_value = $this->get_settlement_ratio($hierarchy[$key + 1], $settlement_instead, $data, $partner, $pos);//直属下级的结算成本
                 $lower_cap_values = $settlement_instead['cap_values'];//直属下级的封顶值
-
                 $superior_earnings = $this->get_fenruns($data['card_type'], $data['amount'], $superior_settlement_value, $instead_settlement_value, $superior_cap_values, $lower_cap_values);
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
@@ -752,6 +753,99 @@ class Finance extends FinanceBase
 
             }
         }
+    }
+
+
+    /**
+     * 单笔手续费（1.0）
+     * @param $pos
+     * @param $data
+     * @return bool|void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     * @throws \think\exception\PDOException
+     */
+    public function singlePoundage($pos, $hierarchy,$data)
+    {
+        //   1、通过直属服务商ID查询cj_settlement_cost结算成本表取single单笔分润
+        //      01、该服务商无数据或有数据single单笔分润为0时，上级作为直属，找到直属代理商
+        //      02、判定是否走分润逻辑：
+        //        A、single_poundage单笔手续费小于single单笔分润时，忽略无逻辑
+        //        B、single_poundage单笔手续费大于等于single单笔分润时，往下执行
+        //    2、单笔分润计算方式：
+        //      A、直属代理商分润：分润和实际分润=single单笔分润
+        //      B、间接代理商分润：分润和实际分润=上级单笔分润-下级单笔分润，如小于0.01，忽略不添加数据表
+        //    3、修改数据表：在循环里重复修改
+        //      01、cj_partner表：personalmoney分润账户增加分润金额
+        //      02、cj_agent_mcount_202206日统计表：直属代理对应日期的agent_profit字段增加分润金额
+        //      03、cj_agent_mcount统计表：直属代理对应月份的agent_profit字段增加分润金额
+        //      04、cj_adminuser表：对应机构的partner_earnings服务商累计收益增加分润金额
+        //    4、添加数据表：cj_bill_2022_04表，循环重复添加
+        //      price、incomes取上边传下的金额，tran_time取交易时间
+        $hierarchy = array_reverse($hierarchy);
+        $hierarchy = array_values($hierarchy);
+        //2.查询出所有上级
+        $id_fenrun = $pos['partner_id'];
+        $their_earnings = 0;
+        foreach ($hierarchy as $keys => $values) {
+            if ($values == 0) {
+                continue;
+            }
+            //3.根据用户ID查询出用户的分润成本
+            $settlement = $this->getSettlementRatio($values, $pos['receive_type']);//分润成本
+            if (!$settlement || $settlement['single'] == 0) {
+                continue;
+            }
+            $their_earnings = $settlement['single'];
+            if ($their_earnings > 0) {//如果分润大于等于0，跳出分润循环
+                $id_fenrun = $values;//将当前用户的id作为此交易的直属。
+                break;
+            } else {
+                unset($hierarchy[$keys]);
+            }
+        }
+        if ($data['single_poundage'] >= $settlement['single']) {
+            //3.操作用户自己分润的金额
+            if (floatval($their_earnings) > 0.01 && floatval($their_earnings) < 100) {
+                //根据用户的等级得到层级和层级分润参数
+                if ($this->operation_single($id_fenrun, $their_earnings, $pos, $data) === false) {
+                    return false;
+                }
+            }
+
+            $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+            $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $id_fenrun))->field($filed)->find();
+            $hierarchy = array_values($hierarchy);
+            if ($hierarchy) {
+                foreach ($hierarchy as $key => $value) {
+                    if ($hierarchy[$key + 1] == 0) {
+                        break;
+                    }
+                    $superior_earnings = 0;
+                    $superior_settlement_value = 0;
+                    //根据上级用户的id查询出上级用户的结算比例和返现数据
+                    $superior_settlement = $this->getSettlementRatio($value, $pos['receive_type']);//上级用户分润成本
+                    if (!$superior_settlement) {
+                        continue;
+                    }
+                    //直属下级结算比例
+                    $settlement_instead = $this->getSettlementRatio($hierarchy[$key + 1], $pos['receive_type']);
+                    if (!$settlement_instead) {
+                        continue;
+                    }
+                    $superior_earnings = $superior_settlement['single'] - $settlement_instead['single'];
+                    if ($superior_earnings > 0 && $superior_earnings) {
+                        if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
+                            $this->operation_single($value, $superior_earnings, $pos, $data); //操作用户上级金额
+                        }
+                    }
+
+                }
+            }
+        }
+
     }
 
 

@@ -919,6 +919,49 @@ class FinanceBase
 
 
     /**
+     * @param $id_fenrun
+     * @param $their_earnings
+     * @param $pos
+     * @param $data
+     * @return false|void
+     * @throws \think\exception\PDOException
+     */
+    public function operation_single($id_fenrun, $their_earnings, $pos, $data)
+    {
+        $incomes = $their_earnings;
+        $month = date("Ym", time());
+        $date = date('Ymd');
+        $months = date("Y_m", time());
+        $month_date = date("Ymd", time());
+        $data['rrn'] = $pos['pos_sn'].strtotime($data['tran_time']).$id_fenrun;
+
+        //启动事务
+//        Db::startTrans();
+//        try {
+        $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
+        $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
+        $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
+        $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
+        $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+        //任意一个表写入失败都会抛出异常：
+
+//            if (in_array(0, $re)) {
+//                Db::rollback();
+//                return false;
+//            } else {
+//                // 提交事务
+//                Db::commit();
+//            }
+//        } catch (\Exception $e) {
+//            // 回滚事务
+//            Db::rollback();
+//            return false;
+//        }
+
+    }
+
+
+    /**
      *根据用户的id查询用户的结算比例
      */
     public function get_settlement_ratio($id, $settlement, $data, $partner, $pos)

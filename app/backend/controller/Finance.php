@@ -179,6 +179,12 @@ class Finance extends BaseController
                     //标记导入成功
                     Db::name("excel")->where('rrn', $data['rrn'])->update(['state_id' => 1]);
                 }
+                /**
+                 * 16.0 单笔分润逻辑
+                 */
+                if (isset($data['single_poundage']) && $data['single_poundage']>0){
+                    $business->singlePoundage($pos,$hierarchy,$data);
+                }
             }
 
 //            /**
