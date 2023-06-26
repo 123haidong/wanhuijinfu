@@ -577,6 +577,44 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 合利宝（多智）
+     * @return string
+     */
+    public function getOpenShopScan()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getOpenShopScan");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $rsa = [];
+        try {
+            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "OK";
+            return $result;
+        }
+
+        $result = "OK";
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->TreasureData($rsa);
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "OK";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
     /**
      * 合利宝（AES）
      * @return string
