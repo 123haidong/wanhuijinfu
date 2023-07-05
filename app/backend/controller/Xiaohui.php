@@ -78,6 +78,8 @@ class Xiaohui
         if (date('m', strtotime($data['tran_time'])) != date('m')) {
             return true;
         }
+        $month = date('Y_m', strtotime($data['tran_time']));
+        $business->operating_table($month);
 
         $pos = Db::connect('xiaohui')->table('sh_pos')->where(array('pos_sn' => $data['pos_sn']))->find();
 

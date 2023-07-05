@@ -102,6 +102,43 @@ class XiaohuiBase
         '12' => 'december',
     );
 
+
+    /**
+     * 添加月份表
+     * @param $month
+     */
+    public function operating_table($month)
+    {
+        //每个月的流水表，没有则添加，有就不做操作
+        $isTable = Db::connect('xiaohui')->query("show sh_deal_flow_" . $month);
+        if (!$isTable) {
+            $sql = "CREATE TABLE `sh_deal_flow_" . $month . "` (
+  `id` int(10) NOT NULL AUTO_INCREMENT COMMENT '自增主键id',
+  `company_id` int(10) NOT NULL DEFAULT '0' COMMENT '公司ID',
+  `merchants_id` int(10) NOT NULL COMMENT '用户ID',
+  `platform_id` tinyint(2) NOT NULL DEFAULT '1' COMMENT '平台1：畅捷2：乐刷',
+  `pos_sn` varchar(32) NOT NULL COMMENT 'pos机的SN',
+  `category` tinyint(2) NOT NULL DEFAULT '1' COMMENT '类别（1正常交易、2服务费代扣、3流量卡代扣）',
+  `card_type` int(2) unsigned NOT NULL COMMENT '卡类型：0借记卡、1信用卡、2未知',
+  `fee_type` smallint(1) NOT NULL COMMENT '交易类型：1标准、2双免、3扫码、4快捷、5特惠',
+  `customer_no` varchar(50) NOT NULL COMMENT '商户号',
+  `merchant_name` varchar(255) DEFAULT NULL COMMENT '商户名称',
+  `amount` decimal(20,2) NOT NULL COMMENT '交易金额',
+  `service_charge_fee` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '手续费',
+  `single_poundage` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '单笔结算手续费',
+  `rrn` varchar(150) NOT NULL COMMENT '参考号',
+  `is_receive` tinyint(1) NOT NULL DEFAULT '3' COMMENT '红包状态：1未领取、2已领取、3无红包',
+  `red_price` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '红包金额',
+  `trading_day` int(11) NOT NULL DEFAULT '0' COMMENT '交易日期',
+  `tran_time` datetime NOT NULL COMMENT '交易时间',
+  `add_time` datetime NOT NULL COMMENT '流水添加时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `rrn` (`rrn`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='交易月表';";
+            Db::connect('xiaohui')->execute($sql);
+        }
+    }
+
     /**
      * 根据用户的ID和传入的类型，查询出对应的返现值(1.0)
      */
@@ -263,13 +300,13 @@ class XiaohuiBase
      * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
-    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id,$integral_type)
+    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id, $integral_type)
     {
         $month = date("Y_m");
         if ($money > 0) {
-            if ($integral_type == 1){
+            if ($integral_type == 1) {
                 $integral_filed = 'remaining_integral';
-            }else{
+            } else {
                 $integral_filed = 'two_integral';
             }
             //启动事务
@@ -517,9 +554,9 @@ class XiaohuiBase
         return $result;
     }
 
-    public function get_switch($id,$receive_type)
+    public function get_switch($id, $receive_type)
     {
-        $cost = Db::connect('xiaohui')->table('settlement_cost')->where(['user_id'=>$id,'receive_type'=>$receive_type])->field('switch_fenrun,optimize_share_price,switch_card')->find();
+        $cost = Db::connect('xiaohui')->table('settlement_cost')->where(['user_id' => $id, 'receive_type' => $receive_type])->field('switch_fenrun,optimize_share_price,switch_card')->find();
         return $cost;
     }
 
@@ -529,243 +566,6 @@ class XiaohuiBase
         return $result;
     }
 
-    /**
-     * 添加月份表
-     * @param $month
-     */
-    public function operating_table($month)
-    {
-        //每个月的流水表，没有则添加，有就不做操作
-        $isTable = Db::query('SHOW TABLES LIKE "cj_pos_' . $month . '"');
-        if (!$isTable) {
-            $sql = "CREATE TABLE `cj_pos_" . $month . "` (
-                                               `pos_sn` varchar(50) NOT NULL,
-                                              `profit` decimal(50,2) NOT NULL DEFAULT '0.00',
-                                              `id` varchar(50) NOT NULL,
-                                              `add_time` varchar(20) NOT NULL,
-                                              `goods_id` int(20) NOT NULL,
-                                              `model` varchar(20) NOT NULL,
-                                              `state_id` tinyint(2) NOT NULL COMMENT '1:代表有效数据2：代表无效数据',
-                                              `partner_id` int(20) NOT NULL COMMENT '用户ID',
-                                              `card_type` int(2) NOT NULL COMMENT '0:借记卡1：贷记卡',
-                                              `fee_type` varchar(20) NOT NULL COMMENT 'YM YN云闪付 B普通',
-                                              `level_one_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为1的用户id',
-                                              `level_two_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为2的用户id',
-                                              `level_three_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为3的用户id',
-                                              `level_four_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为4的用户id',
-                                              `level_five_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为5的用户id',
-                                              `level_six_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为6的用户id',
-                                              `level_seven_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为7的用户id',
-                                              `level_eight_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为8的用户id',
-                                              `platform` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1：畅捷2：乐刷',
-                                              `affiliation` int(10) NOT NULL DEFAULT '1' COMMENT '机构id',
-                                              PRIMARY KEY (`id`),
-                                              UNIQUE KEY `id` (`id`) USING BTREE,
-                                              KEY `goods_id` (`goods_id`) USING BTREE,
-                                              KEY `pos_sn` (`pos_sn`) USING BTREE,
-                                              KEY `card_type_p` (`card_type`,`partner_id`) USING BTREE,
-                                              KEY `fee_type_p` (`fee_type`,`partner_id`) USING BTREE,
-                                              KEY `partner_id` (`partner_id`) USING BTREE,
-                                              KEY `level_one_partnerid` (`level_one_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_two_partnerid` (`level_two_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_three_partnerid` (`level_three_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_four_partnerid` (`level_four_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_five_partnerid` (`level_five_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_six_partnerid` (`level_six_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_seven_partnerid` (`level_seven_partnerid`,`platform`) USING BTREE,
-                                              KEY `level_eight_partnerid` (`level_eight_partnerid`,`platform`) USING BTREE,
-                                              KEY `card_type_plat` (`card_type`,`platform`) USING BTREE
-                                            ) ENGINE=InnoDB DEFAULT CHARSET=utf8";
-            Db::execute($sql);
-
-        }
-
-        //增加详细当月流水表
-        $isTable_deal = Db::query('SHOW TABLES LIKE "cj_deal_flow_' . $month . '"');
-        if (!$isTable_deal) {
-            $sql = "CREATE TABLE `cj_deal_flow_" . $month . "` (
-                      `id` int(10) NOT NULL AUTO_INCREMENT COMMENT '自增主键id',
-                      `partner_id` int(10) NOT NULL COMMENT '用户ID',
-                      `type_partner` tinyint(4) NOT NULL DEFAULT '1' COMMENT '1：服务商 2：商户',
-                      `pos_sn` char(32) NOT NULL COMMENT 'pos机的SN',
-                      `tran_time` datetime NOT NULL COMMENT '交易时间',
-                      `card_type` int(2) unsigned NOT NULL COMMENT '卡类型，0:借记卡，1:信用卡',
-                      `merchant_name` varchar(255) NOT NULL COMMENT '商户名称',
-                      `merchantid` char(50) NOT NULL COMMENT '商户号',
-                      `amount` decimal(20,2) NOT NULL COMMENT '交易金额',
-                      `settle_amount` decimal(20,2) NOT NULL COMMENT '结算金额',
-                      `fee_type` varchar(10) NOT NULL COMMENT '手续费计算类型  Y - 优惠,M - 减免,B - 标准,YN - 云闪付NFC, YM - 云闪付双免',
-                      `sys_resp_code` char(20) NOT NULL COMMENT '收单平台应答码； 00 – 交易成功； 其他返回为交易失败',
-                      `add_time` datetime NOT NULL COMMENT '流水添加时间',
-                      `rrn` char(50) NOT NULL COMMENT '参考号',
-                      `state_id` tinyint(2) NOT NULL COMMENT '1：代表有效数据2：代表无效数据',
-                      `traceno` varchar(20) NOT NULL COMMENT '凭证号',
-                      `level_one_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为1的用户id',
-                      `level_two_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为2的用户id',
-                      `level_three_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为3的用户id',
-                      `level_four_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为4的用户id',
-                      `level_five_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为5的用户id',
-                      `level_six_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为6的用户id',
-                      `level_seven_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为7的用户id',
-                      `level_eight_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为8的用户id',
-                      `goods_id` int(10) NOT NULL COMMENT '产品ID',
-                      `service_charge_fee` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '手续费',
-                      `rate` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT '费率',
-                      `platform` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1：畅捷2：乐刷',
-                      `trading_day` int(11) NOT NULL DEFAULT '0' COMMENT '交易日期',
-                      `single_poundage` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '单笔结算手续费',
-                      PRIMARY KEY (`id`),
-                      UNIQUE KEY `rrn` (`rrn`) USING BTREE,
-                      KEY `time` (`tran_time`) USING BTREE,
-                      KEY `card_type_pid` (`card_type`,`partner_id`) USING BTREE,
-                      KEY `fee_type_pid` (`fee_type`,`partner_id`) USING BTREE,
-                      KEY `goods_id` (`goods_id`) USING BTREE,
-                      KEY `l_f_p` (`level_one_partnerid`,`fee_type`,`platform`),
-                      KEY `l_w_f_p` (`level_two_partnerid`,`fee_type`,`platform`) USING BTREE,
-                      KEY `l_trading_day` (`level_one_partnerid`,`trading_day`) USING BTREE
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8";
-            Db::execute($sql);
-        }
-
-
-        //增加账单表
-        $isTable_bill = Db::query('SHOW TABLES LIKE "cj_bill_' . $month . '"');
-        if (!$isTable_bill) {
-            $sql = "CREATE TABLE `cj_bill_" . $month . "` (
-                                                  `id` int(20) NOT NULL AUTO_INCREMENT,
-                                                  `type_partner` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1:代理商2：商户',
-                                                  `partner_id` int(20) NOT NULL,
-                                                  `type` tinyint(2) NOT NULL DEFAULT '0' COMMENT '1:分润，2：激活返现3：达标返现4：累计或第三个月未达标5：第二个月未达标6:货款收入7:累计6个月划拨未激活 8：其他9:商户奖励 10:商户押金返现',
-                                                  `description` varchar(250) DEFAULT NULL COMMENT '操作说明',
-                                                  `price` decimal(20,2) NOT NULL,
-                                                  `add_time` varchar(20) NOT NULL,
-                                                  `state_id` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1:有效数据2：失效数据',
-                                                  `rrn` char(50) NOT NULL COMMENT '唯一标识',
-                                                  `card_type` int(10) NOT NULL DEFAULT '1' COMMENT '1：借记卡2：贷记卡3：云闪付4：其他',
-                                                  `pos_sn` varchar(50) NOT NULL DEFAULT '1111111' COMMENT 'Sn号',
-                                                  `lower_id` int(20) NOT NULL DEFAULT '0' COMMENT '下级ID',
-                                                  `level_one_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为1的用户id',
-                                                  `level_two_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为2的用户id',
-                                                  `level_three_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为3的用户id',
-                                                  `level_four_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为4的用户id',
-                                                  `level_five_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为5的用户id',
-                                                  `level_six_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为6的用户id',
-                                                  `level_seven_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为7的用户id',
-                                                  `level_eight_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为8的用户id',
-                                                  `incomes` decimal(20,2) NOT NULL COMMENT '实际到账金额',
-                                                  `is_show` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1：显示 2：隐藏',
-                                                  `month_date` int(10) NOT NULL DEFAULT '20210801' COMMENT '信息增加年月日',
-                                                  `investment_id` int(10) NOT NULL DEFAULT '0' COMMENT '招商中心ID',
-                                                  `affiliation` int(10) NOT NULL DEFAULT '0' COMMENT '机构ID',
-                                                  `trading_month` int(10) NOT NULL DEFAULT '20210801' COMMENT '交易月份',
-                                                  `amount` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '交易金额',
-                                                  `fee_type` varchar(10) NOT NULL COMMENT '交易方式',
-                                                  PRIMARY KEY (`id`) USING BTREE,
-                                                  KEY `id` (`id`) USING BTREE,
-                                                  KEY `rrn` (`rrn`) USING BTREE,
-                                                  KEY `type_pid` (`type`,`partner_id`) USING BTREE,
-                                                  KEY `level_one_partnerid` (`level_one_partnerid`) USING BTREE,
-                                                  KEY `level_two_partnerid` (`level_two_partnerid`) USING BTREE,
-                                                  KEY `level_three_partnerid` (`level_three_partnerid`) USING BTREE,
-                                                  KEY `level_four_partnerid` (`level_four_partnerid`) USING BTREE,
-                                                  KEY `level_five_partnerid` (`level_five_partnerid`) USING BTREE,
-                                                  KEY `level_six_partnerid` (`level_six_partnerid`) USING BTREE,
-                                                  KEY `level_seven_partnerid` (`level_seven_partnerid`) USING BTREE,
-                                                  KEY `level_eight_partnerid` (`level_eight_partnerid`) USING BTREE,
-                                                  KEY `month_date` (`month_date`) USING BTREE,
-                                                  KEY `affiliation` (`affiliation`) USING BTREE,
-                                                  KEY `investment_id` (`investment_id`) USING BTREE,
-                                                  KEY `partner_id` (`partner_id`,`state_id`,`type`) USING BTREE
-                                                ) ENGINE=InnoDB DEFAULT CHARSET=utf8;";
-            Db::execute($sql);
-        }
-
-
-        //增加流量卡充值表
-        $isTable_bill = Db::query('SHOW TABLES LIKE "cj_top_up_water_' . $month . '"');
-        if (!$isTable_bill) {
-            $sql = "CREATE TABLE `cj_top_up_water_" . $month . "` (
-             `id` int(20) NOT NULL AUTO_INCREMENT,
-              `investment` tinyint(10) NOT NULL DEFAULT '1' COMMENT '招商中心ID',
-              `affiliation` int(10) NOT NULL DEFAULT '1' COMMENT '所属机构id',
-              `partner_id` int(20) NOT NULL DEFAULT '0' COMMENT '合伙人id',
-              `receive_type` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1：畅捷 2：乐刷',
-              `goods_id` int(20) NOT NULL DEFAULT '0' COMMENT '产品ID',
-              `pos_sn` varchar(50) DEFAULT NULL COMMENT 'pos机sn码',
-              `traffic_card_id` char(50) NOT NULL COMMENT '流量卡ID',
-              `state_id` tinyint(1) DEFAULT '1' COMMENT 'SIM卡状态，1：需充值 2：以充值3：不充值 4：休眠',
-              `add_time` varchar(20) DEFAULT '0',
-              `update_time` varchar(20) DEFAULT '0' COMMENT '激活时间',
-              `internet_things_id` varchar(50) NOT NULL COMMENT '物联卡ID',
-              `expiry_month` int(11) NOT NULL DEFAULT '202106' COMMENT '到期月份',
-              `recharge_state_id` tinyint(10) NOT NULL DEFAULT '1' COMMENT '充值状态1：未充值2：充值成功3：充值失败',
-              `recharge_price` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '充值金额',
-              `show_recharge_price` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '显示金额',
-              `is_show` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1：显示2：不显示',
-              `use_amount` decimal(10,3) DEFAULT NULL COMMENT '使用量',
-              PRIMARY KEY (`id`),
-              UNIQUE KEY `traffic_card_id` (`traffic_card_id`) USING BTREE,
-              KEY `partner_id` (`partner_id`) USING BTREE,
-              KEY `state_id` (`state_id`) USING BTREE,
-              KEY `id` (`id`) USING BTREE,
-              KEY `state_id_partner_id_act_time` (`state_id`,`partner_id`,`update_time`) USING BTREE,
-              KEY `goods_id_state_id_transfer_time` (`goods_id`,`state_id`) USING BTREE,
-              KEY `goods_id_state_id_time_limit` (`goods_id`,`state_id`) USING BTREE,
-              KEY `receive_type_goods_id_partner_id` (`goods_id`,`receive_type`,`partner_id`) USING BTREE,
-              KEY `pos_sn` (`pos_sn`) USING BTREE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COMMENT='每月统计充值表';";
-            Db::execute($sql);
-        }
-
-
-        //增加账单表
-        $isTable_bill_detail = Db::query('SHOW TABLES LIKE "cj_bill_detail_' . $month . '"');
-        if (!$isTable_bill_detail) {
-            $sql = "CREATE TABLE `cj_bill_detail_" . $month . "` (
-                                          `id` int(20) NOT NULL AUTO_INCREMENT,
-                                          `type_partner` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1:代理商2：商户',
-                                          `type` tinyint(2) NOT NULL DEFAULT '0' COMMENT '1:分润，2：激活返现3：达标返现4：累计或第三个月未达标5：第二个月未达标6:货款收入7:累计6个月划拨未激活 8：其他',
-                                          `add_time` varchar(20) NOT NULL,
-                                          `state_id` tinyint(2) NOT NULL DEFAULT '1' COMMENT '1:有效数据2：失效数据',
-                                          `rrn` char(50) NOT NULL COMMENT '唯一标识',
-                                          `card_type` int(10) NOT NULL DEFAULT '1' COMMENT '1：借记卡2：贷记卡3：云闪付4：其他',
-                                          `pos_sn` varchar(50) NOT NULL DEFAULT '1111111' COMMENT 'Sn号',
-                                          `lower_id` int(20) NOT NULL DEFAULT '0' COMMENT '下级ID',
-                                          `level_one_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为1的用户id',
-                                          `level_two_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为2的用户id',
-                                          `level_three_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为3的用户id',
-                                          `level_four_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为4的用户id',
-                                          `level_five_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为5的用户id',
-                                          `level_six_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为6的用户id',
-                                          `level_seven_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为7的用户id',
-                                          `level_eight_partnerid` int(10) NOT NULL DEFAULT '1' COMMENT '层级为8的用户id',
-                                          `level_one_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '一代分润',
-                                          `level_two_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '二代分润',
-                                          `level_three_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '三代分润',
-                                          `level_four_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '四代分润',
-                                          `level_five_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '五代分润',
-                                          `level_six_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '六代分润',
-                                          `level_seven_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '七代分润',
-                                          `level_eight_fenrun` decimal(20,2) NOT NULL DEFAULT '0.00' COMMENT '八代分润',
-                                          `incomes` decimal(20,2) NOT NULL COMMENT '实际到账金额',
-                                          PRIMARY KEY (`id`) USING BTREE,
-                                          UNIQUE KEY `rrn` (`rrn`) USING BTREE,
-                                          KEY `id` (`id`) USING BTREE,
-                                          KEY `type_pid` (`type`) USING BTREE,
-                                          KEY `level_one_partnerid` (`level_one_partnerid`) USING BTREE,
-                                          KEY `level_two_partnerid` (`level_two_partnerid`) USING BTREE,
-                                          KEY `level_three_partnerid` (`level_three_partnerid`) USING BTREE,
-                                          KEY `level_four_partnerid` (`level_four_partnerid`) USING BTREE,
-                                          KEY `level_five_partnerid` (`level_five_partnerid`) USING BTREE,
-                                          KEY `level_six_partnerid` (`level_six_partnerid`) USING BTREE,
-                                          KEY `level_seven_partnerid` (`level_seven_partnerid`) USING BTREE,
-                                          KEY `level_eight_partnerid` (`level_eight_partnerid`) USING BTREE
-                                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8;";
-            Db::execute($sql);
-            //优化数据
-            $this->optimize();
-        }
-    }
 
     /**
      * 将机构设置好的优化数据分配给所属的SN
@@ -863,9 +663,9 @@ class XiaohuiBase
      * @return int
      * 数据优化
      */
-    public function optimizing($id,$receive_type)
+    public function optimizing($id, $receive_type)
     {
-        $switch = $this->get_switch($id,$receive_type);
+        $switch = $this->get_switch($id, $receive_type);
         return $switch;
     }
 
@@ -878,7 +678,7 @@ class XiaohuiBase
      * @return false|void
      * @throws \think\exception\PDOException
      */
-    public function operation_amount($id_fenrun, $their_earnings, $pos, $data,$switch)
+    public function operation_amount($id_fenrun, $their_earnings, $pos, $data, $switch)
     {
         $incomes = $their_earnings;
         if ($switch['switch_fenrun'] == 1) {//需要优化，
@@ -888,7 +688,7 @@ class XiaohuiBase
         $date = date('Ymd');
         $months = date("Y_m", time());
         $month_date = date("Ymd", time());
-        $data['rrn'] = $pos['pos_sn'].strtotime($data['tran_time']).$id_fenrun;
+        $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']) . $id_fenrun;
 
         //启动事务
 //        Db::startTrans();
@@ -1127,7 +927,7 @@ class XiaohuiBase
      * @param $data
      * @return bool|string
      */
-    public function curl_post_from($url, $data = array(),$headers)
+    public function curl_post_from($url, $data = array(), $headers)
     {
 
         $curl = curl_init(); // 启动一个CURL会话
@@ -1145,7 +945,7 @@ class XiaohuiBase
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         $result = curl_exec($curl); // 执行操作
         if (curl_errno($curl)) {
-            echo 'Errno'.curl_error($curl);//捕抓异常
+            echo 'Errno' . curl_error($curl);//捕抓异常
         }
         curl_close($curl); // 关闭CURL会话
 
@@ -1159,7 +959,7 @@ class XiaohuiBase
      * @param $data
      * @return bool|string
      */
-    public function curl_post_from_json($url, $data,$headers)
+    public function curl_post_from_json($url, $data, $headers)
     {
 
         $curl = curl_init(); // 启动一个CURL会话
@@ -1177,7 +977,7 @@ class XiaohuiBase
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         $result = curl_exec($curl); // 执行操作
         if (curl_errno($curl)) {
-            return 'Errno'.curl_error($curl);//捕抓异常
+            return 'Errno' . curl_error($curl);//捕抓异常
         }
         curl_close($curl); // 关闭CURL会话
 
