@@ -1204,6 +1204,10 @@ class GetData
         } else {//2.
             $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
+
+        if (isset($data['otherFee'])){
+            $datas['single_poundage'] = $data['otherFee']/100;
+        }
         if ($data['transType'] == "03" || $data['transType'] == "WX" || $data['transType'] == "AP") {//银联扫码，微信，支付宝
             if ($datas['amount'] <= 1000 && $data['transType'] == "03") {
                 $datas['fee_type'] = "Q";

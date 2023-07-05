@@ -251,6 +251,28 @@ class Finance extends BaseController
                             Db::name('traffic_withholding_water')->insert($insert);
                         }
                     }
+                }else{
+                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn'=>$pos['pos_sn'],'type'=>1])->field('withholding_cash,add_time')->order('id desc')->find();
+                    if ($traffic){
+                        if(time()-strtotime($traffic['add_time']) > 3600*24*300){
+                            $data['busiType'] = 32;
+                            $data['traffic_code'] = $traffic['withholding_cash'];
+                            $data['merchantId'] = $pos['customer_no'];
+                            $result = $this->applyHappyPay($data);
+                            $insert['rrn'] = $result['data']['reqId'];
+
+                            if ($result['error_code'] == 0) {
+                                $insert['withholding_cash'] = $data['traffic_code'];
+                                $insert['receive_type'] = 18;
+                                $insert['type'] = 1;
+                                $insert['error_msg'] = "申请成功";
+                                $insert['state_id'] = 1;
+                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'],'update_time'=>time()]);
+                                Db::name('traffic_withholding_water')->insert($insert);
+                            }
+                        }
+                    }
+
                 }
             }
             /**
