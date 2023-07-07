@@ -159,6 +159,18 @@ Route::post('uploadMerchant', 'backend/ContentCard/uploadMerchant');
  */
 Route::post('getOpenShopTreasure', 'backend/GetData/getOpenShopTreasure');
 
+
+/**
+ * 合收银
+ */
+Route::post('getCashRegister', 'backend/GetData/getCashRegister');
+
+Route::post('getOpenShop', 'backend/GetData/getOpenShop');
+
+Route::post('getOpenShopScan', 'backend/GetData/getOpenShopScan');
+
+
+
 /**
  * 合利宝AES
  */
