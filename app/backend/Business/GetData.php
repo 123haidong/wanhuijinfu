@@ -736,6 +736,17 @@ rTI/kZaVLC7q
 
 
     /**
+     * 3DES 解密
+     * @param $param
+     * @return string
+     */
+    public function des3DecryptOpen($param,$key)
+    {
+        return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $key, OPENSSL_RAW_DATA);
+    }
+
+
+    /**
      * 加密方法，对数据进行加密，返回加密后的数据
      *
      * @param string $data 要加密的数据

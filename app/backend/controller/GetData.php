@@ -541,8 +541,8 @@ class GetData extends Finance
 
 
     /**
-     * 合利宝（留建通）
-     * @return string
+     * 合利宝（刘建通）
+     * @return \think\response\Json
      */
     public function getOpenShop()
     {
@@ -551,26 +551,23 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
+        $datas = json_decode($datas,true);
         try {
-            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
+            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result = "OK";
-            return $result;
+            $result="success";
         }
-
-        $result = "OK";
+        $data = json_decode($rsa,true);
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->TreasureData($rsa);
+            $datas = $lib->OpenShop($rsa);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "OK";
-            return $result;
+            $result="success";
         }
-
 
         return $result;
 
@@ -615,36 +612,34 @@ class GetData extends Finance
 
 
     /**
-     * 合利宝（多智）
+     * 合利宝（扫码）
      * @return string
      */
     public function getOpenShopScan()
     {
         $datas = file_get_contents('php://input');
-        Log::record("getOpenShopScan");
+        Log::record("getOpenShop");
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
+        $datas = json_decode($datas,true);
         try {
-            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
+            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result = "OK";
-            return $result;
+            $result="success";
         }
 
-        $result = "OK";
+        $data = json_decode($rsa,true);
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->TreasureData($rsa);
+            $datas = $lib->OpenShopScan($rsa);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "OK";
-            return $result;
+            $result="success";
         }
-
 
         return $result;
 

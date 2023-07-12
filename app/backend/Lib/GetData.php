@@ -94,8 +94,8 @@ class GetData
         $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         $datas['card_type'] = 1;
-        if (isset($data['extraFee'])){
-            $datas['single_poundage'] = $data['extraFee']/1000000;
+        if (isset($data['extraFee'])) {
+            $datas['single_poundage'] = $data['extraFee'] / 1000000;
         }
 //        switch ($data['cardType']) {
 //            case 1:
@@ -352,6 +352,87 @@ class GetData
 
 
     /**
+     * 乐Epay数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function OpenShop($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['agentOrderId'];
+        $brush['rrn'] = $data['agentOrderId'];
+        $brush['merchantid'] = $data['userId'];
+        $brush['tran_time'] = $data['completeDate'];
+        $brush['amount'] = $data['orderAmount'];
+        $brush['service_charge_fee'] = round((float)$data['orderAmount'] * $data['trxFeeRadio'], 2);
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['mposTrxType'] == 'FLASH') {//
+            $brush['fee_type'] = "YM";
+        } else {
+            $brush['fee_type'] = "B";
+        }
+
+        if ($data['payOrderFlag'] == 3) {//
+            $brush['fee_type'] = "T";
+        }
+
+        if ($data['onlineCardType'] == 'DEBIT') {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['tusn'];
+        $brush['merchant_name'] = $data['userName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['single_poundage'] = $data['singleFee'];
+
+        $brush['category'] = 1;
+        if ($data['deposit'] > 0) {
+            $brush['category'] = 2;
+        }
+        if ($data['simFee'] > 0) {
+            $brush['category'] = 3;
+        }
+
+
+
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
+    /**
+     * 乐Epay数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function OpenShopScan($data)
+    {
+        $brush = [];
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $brush['merchantid'] = $data['userId'];
+        $brush['tran_time'] = $data['completeDate'];
+        $brush['amount'] = $data['orderAmount'];
+        $brush['service_charge_fee'] = round((float)$data['orderAmount'] * $data['trxFeeRadio'], 2);
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        $brush['fee_type'] = "Q";
+        $brush['card_type'] = 1;
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['sn'];
+        $brush['merchant_name'] = $data['realName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['single_poundage'] = $data['singleFee'];
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+    /**
      * 合利宝（AES）
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
@@ -394,7 +475,6 @@ class GetData
                 $brush['card_type'] = 0;
             }
         }
-
 
 
         $brush['status'] = "success";;
@@ -1205,8 +1285,8 @@ class GetData
             $datas['card_type'] = 1;//（畅捷）1：信用卡
         }
 
-        if (isset($data['otherFee'])){
-            $datas['single_poundage'] = $data['otherFee']/100;
+        if (isset($data['otherFee'])) {
+            $datas['single_poundage'] = $data['otherFee'] / 100;
         }
         if ($data['transType'] == "03" || $data['transType'] == "WX" || $data['transType'] == "AP") {//银联扫码，微信，支付宝
             if ($datas['amount'] <= 1000 && $data['transType'] == "03") {
@@ -1256,9 +1336,9 @@ class GetData
     {
 
         $datas = [];
-        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['gmtCreate']));
-        $datas['amount'] = $data['amount']/100;
-        $datas['service_charge_fee'] = $data['tradeFee']/100;
+        $datas['tran_time'] = date('Y-m-d H:i:s', strtotime($data['gmtCreate']));
+        $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = $data['tradeFee'] / 100;
         if ($data['cardType'] == 0) {
             $datas['card_type'] = 0;//（畅捷）0：借记卡
         } else {//2.
@@ -1284,9 +1364,9 @@ class GetData
         $datas['merchantid'] = $data['merchantCode'];
         if ($data['serviceType'] == 1) {
             $datas['category'] = 2;
-        }elseif($data['serviceType'] == 2){
+        } elseif ($data['serviceType'] == 2) {
             $datas['category'] = 3;
-        }else{
+        } else {
             $datas['category'] = 1;
         }
         $datas['sys_resp_code'] = "success";
@@ -1464,7 +1544,7 @@ class GetData
         $datas['merchant_name'] = "";
         if ($data['transType'] == 'scanPay') {
             $datas['fee_type'] = "Q";
-        } else{
+        } else {
             $datas['fee_type'] = "B";
         }
         $datas['sys_resp_code'] = "success";
