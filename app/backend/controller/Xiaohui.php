@@ -79,7 +79,7 @@ class Xiaohui
             return true;
         }
         $month = date('Y_m', strtotime($data['tran_time']));
-        $business->operating_table($month);
+//        $business->operating_table($month);
 
         $pos = Db::connect('xiaohui')->table('sh_pos')->where(array('pos_sn' => $data['pos_sn']))->find();
 
@@ -108,6 +108,7 @@ class Xiaohui
         }
         $data['is_vip'] = 1;
         $data['red_price'] = 0;
+
 
         if ($data['card_type'] != 0) {
             $company_platform = Db::connect('xiaohui')->table('sh_company_platform')->where(['company_id' => $pos['company_id'], 'platform_id' => $pos['platform_id']])->field('settlement_id')->find();
