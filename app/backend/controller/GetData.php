@@ -574,41 +574,41 @@ class GetData extends Finance
 
     }
 
-    /**
-     * 合收银（刘建通）
-     * @return string
-     */
-    public function getCashRegister()
-    {
-        $datas = file_get_contents('php://input');
-        Log::record("getCashRegister");
-        Log::record($datas);
-        $business = new GetDataBusiness();
-        $rsa = [];
-        try {
-            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "OK";
-            return $result;
-        }
-
-        $result = "OK";
-        //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->TreasureData($rsa);
-            $res = $this->uploadflashdata($datas);
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "OK";
-            return $result;
-        }
-
-
-        return $result;
-
-    }
+//    /**
+//     * 合收银（刘建通）
+//     * @return string
+//     */
+//    public function getCashRegister()
+//    {
+//        $datas = file_get_contents('php://input');
+//        Log::record("getCashRegister");
+//        Log::record($datas);
+//        $business = new GetDataBusiness();
+//        $rsa = [];
+//        try {
+//            $rsa = $business->rsaDecrypt($datas, 'open_shop_config', 128);
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $result = "OK";
+//            return $result;
+//        }
+//
+//        $result = "OK";
+//        //这里处理用户逻辑
+//        try {
+//            $lib = new GetDataLib();
+//            $datas = $lib->TreasureData($rsa);
+//            $res = $this->uploadflashdata($datas);
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result = "OK";
+//            return $result;
+//        }
+//
+//
+//        return $result;
+//
+//    }
 
 
 
@@ -651,10 +651,10 @@ class GetData extends Finance
      * 合利宝（扫码）
      * @return string
      */
-    public function getCombinedCash()
+    public function getCashRegister()
     {
         $datas = file_get_contents('php://input');
-        Log::record("getCombinedCash");
+        Log::record("getCashRegister");
         Log::record($datas);
         $business = new SM4();
         $datas = json_decode($datas,true);
