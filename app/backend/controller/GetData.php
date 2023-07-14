@@ -11,6 +11,7 @@ use app\backend\Lib\GetData as GetDataLib;
 use app\backend\service\Crypt3Des;
 use think\validate\ValidateRule;
 use app\backend\Business\Finance as FinanceBusiness;
+use app\backend\Business\SM4;
 use think\facade\Config;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
@@ -644,6 +645,43 @@ class GetData extends Finance
         return $result;
 
     }
+
+
+    /**
+     * 合利宝（扫码）
+     * @return string
+     */
+    public function getCombinedCash()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getCombinedCash");
+        Log::record($datas);
+        $business = new SM4();
+        $datas = json_decode($datas,true);
+        $key = hex2bin("6752704f544a644d6f6b326e4731475a");
+        try {
+            $rsa = $business->decrypt($key, hex2bin($datas['data']));
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result="success";
+        }
+        $data = json_decode($rsa,true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->OpenCombinedCash($data);
+            $res = $this->uploadflashdata($datas);
+            $result="success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result="success";
+        }
+
+        return $result;
+
+    }
+
+
 
 
     /**

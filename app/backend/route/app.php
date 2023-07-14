@@ -169,6 +169,8 @@ Route::post('getOpenShop', 'backend/GetData/getOpenShop');
 
 Route::post('getOpenShopScan', 'backend/GetData/getOpenShopScan');
 
+Route::post('getCombinedCash', 'backend/GetData/getCombinedCash');
+
 
 
 /**
