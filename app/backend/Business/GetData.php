@@ -553,19 +553,31 @@ rTI/kZaVLC7q
         return $sign;
     }
 
-    /**
-     * 构造签名
-     * @param string $dataString 被签名数据
-     * @return string
-     */
-    public function rsaSign($dataString)
-    {
-        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+//    /**
+//     * 构造签名
+//     * @param string $dataString 被签名数据
+//     * @return string
+//     */
+//    public function rsaSign($dataString)
+//    {
+//        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+//            wordwrap($this->private_open_key, 64, "\n", true) .
+//            "\n-----END RSA PRIVATE KEY-----";
+//        $signature = false;
+//        openssl_sign($dataString, $signature, $privateKey);
+//        return base64_encode($signature);
+//    }
+
+    function rsaSign($data) {
+        $priKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
             wordwrap($this->private_open_key, 64, "\n", true) .
             "\n-----END RSA PRIVATE KEY-----";
-        $signature = false;
-        openssl_sign($dataString, $signature, $privateKey);
-        return base64_encode($signature);
+        $res = openssl_get_privatekey($priKey);
+        openssl_sign($data, $sign,$res,OPENSSL_ALGO_MD5);
+        openssl_free_key($res);
+        //base64编码
+        $sign = base64_encode($sign);
+        return $sign;
     }
 
 

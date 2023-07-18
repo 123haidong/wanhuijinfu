@@ -129,7 +129,7 @@ class Finance extends BaseController
             /**
              * 6.0交易表添加数据
              */
-            if (!isset($data['single_poundage'])){
+            if (!isset($data['single_poundage'])) {
                 $data['single_poundage'] = 0;
             }
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
@@ -179,15 +179,15 @@ class Finance extends BaseController
                  */
                 $business->operationFenRunOne($pos, $data, $hierarchy, $partner);
                 $count = Db::name("excel")->where('rrn', $data['rrn'])->count();
-                if ($count > 0){
+                if ($count > 0) {
                     //标记导入成功
                     Db::name("excel")->where('rrn', $data['rrn'])->update(['state_id' => 1]);
                 }
                 /**
                  * 16.0 单笔分润逻辑
                  */
-                if (isset($data['single_poundage']) && $data['single_poundage']>0){
-                    $business->singlePoundage($pos,$hierarchy,$data);
+                if (isset($data['single_poundage']) && $data['single_poundage'] > 0) {
+                    $business->singlePoundage($pos, $hierarchy, $data);
                 }
             }
 
@@ -252,10 +252,10 @@ class Finance extends BaseController
                             Db::name('traffic_withholding_water')->insert($insert);
                         }
                     }
-                }else{
-                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn'=>$pos['pos_sn'],'type'=>1])->field('withholding_cash,add_time')->order('id desc')->find();
-                    if ($traffic){
-                        if(time()-strtotime($traffic['add_time']) > 3600*24*300){
+                } else {
+                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
+                    if ($traffic) {
+                        if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
                             $data['busiType'] = 32;
                             $data['traffic_code'] = $traffic['withholding_cash'];
                             $data['merchantId'] = $pos['customer_no'];
@@ -268,7 +268,55 @@ class Finance extends BaseController
                                 $insert['type'] = 1;
                                 $insert['error_msg'] = "申请成功";
                                 $insert['state_id'] = 1;
-                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'],'update_time'=>time()]);
+                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'], 'update_time' => time()]);
+                                Db::name('traffic_withholding_water')->insert($insert);
+                            }
+                        }
+                    }
+
+                }
+            }
+            /**
+             * 刘建通（合力宝）
+             */
+            if ($pos['receive_type'] == 40) {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03') {
+                    $array_traffic = array(
+                        "Y01" => ['day' => 10, 'money' => 36],
+                        "Y02" => ['day' => 10, 'money' => 48],
+                        "Y03" => ['day' => 10, 'money' => 60],
+                    );
+                    //扣费时间为当前时间 加设定时间
+                    $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                    $data['merchantId'] = $pos['customer_no'];
+                    $data['date'] = date('Y-m-d H:i:s', strtotime('+10 day'));
+                    $result = $this->applyOpenShopPay($data);
+                    $insert['rrn'] = $result['orderNum'];
+                    if ($result['retCode'] == "0000") {
+                        $insert['withholding_cash'] = $data['traffic_code'];
+                        $insert['receive_type'] = 40;
+                        $insert['type'] = 1;
+                        $insert['error_msg'] = "申请成功";
+                        $insert['state_id'] = 1;
+                        Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                        Db::name('traffic_withholding_water')->insert($insert);
+                    }
+                } else {
+                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
+                    if ($traffic) {
+                        if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
+                            $data['traffic_code'] = $traffic['withholding_cash'];
+                            $data['merchantId'] = $pos['customer_no'];
+                            $data['date'] = date('Y-m-d H:i:s', strtotime('+10 day'));
+                            $result = $this->applyOpenShopPay($data);
+                            $insert['rrn'] = $result['orderNum'];
+                            if ($result['retCode'] == "0000") {
+                                $insert['withholding_cash'] = $data['traffic_code'];
+                                $insert['receive_type'] = 40;
+                                $insert['type'] = 1;
+                                $insert['error_msg'] = "申请成功";
+                                $insert['state_id'] = 1;
+                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'], 'update_time' => time()]);
                                 Db::name('traffic_withholding_water')->insert($insert);
                             }
                         }
@@ -346,53 +394,39 @@ class Finance extends BaseController
      * 合力宝SIM代扣（刘建聪）
      * @return string
      */
-    public function applyOpenShopPay()
+    public function applyOpenShopPay($data)
     {
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
-//        try {
-//            $res = Db::name('pos')->where(['customer_no' => $data['merchantId']])->field('affiliation')->find();
+        try {
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
             //2.发起代扣申请
-//            $agent = $business->getpaid_keys($res['affiliation'], 6);
-//            $send['agentNo'] = $agent['merchants'];
-//            $apply['agentNo'] = $agent['merchants'];
-//            $send['userId'] = $data['merchantId'];
-//            $apply['userId'] = $data['merchantId'];
-//            $apply['sn'] = $data['pos_sn'];
-//            $apply['chargeDate'] = date('Y-m-d H:i:s');
-//            $apply['amount'] = $data['chargeDate'] * 100;
+            $agent = $business->get_receive_key($res['affiliation'], 40);
+            $send['agentNo'] = $agent['agent_id'];
+            $apply['agentNo'] = $agent['agent_id'];
+            $send['userId'] = $data['merchantId'];
+            $apply['userId'] = $data['merchantId'];
+            $apply['sn'] = $data['pos_sn'];
+            $apply['chargeDate'] = $data['date'];
+            $apply['amount'] = $data['traffic_code'];
 
-        $send['agentNo'] = "Ag20016260";
-        $apply['agentNo'] = "Ag20016260";
-        $send['userId'] = "SR_230701152802S0TnA5";
-        $apply['userId'] = "SR_230701152802S0TnA5";
-        $apply['sn'] = "0000032023862000166404";
-        $apply['chargeDate'] = "2023-07-19 08:00:00";
-        $apply['amount'] = 60;
-
-            $apply['orderNum'] =  $business->make_businessnumber(15);
-////            //随机字符串对信息进行3des加密
-////            $encrypt = $dataBusiness->des3EncryptDynamicKey($apply,$key);
-//            //用des3_key对随机生成的字符串进行des3加密得到encryptionKey
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply),'7xt3s72FVwUN326jF51t1fxK');
-//            $apply['encryptionKey'] = $encryptionKey;
-
+            $apply['orderNum'] = $business->make_businessnumber(15);
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
             $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
-            var_dump($send);
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
-            var_dump($result_array);
-            die;
-
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-//            $result_array['error_code'] = 22;
-//            $result_array['msg'] = "操作失败~~~";
-//        }
-        return $result_array;
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $res = json_decode($result, true);
+            $res['orderNum'] = $apply['orderNum'];
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $res['retCode'] = '9999';
+            $res['msg'] = "操作失败~~~";
+        }
+        return $res;
     }
 
 
