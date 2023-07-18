@@ -376,7 +376,8 @@ class Finance extends BaseController
 //            //用des3_key对随机生成的字符串进行des3加密得到encryptionKey
             $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply),'7xt3s72FVwUN326jF51t1fxK');
 //            $apply['encryptionKey'] = $encryptionKey;
-            $apply_sing = $dataBusiness->rsaSign(json_encode($send['data']));
+
+            $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
             $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
