@@ -563,7 +563,7 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->OpenShop($rsa);
+            $datas = $lib->OpenShop($data);
             $res = $this->uploadflashdata($datas);
         } catch (\Exception $e) {
             // 这里需要加控制，
