@@ -34,6 +34,7 @@ rTI/kZaVLC7q
 
     private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
     private $private_keys = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBALgsqWNgjvMTO2wzThczhiEQrDWSaK2uXvwpJW85hMp98MlFBbMxAD6L/AMGPjmpeajHxx3016busymva5wTmQ5eUExh7hlGJh1tVYkwfLBJgZxVOFQrE3+LvL2Da/R+TLDfjHXabzv3r0SOGUoN0YLZP+xgiR/PoUFf1DSxuKrDAgMBAAECgYBKxZ8TgI0otIMof3/RvZJT9D/mFAW5lZRsjYvsJw75Yr4SCJqy0E8IFa7/z1YN9Pc2hb0aNWAkHr7QSq7Gk9JMKIVr+5Dg1z16tvAVMvQ/9MVooyp8jEZhqjOe8buBgC4SO1a/pj3ujAYicDHpkkN4Ap+7zRYtMPHaVJRrmDUEiQJBAPRaNhKSEefENsBmuEmhWCWz1x0F8TxMW9ajifcmlCTVtFGjxCtY5PxWD3cZemUgOlDe1vpXGSdxK9jrXfcmBvUCQQDA9BwhkmzMNYbrBcWMS2+bR8ljxYMSKCxVEqXPTzoARwABJ+NtZT96E6ExtItQx7zCiMI5CrM8twX761kr46fXAkBgmc1ouBCWFM8kbzeJ/Fwxw5BWbAP7t6BTEaI4cCr/CPFZmSmzjVgxngBNMGhf1EbZs88/dvF901LnVd13GLSFAkEAsK2VKKRz3NTSclc5mQnl6tBjtmi/aJvCZC+MBfRsjp50gZpto9jGs9hPjDzeKByMWbBx71s93cVUxGSupQJyxwJAOXDh3TIa455zjbbIwrZVauEbdmaPo1Yiezd+c2BQbeZMbQaLHFdwfI/hR0SHy6XdMIyItW3Ktb/xvjOYqRCYkw==";
+    private $private_open_key = "MIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAOv7bRzt6HNl3Tmb8lhDmYG2WkK7b5S2AdaAVeaKAhyoSYK0oEE2HpMZcVROo13dExRaxM9hb+UYrR8O25a5ytZfGbLbGAgFDKYvlQi/yeYkKHYrDG90m8cM5C50OiC3SaEFEc8miLZO7nDw8jEmyC0xtkLPkZCmbv+lFY1CLRYbAgMBAAECgYEAoEp0X0YqstfqYQtQniusxbL7tIBk1nqa3PznXGU58gVNiX7vq9v7AKgzlrSju0pDf3v4W3Uv8EnGrmYFOmiRIaYPK3tIh2woqEjO5xovf4M+bg3Qo7ym9zenT9Fb+jm4bPba35zvkKEQcS/qlyn/9iS2a+ahp5VAbq7BoaadcgECQQD7rr2ezh6sUu9Ka0rjLRZ5+5rrsY7QiAkJfMBt9LjPso1AU+6/fXYiyF4fuvKwfBhckHMyuRn60qXMGcqKWJlBAkEA8Ae8v8YK/veoq8CYecbftH4MqAyLIahjXdZOnyCC8kVyf7XzCTg2ZH/0xff31vALslFl6HKGUZO5qNwDoYucWwJBALf/P9FhjzscRqR5W/5JcC0trEyzOl1plnHBKk04pAPz3SAyPFDyP/Od2HIKEnLDxmuljxJ+EGg2p89W66PIsgECQQCWl3QfKUQq1Px4zTucY15kohSUtlHwCvJUpCjtgvtEvrdoUqIpLaBKi1Dph3px2masOI9kN733nmQEAg0xJCMzAkEA8isd0a48JzDwmJD39I8SKVJQsAwtIwesZHSFcv+t/8PelgzajTmQLsmfrM/f5hu9D0Em85i26Aq4yNtyPb8pdw==";
     private $platpublicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQChsjpm0UJX1cI7JLWOcTfH//h+VFVti8JzItFsVywtkJ2evlW4EwjHnKk7rgneMhQLsHr5GE55lNvEJTNOwxhq5MrJtvhuP4Y1L1dMCBXw0EVgPEhJzV/2140VfhkhKwm8Lp3ujGVNivgnRwNtlNBm5+lKgrMGFRU7UkdIOXUrtwIDAQAB";
     private $_config = [
         '3des_key' => 'CLOUD',
@@ -552,6 +553,22 @@ rTI/kZaVLC7q
         return $sign;
     }
 
+    /**
+     * 构造签名
+     * @param string $dataString 被签名数据
+     * @return string
+     */
+    public function rsaSign($dataString)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($this->private_open_key, 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
+        $signature = false;
+        openssl_sign($dataString, $signature, $privateKey);
+        return base64_encode($signature);
+    }
+
+
 
     /**
      * 数据签名 SHA256
@@ -722,6 +739,18 @@ rTI/kZaVLC7q
     private function des3Encrypt($param)
     {
         return @base64_encode(openssl_encrypt($param, 'DES-EDE3', $this->_config['3des_key'], OPENSSL_RAW_DATA));
+    }
+
+
+    /**
+     * 3DES 加密
+     * @param $param
+     * @param $key
+     * @return string
+     */
+    public function des3EncryptDynamicKey($param,$key)
+    {
+        return @base64_encode(openssl_encrypt($param, 'DES-EDE3', $key, OPENSSL_RAW_DATA));
     }
 
     /**

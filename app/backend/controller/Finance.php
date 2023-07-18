@@ -17,6 +17,7 @@ class Finance extends BaseController
 {
 
     private $happy_url = "https://pb-api.leshuazf.com/external-api/";
+    private $open_url = "https://mpos-trx.helipay.com/";
     private $happy_key = "32D4B920CC964293810AD5F62A911C78";
 
 
@@ -337,6 +338,59 @@ class Finance extends BaseController
             $result_array['error_code'] = 22;
             $result_array['msg'] = "操作失败~~~";
         }
+        return $result_array;
+    }
+
+
+    /**
+     * 合力宝SIM代扣（刘建聪）
+     * @return string
+     */
+    public function applyOpenShopPay()
+    {
+        $business = new FinanceBusiness();
+        $dataBusiness = new GetDataBusiness();
+//        try {
+//            $res = Db::name('pos')->where(['customer_no' => $data['merchantId']])->field('affiliation')->find();
+            //2.发起代扣申请
+//            $agent = $business->getpaid_keys($res['affiliation'], 6);
+//            $send['agentNo'] = $agent['merchants'];
+//            $apply['agentNo'] = $agent['merchants'];
+//            $send['userId'] = $data['merchantId'];
+//            $apply['userId'] = $data['merchantId'];
+//            $apply['sn'] = $data['pos_sn'];
+//            $apply['chargeDate'] = date('Y-m-d H:i:s');
+//            $apply['amount'] = $data['chargeDate'] * 100;
+
+        $send['agentNo'] = "Ag20016260";
+        $apply['agentNo'] = "Ag20016260";
+        $send['userId'] = "SR_230701152802S0TnA5";
+        $apply['userId'] = "SR_230701152802S0TnA5";
+        $apply['sn'] = "0000032023862000166404";
+        $apply['chargeDate'] = "2023-07-19 08:00:00";
+        $apply['amount'] = 60;
+
+            $apply['orderNum'] =  $business->make_businessnumber(15);
+////            //随机字符串对信息进行3des加密
+////            $encrypt = $dataBusiness->des3EncryptDynamicKey($apply,$key);
+//            //用des3_key对随机生成的字符串进行des3加密得到encryptionKey
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply),'7xt3s72FVwUN326jF51t1fxK');
+//            $apply['encryptionKey'] = $encryptionKey;
+            $apply_sing = $dataBusiness->rsaSign(json_encode($send['data']));
+            $send['sign'] = $apply_sing;
+            $send = json_encode($send);
+            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
+            var_dump($send);
+            $result = $business->curl_post($this->open_url . $url, $send);
+            $result_array = json_decode($result, true);
+            var_dump($result_array);
+            die;
+
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result_array['error_code'] = 22;
+//            $result_array['msg'] = "操作失败~~~";
+//        }
         return $result_array;
     }
 

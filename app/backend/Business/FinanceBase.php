@@ -1304,6 +1304,7 @@ class FinanceBase
         return $result_data;
     }
 
+
     /**
      *云POS数据验签（数据整合）
      */
