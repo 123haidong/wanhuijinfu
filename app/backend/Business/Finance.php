@@ -1196,17 +1196,11 @@ class Finance extends FinanceBase
      */
     public function get_receive_key($agentId, $type)
     {
-        $point = Db::name('paids')->where(array('adminuser_id' => $agentId, 'platform_id' => $type))->field('merchants,key,direct_agent')->find();
-
-        if ($point) {//该机构有自己的代扣，对接公司自己的代扣
-            $result['merchants'] = $point['merchants'];
-            $result['key'] = $point['key'];
-            $result['direct_agent'] = $point['direct_agent'];
-        } else {
-            $points = Db::name('paids')->where(array('adminuser_id' => 1, 'type' => $type))->field('merchants,key,direct_agent')->find();
-            $result['merchants'] = $points['merchants'];
-            $result['key'] = $points['key'];
-            $result['direct_agent'] = $points['direct_agent'];
+        $point = Db::name('receive_key')->where(array('adminuser_id' => $agentId, 'platform_id' => $type))->find();
+        if ($point) {//
+            $result['agent_id'] = $point['agent_id'];
+            $result['decryption_key'] = $point['decryption_key'];
+            $result['signature_key'] = $point['signature_key'];
         }
         return $result;
     }
