@@ -819,31 +819,44 @@ class GetData
     public function LeYouFu($data)
     {
         $datas = [];
-        $datas['tran_time'] = $data['trans_time'];
-        $datas['amount'] = $data['amount'] / 100;
-        $datas['service_charge_fee'] = 0.1;
-        switch ($data['pay_type']) {
-            case 01 || 11 || 12:
-                $datas['card_type'] = 0;
-                $datas['fee_type'] = "B";
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmt'];
+        $datas['service_charge_fee'] = $data['transAmt'] * $data['rate'];
+
+        if ($data['transType'] == 1){
+            $datas['card_type'] = 0;
+        }else{
+            $datas['card_type'] = 1;
+        }
+        switch ($data['transType']) {
+            case 41||51||55||56:
+                $datas['fee_type'] = 'Q';
                 break;
-            case 02:
-                $datas['card_type'] = 1;
-                $datas['fee_type'] = "B";
+            case 65||66:
+                $datas['fee_type'] = 'YM';
                 break;
-            case 03 || 30 || 31:
-                $datas['card_type'] = 1;
-                $datas['fee_type'] = "Q";
+            case 1||2||3||57||58:
+                $datas['fee_type'] = 'B';
+                break;
+            case 70||71:
+                $datas['fee_type'] = 'QK';
                 break;
         }
-        $datas['order_id'] = $data['order_id'];
-        $datas['rrn'] = $data['order_id'];
-        $datas['pos_sn'] = $data['pos_sn'];
-        $datas['merchantid'] = $data['merch_no'];
-        $datas['merchant_name'] = " ";
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['posSn'];
+        $datas['merchantid'] = $data['merchantName'];
+        $datas['merchant_name'] = $data['merchantName'];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
+        if ($data['orderType'] == 1) {
+            $datas['category'] = 2;
+        }
+
+        if ($data['cutCardMoney'] > 0) {
+            $datas['category'] = 3;
+        }
         $data_wait[0] = $datas;
         return $data_wait;
     }

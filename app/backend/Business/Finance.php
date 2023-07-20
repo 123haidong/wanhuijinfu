@@ -110,6 +110,7 @@ class Finance extends FinanceBase
         }
         //002、pos_volume累计交易增加该金额
         $update['pos_volume'] = $pos['pos_volume'] + $data['amount'];
+        $update['last_trading_time'] = date('Y-m-d H:i:s');
         $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
         $years_month = date('m', strtotime($data['tran_time']));
         $years_month = $this->years_month[$years_month];
