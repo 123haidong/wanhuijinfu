@@ -583,22 +583,16 @@ class GetData extends Finance
     public function getLeYouFuData()
     {
         $datas = file_get_contents('php://input');
-        Log::record("getOpenShop");
+        Log::record("getLeYouFuData");
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas,true);
-        try {
-            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result="success";
-        }
-        $data = json_decode($rsa,true);
+
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $datas = $lib->OpenShop($data);
+            $datas = $lib->LeYouFu($datas);
             $res = $this->uploadflashdata($datas);
             $result="success";
         } catch (\Exception $e) {

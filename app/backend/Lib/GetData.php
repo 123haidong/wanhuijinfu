@@ -810,6 +810,44 @@ class GetData
         return $data_wait;
     }
 
+
+    /**
+     * 乐优付
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function LeYouFu($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['trans_time'];
+        $datas['amount'] = $data['amount'] / 100;
+        $datas['service_charge_fee'] = 0.1;
+        switch ($data['pay_type']) {
+            case 01 || 11 || 12:
+                $datas['card_type'] = 0;
+                $datas['fee_type'] = "B";
+                break;
+            case 02:
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "B";
+                break;
+            case 03 || 30 || 31:
+                $datas['card_type'] = 1;
+                $datas['fee_type'] = "Q";
+                break;
+        }
+        $datas['order_id'] = $data['order_id'];
+        $datas['rrn'] = $data['order_id'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = $data['merch_no'];
+        $datas['merchant_name'] = " ";
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $data_wait[0] = $datas;
+        return $data_wait;
+    }
+
     /**
      * 收付呗数据转换
      * @param $data
