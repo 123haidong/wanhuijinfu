@@ -350,7 +350,7 @@ class Finance extends BaseController
 
                     }
 
-                }else{
+                } else {
                     $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
                     if ($traffic) {
                         if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
@@ -462,39 +462,45 @@ class Finance extends BaseController
      * 合力宝修改费率（刘建聪）
      * @return string
      */
-    public function applyOpenModifiedRate($data)
+    public function applyOpenModifiedRate()
     {
+        $data = input('post.');
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
         try {
-            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+//            $pos = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation,customer_no')->find();
             //2.发起代扣申请
-            $agent = $business->get_receive_key($res['affiliation'], 40);
+            $agent = $business->get_receive_key($data['affiliation'], 40);
+            $send_json['agentNo'] = $agent['agent_id'];
             $send['agentNo'] = $agent['agent_id'];
-            $apply['agentNo'] = $agent['agent_id'];
-            $send['userId'] = $data['merchantId'];
-            $apply['userId'] = $data['merchantId'];
-            $apply['sn'] = $data['pos_sn'];
-            $apply['chargeDate'] = $data['date'];
-            $apply['amount'] = $data['traffic_code'];
+            $send_json['userId'] = $data['customer_no'];
+            $send['userId'] = $data['customer_no'];
+            $send['posFee'][0]['radioFee'] = number_format($data['radioFee'], 2);
+            $send['posFee'][0]['onlineCardType'] = 'CREDIT';
+            $send['posFee'][0]['mposTrxType'] = 'STAND';
+            $send['posFee'][0]['withdrawType'] = 'D0';
+            $send['posFee'][0]['singleFee'] = $data['singleFee'];
+            $send['sn'] = $data['pos_sn'];
 
-            $apply['orderNum'] = $business->make_businessnumber(15);
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
-            $apply_sing = $dataBusiness->rsaSign($send['data']);
-            $send['sign'] = $apply_sing;
-            $send = json_encode($send);
-            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
-            $result = $business->curl_post($this->open_url . $url, $send);
+//        $send_json['orderNum'] = $business->make_businessnumber(15);
+            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send), '7xt3s72FVwUN326jF51t1fxK');
+            $apply_sing = $dataBusiness->rsaSign($send_json['data']);
+            $send_json['sign'] = $apply_sing;
+            $send_json = json_encode($send_json);
+            $url = "mpos-trx/product/feeConfig.action";
+            $result = $business->curl_post($this->open_url . $url, $send_json);
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
-            $res['orderNum'] = $apply['orderNum'];
+            if ($res['retCode'] == 0){
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate'=>$data['radioFee']]);
+            }
         } catch (\Exception $e) {
             // 这里需要加控制，
             $res['retCode'] = '9999';
             $res['msg'] = "操作失败~~~";
         }
-        return $res;
+        return json($res);
     }
 
 

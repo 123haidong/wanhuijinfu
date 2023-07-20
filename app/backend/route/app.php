@@ -173,6 +173,10 @@ Route::post('getCombinedCash', 'backend/GetData/getCombinedCash');
 
 Route::post('applyOpenShopPay', 'backend/Finance/applyOpenShopPay');
 
+Route::post('applyOpenModifiedRate', 'backend/Finance/applyOpenModifiedRate');
+
+Route::post('getLeYouFuData', 'backend/Finance/getLeYouFuData');
+
 
 
 
