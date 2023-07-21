@@ -845,8 +845,9 @@ class GetData
         $datas['order_id'] = $data['orderNo'];
         $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['posSn'];
-        $datas['merchantid'] = $data['merchantName'];
-        $datas['merchant_name'] = $data['merchantName'];
+        $merchantName = explode("/",$data['merchantName']);
+        $datas['merchantid'] = $merchantName[0];
+        $datas['merchant_name'] = $merchantName[1];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
