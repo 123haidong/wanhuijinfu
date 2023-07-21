@@ -821,26 +821,22 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['transTime'];
         $datas['amount'] = $data['transAmt'];
-        $datas['service_charge_fee'] = $data['transAmt'] * $data['rate'];
+        $datas['service_charge_fee'] = $data['transAmt'] * $data['rate']/100;
 
         if ($data['transType'] == 1){
             $datas['card_type'] = 0;
         }else{
             $datas['card_type'] = 1;
         }
-        switch ($data['transType']) {
-            case 41||51||55||56:
-                $datas['fee_type'] = 'Q';
-                break;
-            case 65||66:
-                $datas['fee_type'] = 'YM';
-                break;
-            case 1||2||3||57||58:
-                $datas['fee_type'] = 'B';
-                break;
-            case 70||71:
-                $datas['fee_type'] = 'QK';
-                break;
+
+        if ($data['transType'] == 65 || $data['transType'] == 65){
+            $datas['card_type'] = 'YM';
+        }elseif($data['transType'] == 41 || $data['transType'] == 51 || $data['transType'] == 55 || $data['transType'] == 56){
+            $datas['fee_type'] = 'Q';
+        }elseif($data['transType'] == 1 || $data['transType'] == 2 || $data['transType'] == 3 || $data['transType'] == 57 || $data['transType'] == 58){
+            $datas['fee_type'] = 'B';
+        }else{
+            $datas['fee_type'] = 'QK';
         }
         $datas['order_id'] = $data['orderNo'];
         $datas['rrn'] = $data['orderNo'];
