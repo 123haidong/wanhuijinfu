@@ -666,12 +666,27 @@ class GetData extends Finance
 
         $data = json_decode($rsa,true);
         //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->OpenShopScan($rsa);
-            $res = $this->uploadflashdata($datas);
-        } catch (\Exception $e) {
-            // 这里需要加控制，
+//        try {
+//            $lib = new GetDataLib();
+//            $datas = $lib->OpenShopScan($rsa);
+//            $res = $this->uploadflashdata($datas);
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result="success";
+//        }
+
+        if ($data['appPayStatus'] == 'SUCCESS'){
+            //这里处理用户逻辑
+            try {
+                $lib = new GetDataLib();
+                $datas = $lib->OpenShopScan($data);
+                $res = $this->uploadflashdata($datas);
+                $result="success";
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result="success";
+            }
+        }else{
             $result="success";
         }
 
