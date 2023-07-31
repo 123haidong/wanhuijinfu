@@ -560,17 +560,20 @@ class GetData extends Finance
             $result="success";
         }
         $data = json_decode($rsa,true);
-        //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->OpenShop($data);
-            $res = $this->uploadflashdata($datas);
-            $result="success";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
+        if ($data['orderStatus'] == 'SUCCESS'){
+            //这里处理用户逻辑
+            try {
+                $lib = new GetDataLib();
+                $datas = $lib->OpenShop($data);
+                $res = $this->uploadflashdata($datas);
+                $result="success";
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result="success";
+            }
+        }else{
             $result="success";
         }
-
         return $result;
 
     }
