@@ -70,6 +70,7 @@ class Finance extends BaseController
                     $data['pos_sn'] = $pos['pos_sn'];
                 }
             }
+            $merchant_name = $pos['merchants_name'];
 
 
             /**
@@ -374,6 +375,12 @@ class Finance extends BaseController
 
             if ($pos['affiliation'] == 1145) {//走小慧宝逻辑
                 $hui = new Xiaohui();
+                $hui->uploadflashdata($data);
+            }
+
+            if ($pos['affiliation'] == 1100) {//走聚展业逻辑
+                $data['merchant_name'] = $merchant_name;
+                $hui = new Cluster();
                 $hui->uploadflashdata($data);
             }
         }

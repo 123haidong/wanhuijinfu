@@ -94,6 +94,11 @@ class GetData
         $datas['amount'] = $data['orderAmount'] / 100;
         $datas['service_charge_fee'] = $data['orderAmount'] / 100 * $data['commission'] / 10000;
         $datas['card_type'] = 1;
+        if (array_key_exists('withHoldAmount', $data)){
+            $datas['withhold_price'] = $data['withHoldAmount']/100;
+        }else{
+            $datas['withhold_price'] = 0;
+        }
         if (isset($data['extraFee'])) {
             $datas['single_poundage'] = $data['extraFee'] / 1000000;
         }
