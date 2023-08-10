@@ -158,13 +158,13 @@ class Xiaohui
         $months = date("Y_m", time());
         $month_date = date("Ymd", time());
         $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']);
-        $re['t5'] = Db::connect('xiaohui')->table('sh_deal_flow')->insert(['pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
+        //$re['t5'] = Db::connect('xiaohui')->table('sh_deal_flow')->insert(['pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
         //任意一个表写入失败都会抛出异常：
         $is_receive = 1;
         if ($data['red_price'] == 0) {
             $is_receive = 3;
         }
-        $res = Db::connect('xiaohui')->table('sh_deal_flow_' . $months)->insert(['company_id' => $pos['company_id'], 'pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'merchants_id' => $pos['merchants_id'], 'category' => $data['category'], 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'], 'customer_no' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
+        $res = Db::connect('xiaohui')->table('sh_deal_flow')->insert(['company_id' => $pos['company_id'], 'pos_sn' => $pos['pos_sn'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'merchants_id' => $pos['merchants_id'], 'category' => $data['category'], 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'], 'customer_no' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
             'single_poundage' => 0, 'is_receive' => $is_receive, 'red_price' => $data['red_price'], 'trading_day' => $month_date, 'platform_id' => $pos['platform_id'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
 //        $insert =  ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],'partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => 1, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],'sys_resp_code' => $data['sys_resp_code'], 'rrn' => $data['order_id'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
 //        $res = Db::name('deal_flow_' . $month)->insert($insert);
