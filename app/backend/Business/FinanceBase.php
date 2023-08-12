@@ -1338,7 +1338,6 @@ class FinanceBase
         }
         $sign_wait = substr($sign_wait, 1);
         return $sign_wait;
-
     }
 
 

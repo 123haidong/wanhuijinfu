@@ -1257,7 +1257,7 @@ class GetData extends Finance
 //        $data = json_decode($data, true);
         Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
-        if ($wait_data['payType'] == 3) {
+//        if ($wait_data['payType'] == 3) {
             try {
                 if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
                     // 这里需要加控制，
@@ -1274,10 +1274,10 @@ class GetData extends Finance
                 // 这里需要加控制，
                 $result = "000000";
             }
-        } else {
-
-            $result = "000000";
-        }
+//        } else {
+//
+//            $result = "000000";
+//        }
 
         return $result;
     }

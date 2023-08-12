@@ -47,6 +47,7 @@ class Cluster
         }
         return $fenrun;
     }
+
     /**
      * 激活返现
      * @param $pos
@@ -83,17 +84,17 @@ class Cluster
             $re['t3'] = Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['merchants_id']))->Inc('return_cash', $policy['activate_price'])->Inc('total_earnings', $policy['activate_price'])->Inc('integral_pos', $policy['activate_integral'])->update();
 //        $merchants =  Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['merchants_id']))->field('integral_pos,return_cash')->find();
             if ($policy['activate_price'] > 0) {
-                $re['t4'] =  Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['merchants_id'], 'account_type' => 5, 'type' => 3, 'amount' => $policy['activate_price'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
-                $re['t5'] =   Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('rewards_price', $policy['activate_price'])->update();
+                $re['t4'] = Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['merchants_id'], 'account_type' => 5, 'type' => 3, 'amount' => $policy['activate_price'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
+                $re['t5'] = Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('rewards_price', $policy['activate_price'])->update();
             }
 
             if ($policy['activate_integral'] > 0) {
                 $re['t6'] = Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['merchants_id'], 'account_type' => 1, 'type' => 3, 'amount' => $policy['activate_integral'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
             }
             if ($policy['activate_team'] > 0) {
-                $re['t7'] =  Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['team_id']))->Inc('return_cash', $policy['activate_team'])->Inc('total_earnings', $policy['activate_team'])->update();
+                $re['t7'] = Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['team_id']))->Inc('return_cash', $policy['activate_team'])->Inc('total_earnings', $policy['activate_team'])->update();
 //            $merchants_two =  Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['merchants_id']))->field('return_cash')->find();
-                $re['t8'] =  Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['team_id'], 'account_type' => 5, 'type' => 3, 'amount' => $policy['activate_team'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
+                $re['t8'] = Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['team_id'], 'account_type' => 5, 'type' => 3, 'amount' => $policy['activate_team'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
                 $re['t9'] = Db::connect('顺风车')->table('sh_team_total')->where(['merchants_id' => $pos['team_id'], 'month' => date('Ym')])->Inc('rewards_price', $policy['activate_team'])->update();
             }
             if (in_array(0, $re)) {
@@ -140,7 +141,7 @@ class Cluster
      * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
-    public function operatingMerchant($pos, $data,$fenrun)
+    public function operatingMerchant($pos, $data, $fenrun)
     {
         Db::startTrans();
         try {
@@ -213,8 +214,8 @@ class Cluster
 //         C、所有上级合伙人的trading_team加交易金额值
         $month = date("Ym");
 
-        $hierarchy = array_column($hierarchy,'parent_id');
-        array_push($hierarchy,$pos['merchants_id']);
+        $hierarchy = array_column($hierarchy, 'parent_id');
+        array_push($hierarchy, $pos['merchants_id']);
         //循环用户层级数组
         $update_day = [];
 
@@ -258,9 +259,9 @@ class Cluster
     {
         $count = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->count();
         if ($count > 0) {
-            $res = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('trading',$data['amount'])->Inc('trading_number')->Inc('profit', $fenrun['company_profit'])->Inc('liabilities_price', $fenrun['liabilities'])->update();
+            $res = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('trading', $data['amount'])->Inc('trading_number')->Inc('profit', $fenrun['company_profit'])->Inc('liabilities_price', $fenrun['liabilities'])->update();
         } else {
-            $res = Db::connect('顺风车')->table('sh_company_total')->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'],'liabilities_price'=>$fenrun['liabilities'], 'trading_number' => 1, 'profit' => $fenrun['company_profit'], 'month' => date('Ym'), 'update_time' => date('Y-m-d H:i:s')]);
+            $res = Db::connect('顺风车')->table('sh_company_total')->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'], 'liabilities_price' => $fenrun['liabilities'], 'trading_number' => 1, 'profit' => $fenrun['company_profit'], 'month' => date('Ym'), 'update_time' => date('Y-m-d H:i:s')]);
         }
 
         return $res;
@@ -314,11 +315,9 @@ class Cluster
      */
     static public function addTransaction($pos, $data, $fenrun)
     {
-        $res = Db::connect('顺风车')->table('sh_deal_flow')->insert(['pos_sn' => $pos['pos_sn'],'withhold_price'=>$data['withhold_price'], 'company_id' => $pos['company_id'], 'company_profit' => $fenrun['company_profit'], 'user_id' => $pos['user_id'], 'user_integral' => $fenrun['integral'], 'merchants_id' => $pos['merchants_id'], 'merchants_profit' => $fenrun['partner_fenrun'], 'team_id' => $pos['team_id'], 'team_profit' => $fenrun['subsidiary_fenrun'], 'platform_id' => $pos['platform_id'], 'category' => $data['category'], 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'], 'customer_no' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'], 'single_poundage' => $data['single_poundage'], 'trading_month' => date('Ym'), 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
+        $res = Db::connect('顺风车')->table('sh_deal_flow')->insert(['pos_sn' => $pos['pos_sn'], 'withhold_price' => $data['withhold_price'], 'company_id' => $pos['company_id'], 'company_profit' => $fenrun['company_profit'], 'user_id' => $pos['user_id'], 'user_integral' => $fenrun['integral'], 'merchants_id' => $pos['merchants_id'], 'merchants_profit' => $fenrun['partner_fenrun'], 'team_id' => $pos['team_id'], 'team_profit' => $fenrun['subsidiary_fenrun'], 'platform_id' => $pos['platform_id'], 'category' => $data['category'], 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'], 'customer_no' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'], 'single_poundage' => $data['single_poundage'], 'trading_month' => date('Ym'), 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => date('Y-m-d H:i:s')]);
         return $res;
     }
-
-
 
 
     /**
@@ -341,7 +340,6 @@ class Cluster
     }
 
 
-
     /**
      * 操作商户
      * @param $pos
@@ -353,7 +351,7 @@ class Cluster
      * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
-    public function operatingPartner($pos, $data,$hierarchy)
+    public function operatingPartner($pos, $data, $hierarchy)
     {
         Db::startTrans();
         try {
@@ -366,15 +364,15 @@ class Cluster
                 $re['2'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date('Y-m-d H:i:s')]);
                 $re['3'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('activation_number')->update();
                 //直属
-                $re['4'] =  Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('activation')->Inc('activation_team')->update();
+                $re['4'] = Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('activation')->Inc('activation_team')->update();
                 //上级
                 $hierarchy_where = array_column($hierarchy, 'parent_id');
-                $re['5'] =  Db::connect('顺风车')->table('sh_merchants_total')->whereIn('merchants_id', $hierarchy_where)->where(array('month' => date('Ym')))->Inc('activation_team')->update();
+                $re['5'] = Db::connect('顺风车')->table('sh_merchants_total')->whereIn('merchants_id', $hierarchy_where)->where(array('month' => date('Ym')))->Inc('activation_team')->update();
             }
 
             if ($data['category'] == 3) {
                 $re['6'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('traffic_price', $data['withhold_price'])->update();
-                $re['7'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['traffic_state' => 3,'last_sim_time'=>$data['tran_time']]);
+                $re['7'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['traffic_state' => 3, 'last_sim_time' => $data['tran_time']]);
             }
 
             if ($pos['liabilities_state'] == 2) {
@@ -383,9 +381,9 @@ class Cluster
                 if ($liabilities['liabilities_surplus'] > 0) {
                     $liabilities_wate_count = Db::connect('顺风车')->table('sh_liabilities_water')->where(['user_id' => $pos['user_id'], 'month' => date('Ym')])->count();
                     if ($liabilities_wate_count > 0) {
-                        $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->where(['user_id' => $pos['user_id'], 'month' => date('Ym')])->Inc('trading',$data['amount'])->update();
+                        $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->where(['user_id' => $pos['user_id'], 'month' => date('Ym')])->Inc('trading', $data['amount'])->update();
                     } else {
-                        $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'], 'month' => date('Ym'), 'liabilities_month' => $liabilities['liabilities_surplus'], 'trading' => $data['amount'],'add_time'=>date('Y-m-d H:i:s')]);
+                        $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'], 'month' => date('Ym'), 'liabilities_month' => $liabilities['liabilities_surplus'], 'trading' => $data['amount'], 'add_time' => date('Y-m-d H:i:s')]);
                     }
                 }
             }
@@ -403,16 +401,6 @@ class Cluster
             return false;
         }
     }
-
-
-
-
-
-
-
-
-
-
 
 
 
