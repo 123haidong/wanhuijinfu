@@ -268,6 +268,8 @@ Route::rule('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
  * 国通
  */
 Route::post('guoTong', 'backend/GetData/guoTong');
+Route::post('guoTongSim', 'backend/GetData/guoTongSim');
+
 
 
 
