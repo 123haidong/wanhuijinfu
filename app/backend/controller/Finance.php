@@ -482,11 +482,6 @@ class Finance extends BaseController
             $send['agentNo'] = $agent['agent_id'];
             $send_json['userId'] = $data['customer_no'];
             $send['userId'] = $data['customer_no'];
-            $send['posFee'][0]['radioFee'] = number_format($data['radioFee'], 2);
-            $send['posFee'][0]['onlineCardType'] = 'CREDIT';
-            $send['posFee'][0]['mposTrxType'] = 'STAND';
-            $send['posFee'][0]['withdrawType'] = 'D0';
-            $send['posFee'][0]['singleFee'] = $data['singleFee'];
             $send['sn'] = $data['pos_sn'];
 
 //        $send_json['orderNum'] = $business->make_businessnumber(15);
@@ -508,6 +503,89 @@ class Finance extends BaseController
             $res['msg'] = "操作失败~~~";
         }
         return json($res);
+    }
+
+    /**
+     * 合力宝终端绑定(刘建聪）
+     * @return string
+     */
+    public function applyOpenBinding()
+    {
+        $data = input('post.');
+        $business = new FinanceBusiness();
+        $dataBusiness = new GetDataBusiness();
+        try {
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+            //2.发起代扣申请
+            $agent = $business->get_receive_key($res['affiliation'], 40);
+            $send['agentNo'] = $agent['agent_id'];
+            $apply['agentNo'] = $agent['agent_id'];
+            $send['userId'] = $data['merchantId'];
+            $apply['userId'] = $data['merchantId'];
+            $apply['operateType'] = 'unbind';
+            $apply['terminalType'] = 'POS';
+            $apply['tusn'] = $data['pos_sn'];
+
+            $apply['orderNum'] = $business->make_businessnumber(15);
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
+            $apply_sing = $dataBusiness->rsaSign($send['data']);
+            $send['sign'] = $apply_sing;
+            $send = json_encode($send);
+            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
+            $result = $business->curl_post($this->open_url . $url, $send);
+            $result_array = json_decode($result, true);
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $res = json_decode($result, true);
+            $res['orderNum'] = $apply['orderNum'];
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $res['retCode'] = '9999';
+            $res['orderNum'] = '000000';
+            $res['msg'] = "操作失败~~~";
+        }
+        return $res;
+    }
+
+    /**
+     * 合力宝修改机具押金（刘建聪）
+     * @return string
+     */
+    public function applyOpenChangeDeposit()
+    {
+        $data = input('post.');
+        $business = new FinanceBusiness();
+        $dataBusiness = new GetDataBusiness();
+        try {
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+            //2.发起代扣申请
+            $agent = $business->get_receive_key($res['affiliation'], 40);
+            $send['agentNo'] = $agent['agent_id'];
+            $apply['agentNo'] = $agent['agent_id'];
+            $send['userId'] = $data['merchantId'];
+            $apply['userId'] = $data['merchantId'];
+            $apply['tusn'] = $data['pos_sn'];
+            $apply['deposit'] = $data['deposit'] * 100;
+            $apply['orderNum'] = $business->make_businessnumber(15);
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
+            $apply_sing = $dataBusiness->rsaSign($send['data']);
+            $send['sign'] = $apply_sing;
+            $send = json_encode($send);
+            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
+            $result = $business->curl_post($this->open_url . $url, $send);
+            $result_array = json_decode($result, true);
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $res = json_decode($result, true);
+            if ($res['retCode'] == '0000'){
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['act_code'=>$data['deposit']]);
+            }
+            $res['orderNum'] = $apply['orderNum'];
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $res['retCode'] = '9999';
+            $res['orderNum'] = '000000';
+            $res['msg'] = "操作失败~~~";
+        }
+        return $res;
     }
 
 

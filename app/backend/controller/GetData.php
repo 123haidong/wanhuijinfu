@@ -2124,8 +2124,6 @@ class GetData extends Finance
                 $res = $this->uploadflashdata($wait_data);
             }
         } catch (\Exception $e) {
-            $return['errormsg'] = "推送失败";
-            $return['errorcode'] = "00001";
             // 这里需要加控制，
 //            return json('RESP_x');
         }
@@ -2169,8 +2167,7 @@ class GetData extends Finance
             $business = new FinanceBusiness();
             $business->operating_split($apply);
         } catch (\Exception $e) {
-            $return['errormsg'] = "推送失败";
-            $return['errorcode'] = "00001";
+
         }
 //        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
         return json($return);
