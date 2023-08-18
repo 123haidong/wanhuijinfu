@@ -2101,6 +2101,7 @@ class GetData extends Finance
     }
 
     /**
+     * 国通交易通知
      * @return void
      */
     public function guoTong()
@@ -2131,6 +2132,50 @@ class GetData extends Finance
 //        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
         return json($return);
     }
+
+
+    /**
+     * 国通
+     * @return void
+     */
+    public function guoTongSim()
+    {
+        //获取三方的数据
+        Log::record('guoTong');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $data = $data['reqdatajson'];
+        $return['timestamp'] = time();
+        $return['totcount'] = 0;
+        $return['errormsg'] = "推送成功";
+        $return['data'] = null;
+        $return['errorcode'] = "00000";
+        $return['datajson'] = null;
+        try {
+            $lib = new GetDataLib();
+            $pos = Db::name("pos")->where(array('customer_no' => $data['mercid']))->find();
+            //操作流量卡分成
+            $apply = array(
+                "posSn" => $pos['sn'],
+                "guaranteeCash" => 0,
+                "actTime" => date("Y-m-d H:i:s", time()),
+                "customerNo" => $pos['customer_no'],
+                "brandNo" => "8362899668",
+                "brandNoRelation" => "8360822033,8362899668",
+                "tran_time" => date('Y-m-d H:i:s'),
+                "order_id" => $this->createOrderCode(),
+            );
+            $business = new FinanceBusiness();
+            $business->operating_split($apply);
+        } catch (\Exception $e) {
+            $return['errormsg'] = "推送失败";
+            $return['errorcode'] = "00001";
+        }
+//        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
+        return json($return);
+    }
+
 
 
 }
