@@ -2143,7 +2143,7 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
-        $data = $data['reqdatajson'];
+        $data = $datas['reqdatajson'];
         $return['timestamp'] = time();
         $return['totcount'] = 0;
         $return['errormsg'] = "推送成功";
