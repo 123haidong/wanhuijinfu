@@ -264,6 +264,13 @@ Route::post('sendWxMessage', 'backend/Xiaohui/sendWxMessage');
  */
 Route::rule('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
 
+/**
+ * 国通
+ */
+Route::post('guoTong', 'backend/GetData/guoTong');
+
+
+
 
 
 

@@ -1659,4 +1659,52 @@ class GetData
     }
 
 
+
+    /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataGuoTong($data)
+    {
+        $datas = [];
+        $time = strtotime($data['hstdat'] . $data['logdat']);
+        $time = date('Y-m-d H:i:s');
+
+        $datas['tran_time'] = $time;
+        $datas['amount'] = $data['txnamt'];
+        $datas['service_charge_fee'] = $data['fee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['crdflg'] == "01") {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['logno'];
+        $datas['rrn'] = $data['logno'];
+        $datas['pos_sn'] = $data['termphyno'];
+        $datas['merchantid'] = isset($data['mercid']) ? $data['mercid'] : "";
+        $datas['merchant_name'] = "";
+        if ($data['payflg'] == '01' || $data['payflg'] == '02' || $data['payflg'] == '04') {
+            $datas['fee_type'] = "Q";
+        }elseif ($data['payflg'] == '06'){
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = $data['txfee'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['stl'] == 1){
+            $data['category'] = 2;
+        }
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
 }

@@ -540,7 +540,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 合利宝（刘建通）
      * @return \think\response\Json
@@ -552,27 +551,27 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
-        $datas = json_decode($datas,true);
+        $datas = json_decode($datas, true);
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result="success";
+            $result = "success";
         }
-        $data = json_decode($rsa,true);
-        if ($data['orderStatus'] == 'SUCCESS'){
+        $data = json_decode($rsa, true);
+        if ($data['orderStatus'] == 'SUCCESS') {
             //这里处理用户逻辑
             try {
                 $lib = new GetDataLib();
                 $datas = $lib->OpenShop($data);
                 $res = $this->uploadflashdata($datas);
-                $result="success";
+                $result = "success";
             } catch (\Exception $e) {
                 // 这里需要加控制，
-                $result="success";
+                $result = "success";
             }
-        }else{
-            $result="success";
+        } else {
+            $result = "success";
         }
         return $result;
 
@@ -590,17 +589,17 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
-        $datas = json_decode($datas,true);
+        $datas = json_decode($datas, true);
 
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $datas = $lib->LeYouFu($datas);
             $res = $this->uploadflashdata($datas);
-            $result="success";
+            $result = "success";
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result="success";
+            $result = "success";
         }
 
         return $result;
@@ -644,7 +643,6 @@ class GetData extends Finance
 //    }
 
 
-
     /**
      * 合利宝（扫码）
      * @return string
@@ -656,15 +654,15 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
-        $datas = json_decode($datas,true);
+        $datas = json_decode($datas, true);
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result="success";
+            $result = "success";
         }
 
-        $data = json_decode($rsa,true);
+        $data = json_decode($rsa, true);
         //这里处理用户逻辑
 //        try {
 //            $lib = new GetDataLib();
@@ -675,19 +673,19 @@ class GetData extends Finance
 //            $result="success";
 //        }
 
-        if ($data['appPayStatus'] == 'SUCCESS'){
+        if ($data['appPayStatus'] == 'SUCCESS') {
             //这里处理用户逻辑
             try {
                 $lib = new GetDataLib();
                 $datas = $lib->OpenShopScan($data);
                 $res = $this->uploadflashdata($datas);
-                $result="success";
+                $result = "success";
             } catch (\Exception $e) {
                 // 这里需要加控制，
-                $result="success";
+                $result = "success";
             }
-        }else{
-            $result="success";
+        } else {
+            $result = "success";
         }
 
         return $result;
@@ -705,31 +703,29 @@ class GetData extends Finance
         Log::record("getCashRegister");
         Log::record($datas);
         $business = new SM4();
-        $datas = json_decode($datas,true);
+        $datas = json_decode($datas, true);
         $key = hex2bin("6752704f544a644d6f6b326e4731475a");
         try {
             $rsa = $business->decrypt($key, hex2bin($datas['data']));
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result="success";
+            $result = "success";
         }
-        $data = json_decode($rsa,true);
+        $data = json_decode($rsa, true);
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $datas = $lib->OpenCombinedCash($data);
             $res = $this->uploadflashdata($datas);
-            $result="success";
+            $result = "success";
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result="success";
+            $result = "success";
         }
 
         return $result;
 
     }
-
-
 
 
     /**
@@ -1258,22 +1254,22 @@ class GetData extends Finance
         Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
 //        if ($wait_data['payType'] == 3) {
-            try {
-                if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
-                    // 这里需要加控制，
-                    $result = "000004";
-                    return $result;
-                }
-                //这里处理用户逻辑
-                $lib = new GetDataLib();
-                $datas = $lib->dataReceipts($wait_data);
-                $this->uploadflashdata($datas);
-                $result = "000000";
-            } catch (\Exception $e) {
-                //抓取到错误信息，直接返回
+        try {
+            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
                 // 这里需要加控制，
-                $result = "000000";
+                $result = "000004";
+                return $result;
             }
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataReceipts($wait_data);
+            $this->uploadflashdata($datas);
+            $result = "000000";
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result = "000000";
+        }
 //        } else {
 //
 //            $result = "000000";
@@ -1549,14 +1545,14 @@ class GetData extends Finance
         }
         $result['trace'] = $this->getNonceStr(16);
 
-        $result['data']  = (object)[];
+        $result['data'] = (object)[];
         $rs = $business->encrypt(json_encode($result['data']));
-        $result['data']  = $rs;
+        $result['data'] = $rs;
         $sign = $business->getSignAllTime($rs);
         header('Content-Type:application/json; charset=utf-8');
-        header('X-Sign:'.$sign);
+        header('X-Sign:' . $sign);
         header('X-Security:RSA');
-        header('X-client-ID:'.$client_id);
+        header('X-client-ID:' . $client_id);
         return json($result);
     }
 
@@ -1569,9 +1565,9 @@ class GetData extends Finance
     public static function getNonceStr($length = 32)
     {
         $chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-        $str ="";
-        for ( $i = 0; $i < $length; $i++ )  {
-            $str .= substr($chars, mt_rand(0, strlen($chars)-1), 1);
+        $str = "";
+        for ($i = 0; $i < $length; $i++) {
+            $str .= substr($chars, mt_rand(0, strlen($chars) - 1), 1);
         }
         return $str;
     }
@@ -1598,36 +1594,36 @@ class GetData extends Finance
 //        //验签操作
 //        $checkSign = $business->verify($data['param'], $xsign);
 //        if ($checkSign) {
+        try {
+            $datas = $business->decryptJin($data['param']);
+            $datas = json_decode($datas, true);
+
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = 200;
+            $result['msg'] = "成功";
+        }
+
+        if (isset($datas['merchantName'])) {
+            //1.SN表记录商户名和商户编号
+            Db::name('pos')->where(['pos_sn' => $datas['terminalSn']])->update(['customer_no' => $datas['merchantCode'], 'merchants_name' => $datas['merchantName'], 'update_time' => time()]);
+            $result['code'] = 200;
+            $result['msg'] = "成功";
+        } else {
             try {
-                $datas = $business->decryptJin($data['param']);
-                $datas = json_decode($datas, true);
-
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataKimbo($datas);
+                $this->uploadflashdata($datas);
+                $result['code'] = 200;
+                $result['msg'] = "成功";
             } catch (\Exception $e) {
-                //这里需要加控制，
+                //抓取到错误信息，直接返回
+                // 这里需要加控制，
                 $result['code'] = 200;
                 $result['msg'] = "成功";
             }
-
-            if (isset($datas['merchantName'])) {
-                //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['terminalSn']])->update(['customer_no' => $datas['merchantCode'], 'merchants_name' => $datas['merchantName'], 'update_time' => time()]);
-                $result['code'] = 200;
-                $result['msg'] = "成功";
-            } else {
-                try {
-                    //这里处理用户逻辑
-                    $lib = new GetDataLib();
-                    $datas = $lib->dataKimbo($datas);
-                    $this->uploadflashdata($datas);
-                    $result['code'] = 200;
-                    $result['msg']= "成功";
-                } catch (\Exception $e) {
-                    //抓取到错误信息，直接返回
-                    // 这里需要加控制，
-                    $result['code'] = 200;
-                    $result['msg'] = "成功";
-                }
-            }
+        }
 
 
 //        } else {
@@ -1887,9 +1883,9 @@ class GetData extends Finance
             }
             //这里处理用户逻辑
             try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataBrush($datas);
-            $res = $this->uploadflashdata($wait_data);
+                $lib = new GetDataLib();
+                $wait_data = $lib->dataBrush($datas);
+                $res = $this->uploadflashdata($wait_data);
             } catch (\Exception $e) {
                 // 这里需要加控制，
                 $result = "000000";
@@ -1925,9 +1921,9 @@ class GetData extends Finance
 
         //这里处理用户逻辑
         try {
-        $lib = new GetDataLib();
-        $wait_data = $lib->dataHeiko($datas);
-        $res = $this->uploadflashdata($wait_data);
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataHeiko($datas);
+            $res = $this->uploadflashdata($wait_data);
 
         } catch (\Exception $e) {
 //            // 这里需要加控制，
@@ -2001,7 +1997,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 开店宝（车）
      * @return string
@@ -2014,9 +2009,9 @@ class GetData extends Finance
         Log::record($data);
         $datas = json_decode($data, true);
         try {
-        $lib = new GetDataLib();
-        $wait_data = $lib->dataShopChe($datas);
-        $res = $this->uploadflashdata($wait_data);
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataShopChe($datas);
+            $res = $this->uploadflashdata($wait_data);
 
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -2030,26 +2025,22 @@ class GetData extends Finance
 
 
     /**
-
      *字符串转十六进制函数
-
-     *@pream string $str='abc';
-
+     * @pream string $str='abc';
      */
 
-    public function strToHex($str) {
+    public function strToHex($str)
+    {
 
         $hex = "";
 
-        for ($i = 0;$i < strlen($str);$i++) $hex.= dechex(ord($str[$i]));
+        for ($i = 0; $i < strlen($str); $i++) $hex .= dechex(ord($str[$i]));
 
         $hex = strtoupper($hex);
 
         return $hex;
 
     }
-
-
 
 
     /**
@@ -2087,10 +2078,10 @@ class GetData extends Finance
             if ($pos['act_code'] == null || !$pos['act_code']) {
                 $pos['act_code'] = 0;
             }
-            if ($pos['affiliation'] == 1134){
+            if ($pos['affiliation'] == 1134) {
                 $result['data']['frozenAmount'] = $pos['act_code'];
-            }else{
-                $result['data']['frozenAmount'] = $pos['act_code']*100;
+            } else {
+                $result['data']['frozenAmount'] = $pos['act_code'] * 100;
             }
 
             if ($pos['traffic_code'] == null || !$pos['traffic_code']) {
@@ -2100,7 +2091,7 @@ class GetData extends Finance
             }
             $result['data']['flowCard']['modeType'] = "B";
             $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
-            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money']*100;
+            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'] * 100;
         } else {
             $result['returnCode'] = 01;
             $result['returnDesc'] = '未查询到此SN相关数据~~~';
@@ -2109,6 +2100,37 @@ class GetData extends Finance
         return json($result);
     }
 
+    /**
+     * @return void
+     */
+    public function guoTong()
+    {
+        //获取三方的数据
+        Log::record('guoTong');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $return['timestamp'] = time();
+        $return['totcount'] = 0;
+        $return['errormsg'] = "推送成功";
+        $return['data'] = null;
+        $return['errorcode'] = "00000";
+        $return['datajson'] = null;
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataGuoTong($datas['reqdatajson']);
+            if ($wait_data['txnsts'] == 'S' && $wait_data['txncd'] == '0200000000') {
+                $res = $this->uploadflashdata($wait_data);
+            }
+        } catch (\Exception $e) {
+            $return['errormsg'] = "推送失败";
+            $return['errorcode'] = "00001";
+            // 这里需要加控制，
+//            return json('RESP_x');
+        }
+//        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
+        return json($return);
+    }
 
 
 }
