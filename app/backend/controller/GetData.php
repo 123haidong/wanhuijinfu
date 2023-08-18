@@ -2119,8 +2119,9 @@ class GetData extends Finance
         $return['datajson'] = null;
         try {
             $lib = new GetDataLib();
+
             $wait_data = $lib->dataGuoTong($datas['reqdatajson']);
-            if ($wait_data['txnsts'] == 'S' && $wait_data['txncd'] == '0200000000') {
+            if ($datas['reqdatajson']['txnsts'] == 'S' && $datas['reqdatajson']['txncd'] == '0200000000') {
                 $res = $this->uploadflashdata($wait_data);
             }
         } catch (\Exception $e) {
@@ -2172,7 +2173,6 @@ class GetData extends Finance
 //        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
         return json($return);
     }
-
 
 
 }
