@@ -483,6 +483,11 @@ class Finance extends BaseController
             $send_json['userId'] = $data['customer_no'];
             $send['userId'] = $data['customer_no'];
             $send['sn'] = $data['pos_sn'];
+            $send['posFee'][0]['radioFee'] = number_format($data['radioFee'], 2);
+            $send['posFee'][0]['onlineCardType'] = 'CREDIT';
+            $send['posFee'][0]['mposTrxType'] = 'STAND';
+            $send['posFee'][0]['withdrawType'] = 'D0';
+            $send['posFee'][0]['singleFee'] = $data['singleFee'];
 
 //        $send_json['orderNum'] = $business->make_businessnumber(15);
             $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send), '7xt3s72FVwUN326jF51t1fxK');
