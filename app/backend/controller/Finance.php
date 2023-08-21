@@ -499,8 +499,8 @@ class Finance extends BaseController
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
-            if ($res['retCode'] == 0){
-                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate'=>$data['radioFee']/100]);
+            if ($res['retCode'] == 0) {
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate' => $data['radioFee'] / 100]);
             }
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -525,8 +525,8 @@ class Finance extends BaseController
             $agent = $business->get_receive_key($res['affiliation'], 40);
             $send['agentNo'] = $agent['agent_id'];
             $apply['agentNo'] = $agent['agent_id'];
-            $send['userId'] = $res['merchantId'];
-            $apply['userId'] = $res['merchantId'];
+            $send['userId'] = $data['merchantId'];
+            $apply['userId'] = $data['merchantId'];
             $apply['operateType'] = 'unbind';
             $apply['terminalType'] = 'POS';
             $apply['tusn'] = $data['pos_sn'];
@@ -583,8 +583,8 @@ class Finance extends BaseController
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
-            if ($res['retCode'] == '0000'){
-                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['act_code'=>$data['deposit']]);
+            if ($res['retCode'] == '0000') {
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['act_code' => $data['deposit']]);
             }
             $res['orderNum'] = $apply['orderNum'];
         } catch (\Exception $e) {
