@@ -175,6 +175,10 @@ Route::post('applyOpenShopPay', 'backend/Finance/applyOpenShopPay');
 
 Route::post('applyOpenModifiedRate', 'backend/Finance/applyOpenModifiedRate');
 
+Route::post('applyOpenBinding', 'backend/Finance/applyOpenBinding');
+
+Route::post('applyOpenChangeDeposit', 'backend/Finance/applyOpenChangeDeposit');
+
 Route::post('getLeYouFuData', 'backend/GetData/getLeYouFuData');
 
 
