@@ -541,6 +541,8 @@ class Finance extends BaseController
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
+            var_dump($res);
+            die;
             $res['orderNum'] = $apply['orderNum'];
         } catch (\Exception $e) {
             // 这里需要加控制，
