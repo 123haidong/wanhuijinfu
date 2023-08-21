@@ -520,13 +520,13 @@ class Finance extends BaseController
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
         try {
-            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation,customer_no')->find();
             //2.发起代扣申请
             $agent = $business->get_receive_key($res['affiliation'], 40);
             $send['agentNo'] = $agent['agent_id'];
             $apply['agentNo'] = $agent['agent_id'];
-            $send['userId'] = $data['merchantId'];
-            $apply['userId'] = $data['merchantId'];
+            $send['userId'] = $res['merchantId'];
+            $apply['userId'] = $res['merchantId'];
             $apply['operateType'] = 'unbind';
             $apply['terminalType'] = 'POS';
             $apply['tusn'] = $data['pos_sn'];
@@ -536,13 +536,14 @@ class Finance extends BaseController
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
-            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
+            $url = "mpos-trx/member/manage/bindTerimal.action";
+//            var_dump($send);
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
-            var_dump($res);
-            die;
+//            var_dump($res);
+//            die;
             $res['orderNum'] = $apply['orderNum'];
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -550,7 +551,7 @@ class Finance extends BaseController
             $res['orderNum'] = '000000';
             $res['msg'] = "操作失败~~~";
         }
-        return $res;
+        return json($res);
     }
 
     /**
@@ -563,13 +564,13 @@ class Finance extends BaseController
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
         try {
-            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation')->find();
+            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation,customer_no')->find();
             //2.发起代扣申请
             $agent = $business->get_receive_key($res['affiliation'], 40);
             $send['agentNo'] = $agent['agent_id'];
             $apply['agentNo'] = $agent['agent_id'];
-            $send['userId'] = $data['merchantId'];
-            $apply['userId'] = $data['merchantId'];
+            $send['userId'] = $res['customer_no'];
+            $apply['userId'] = $res['customer_no'];
             $apply['tusn'] = $data['pos_sn'];
             $apply['deposit'] = $data['deposit'] * 100;
             $apply['orderNum'] = $business->make_businessnumber(15);
@@ -577,7 +578,7 @@ class Finance extends BaseController
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
-            $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
+            $url = "mpos-trx/pos/member/changeDeposit.action";
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
@@ -592,7 +593,7 @@ class Finance extends BaseController
             $res['orderNum'] = '000000';
             $res['msg'] = "操作失败~~~";
         }
-        return $res;
+        return json($res);
     }
 
 
