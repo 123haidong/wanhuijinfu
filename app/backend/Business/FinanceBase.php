@@ -268,7 +268,7 @@ class FinanceBase
     public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id,$integral_type)
     {
         $month = date("Y_m");
-        if ($money > 0) {
+        if ($money > 0 || $integral > 0) {
             if ($integral_type == 1){
                 $integral_filed = 'remaining_integral';
             }else{
