@@ -235,6 +235,9 @@ class Finance extends BaseController
                         "Y07" => ['day' => 1, 'money' => 48],
                         "Y08" => ['day' => 30, 'money' => 60],
                     );
+//                    var_dump((time() - $pos['act_time']) / 86400);
+//                    var_dump($array_traffic[$pos['traffic_code']]['day']);
+//                    die;
 
                     if ((time() - $pos['act_time']) / 86400 >= $array_traffic[$pos['traffic_code']]['day'] && $pos['act_time'] != 0) {
                         $data['busiType'] = 32;

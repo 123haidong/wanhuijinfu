@@ -27,7 +27,7 @@ class Cluster
         if (date('m', strtotime($data['tran_time'])) != date('m')) {
             return true;
         }
-        $pos = $business->getPos($data['fee_type']);
+        $pos = $business->getPos($data);
         $data['fee_type'] = $business->getFeeType($data['fee_type']);
         $data['is_vip'] = 1;
         $data['red_price'] = 0;

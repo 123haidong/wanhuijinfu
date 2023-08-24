@@ -184,6 +184,7 @@ class Cluster
 
     public function getPos($data)
     {
+
         $pos = Db::connect('顺风车')->table('sh_pos')->where(array('pos_sn' => $data['pos_sn']))->find();
         if (!$pos) {
             $pos = Db::connect('顺风车')->table('sh_pos')->where(array('customer_no' => $data['merchantid']))->find();
