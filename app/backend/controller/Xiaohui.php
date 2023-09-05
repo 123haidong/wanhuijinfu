@@ -225,6 +225,9 @@ class Xiaohui
                 $activation_number = 1;
             }
             $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
+            //最后交易时间改为当前时间
+            Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['last_trading_time'=>date('Y-m-d H:i:s')]);
+
 
             if ($company_total == 0) {
                 $re['t5'] = Db::connect('xiaohui')->table("sh_company_total")->insert(['company_id' => $pos['company_id'], 'trading' => $data['amount'], 'trading_number' => 1, 'merchants_number' => 0, 'activation_number' => $activation_number, 'month' => date('Ym')]);
