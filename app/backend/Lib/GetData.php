@@ -875,9 +875,9 @@ class GetData
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = ($data['amount'] / 100 * $data['tradeRate'] / 10000);
         $datas['card_type'] = 1;
-        if ($data['cardType'] == 0) {
-            $datas['card_type'] = 0;
-        }
+//        if ($data['cardType'] == 0) {
+//            $datas['card_type'] = 0;
+//        }
         $datas['order_id'] = $data['orderCode'];
         $datas['rrn'] = $data['orderCode'];
         $datas['pos_sn'] = $data['posCode'];
