@@ -257,8 +257,8 @@ class Finance extends BaseController
                         }
                     }
                 } else {
-                    if(time() -  $pos['act_time'] > 3600 * 24 * 270){
-                        $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash','>',0)->field('withholding_cash,add_time')->order('id desc')->find();
+                    if (time() - $pos['act_time'] > 3600 * 24 * 270) {
+                        $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash', '>', 0)->field('withholding_cash,add_time')->order('id desc')->find();
                         if ($traffic) {
                             if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
                                 $data['busiType'] = 32;
@@ -356,21 +356,23 @@ class Finance extends BaseController
                     }
 
                 } else {
-                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
-                    if ($traffic) {
-                        if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
-                            $data['traffic_code'] = $traffic['withholding_cash'];
-                            $data['day'] = date('Y-m-d H:i:s', strtotime('+1hour'));
-                            $result = $this->applyConstantPay($data);
-                            $insert['rrn'] = $result['request_no'];
-                            if ($result['back_code'] == 'SUCCESS') {
-                                $insert['withholding_cash'] = $data['traffic_code'];
-                                $insert['receive_type'] = 28;
-                                $insert['type'] = 1;
-                                $insert['error_msg'] = "申请成功";
-                                $insert['state_id'] = 1;
-                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'], 'update_time' => time()]);
-                                Db::name('traffic_withholding_water')->insert($insert);
+                    if (time() - $pos['act_time'] > 3600 * 24 * 270) {
+                        $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
+                        if ($traffic) {
+                            if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
+                                $data['traffic_code'] = $traffic['withholding_cash'];
+                                $data['day'] = date('Y-m-d H:i:s', strtotime('+1hour'));
+                                $result = $this->applyConstantPay($data);
+                                $insert['rrn'] = $result['request_no'];
+                                if ($result['back_code'] == 'SUCCESS') {
+                                    $insert['withholding_cash'] = $data['traffic_code'];
+                                    $insert['receive_type'] = 28;
+                                    $insert['type'] = 1;
+                                    $insert['error_msg'] = "申请成功";
+                                    $insert['state_id'] = 1;
+                                    Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money'], 'update_time' => time()]);
+                                    Db::name('traffic_withholding_water')->insert($insert);
+                                }
                             }
                         }
                     }

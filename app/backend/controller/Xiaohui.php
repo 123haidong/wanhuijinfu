@@ -114,8 +114,8 @@ class Xiaohui
             $company_platform = Db::connect('xiaohui')->table('sh_company_platform')->where(['company_id' => $pos['company_id'], 'platform_id' => $pos['platform_id']])->field('settlement_id')->find();
             $cost = Db::connect('xiaohui')->table('sh_settlement')->where(['id' => $company_platform['settlement_id']])->field('credit_card,sweep,cloud,scan_code,quick')->find();
 
-            $merchants = Db::connect('xiaohui')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->field('level,is_vip')->find();
-
+            $merchants = Db::connect('xiaohui')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->field('level,is_vip,integral')->find();
+            $data['prime_integral'] = $merchants['integral'];
             $settlement_ratio = $this->get_settlement_ratio($cost, $data);
             $data['is_vip'] = $merchants['is_vip'];
             if ($merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
@@ -246,6 +246,7 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
+            $re['t9'] = Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $pos['merchants_id'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'],'account_type' => 1, 'type' => 4,'amount'=>$data['integral'],'balance'=>$data['prime_integral'] + $data['integral'],'note'=>'交易'.$data['amount'].'元']);
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
