@@ -246,7 +246,7 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
-            $re['t9'] = Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $pos['merchants_id'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'],'account_type' => 1, 'type' => 4,'amount'=>$data['integral'],'balance'=>$data['prime_integral'] + $data['integral'],'note'=>'交易'.$data['amount'].'元']);
+            $re['t9'] = Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $pos['merchants_id'], 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'],'account_type' => 1, 'type' => 4,'amount'=>$data['integral'],'balance'=>$data['prime_integral'] + $data['integral'],'note'=>'交易'.$data['amount'].'元']);
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
