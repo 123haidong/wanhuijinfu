@@ -913,9 +913,9 @@ class GetData
         $datas['amount'] = $data['trade_total'];
         $datas['service_charge_fee'] = $data['trade_total'] * $data['trade_rate'] / 100;
         $datas['card_type'] = 1;
-        if ($data['card_type'] == 2) {
-            $datas['card_type'] = 0;
-        }
+//        if ($data['card_type'] == 2) {
+//            $datas['card_type'] = 0;
+//        }
         $datas['order_id'] = $data['trade_order'];
         $datas['rrn'] = $data['trade_order'];
         $datas['pos_sn'] = $data['pos_sn'];
@@ -1677,9 +1677,9 @@ class GetData
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
-        if ($data['crdflg'] == "01") {
-            $datas['card_type'] = 0;
-        }
+//        if ($data['crdflg'] == "01") {
+//            $datas['card_type'] = 0;
+//        }
 
         $datas['order_id'] = $data['logno'];
         $datas['rrn'] = $data['logno'];
