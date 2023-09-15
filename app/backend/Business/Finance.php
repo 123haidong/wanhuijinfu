@@ -1159,9 +1159,9 @@ class Finance extends FinanceBase
                 //查询出当前机构的最靠前排位号码
                 $qualifying = Db::name('male_line_water')->where(['affiliation' => $affiliation])->count();
                 $now_qualifying = $qualifying + 1;
-                //7.1操作POS表减掉用户的当日和当月次数减一
-                $re["1"] = Db::name('pos')->where(['pos_sn' => $pos_sn])->Dec('total_number', 1)->update();
-                $re["2"] = Db::name('pos')->where(['pos_sn' => $pos_sn])->Dec('month_number', 1)->update();
+//                //7.1操作POS表减掉用户的当日和当月次数减一
+//                $re["1"] = Db::name('pos')->where(['pos_sn' => $pos_sn])->Dec('total_number', 1)->update();
+//                $re["2"] = Db::name('pos')->where(['pos_sn' => $pos_sn])->Dec('month_number', 1)->update();
                 //7.2操作记录公排流水
                 $re["3"] = Db::name('male_line_water')->insert(['affiliation' => $affiliation, 'reward_price' => $male['cashback'], 'merchants_id' => $merchants_id, 'pos_sn' => $pos_sn, 'today' => $today, 'month' => $months, 'add_time' => time(), 'sort' => $now_qualifying]);
             }
