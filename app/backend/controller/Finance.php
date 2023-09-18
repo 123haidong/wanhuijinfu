@@ -303,7 +303,7 @@ class Finance extends BaseController
                         $insert['type'] = 1;
                         $insert['error_msg'] = "申请成功";
                         $insert['state_id'] = 1;
-                        Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $array_traffic[$pos['traffic_code']]['money']]);
+                        Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $data['traffic_code']]);
                         Db::name('traffic_withholding_water')->insert($insert);
                     }
                 } else {
@@ -321,7 +321,7 @@ class Finance extends BaseController
                                 $insert['type'] = 1;
                                 $insert['error_msg'] = "申请成功";
                                 $insert['state_id'] = 1;
-                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $traffic['withholding_cash'], 'update_time' => time()]);
+                                Db::name('pos')->where(['customer_no' => $data['merchantid']])->update(['traffic_code' => $data['traffic_code'], 'update_time' => time()]);
                                 Db::name('traffic_withholding_water')->insert($insert);
                             }
                         }
