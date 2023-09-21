@@ -103,6 +103,8 @@ Route::post('eachOtherDataConversion', 'backend/GetData/eachOtherDataConversion'
  * 杉德
  */
 Route::post('getData/getChineseFirData', 'backend/GetData/getChineseFirData');
+
+Route::post('getPayTreasureData', 'backend/GetData/getPayTreasureData');
 /**
  * 汇付
  */
