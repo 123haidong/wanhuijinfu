@@ -1160,8 +1160,13 @@ class GetData
     {
         $datas = [];
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
+        $addi = $data['addi_amount'] / $data['amnount'];
+        if ($addi>=0.01){
+            $data['addi_amount'] = $data['addi_amount'] -3;
+        }
         $datas['amount'] = $data['amnount'];
         $datas['service_charge_fee'] = $data['addi_amount'];
+
 //        if ($data['card_type'] == 1) {
 //            $datas['card_type'] = 0;
 //        } else {

@@ -278,12 +278,21 @@ class FinanceBase
             Db::startTrans();
             try {
                 //操作用户自己的账单
-                $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->Inc($integral_filed, $integral)->update();
+                if ($money > 0){
+                    $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->update();
+                }
+                if ($integral > 0){
+                    $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc($integral_filed, $integral)->update();
+                }
+
                 if ($superior_cashback > 0) {
                     $re['t2'] = Db::name("partner")->where("id", $superior_id)->Inc('actmoney', $superior_cashback)->update();
                     $re['t5'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $superior_id, 'type' => 2, 'price' => $superior_cashback, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 }
-                $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $superior_cashback + $money)->update();
+                if ($superior_cashback + $money > 0){
+                    $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $superior_cashback + $money)->update();
+                }
+
                 $re['t4'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 2, 'price' => $money, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 $re['t6'] = Db::name("integral_water")->insert(['partner_id' => $pos['partner_id'], 'type' => 1, 'integral' => $integral, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 $re['t7'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 2, 'update_time' => time()]);
