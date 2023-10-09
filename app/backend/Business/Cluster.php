@@ -436,7 +436,7 @@ class Cluster
                 } else {
                     $liabilities_state = 1;
                 }
-                $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'], 'month' => date('Ym'), 'liabilities_state' => $liabilities_state, 'trading' => $data['amount'], 'add_time' => date('Y-m-d H:i:s')]);
+                $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'],'company_id' => $pos['company_id'], 'month' => date('Ym'), 'liabilities_state' => $liabilities_state, 'trading' => $data['amount'], 'add_time' => date('Y-m-d H:i:s')]);
             }
 
             if (in_array(0, $re)) {
