@@ -244,7 +244,7 @@ class Finance extends FinanceBase
                 }
             }
 
-            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && ($pos['receive_type'] == 17 || $pos['receive_type'] == 19 || $pos['receive_type'] == 29) && $pos['is_optimal'] == 2) {
+            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 17  && $pos['is_optimal'] == 2) {
                 $days = 150;
                 if ($pos['receive_type'] == 17) {
                     $days = 180;
