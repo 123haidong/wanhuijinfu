@@ -423,7 +423,12 @@ class GetData
         $brush['amount'] = $data['orderAmount'];
         $brush['service_charge_fee'] = round((float)$data['orderAmount'] * $data['trxFeeRadio'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
-        $brush['fee_type'] = "Q";
+//        $brush['fee_type'] = "Q";
+        if ($data['trxFeeRadio'] <= 0.0038){
+            $brush['fee_type'] = "Q";
+        }else{
+            $brush['fee_type'] = "B";
+        }
         $brush['card_type'] = 1;
         $brush['status'] = "success";;
         $brush['pos_sn'] = $data['sn'];
