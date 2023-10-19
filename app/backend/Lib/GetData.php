@@ -424,9 +424,9 @@ class GetData
         $brush['service_charge_fee'] = round((float)$data['orderAmount'] * $data['trxFeeRadio'], 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
 //        $brush['fee_type'] = "Q";
-        if ($data['trxFeeRadio'] <= 0.0038){
+        if ($data['trxFeeRadio'] <= 0.0038) {
             $brush['fee_type'] = "Q";
-        }else{
+        } else {
             $brush['fee_type'] = "B";
         }
         $brush['card_type'] = 1;
@@ -1048,6 +1048,59 @@ class GetData
 
 
     /**
+     *杉德付宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataCardFriend($value)
+    {
+//        {"crdTyp":"1","depositAmt":0,"mercFeeType":"双免","mercName":"青岛市市北区小云皮具店","mercNum":"801452000040357","mercSysNo":"231016680329","posNum":"00003202Q8624750038597","poundage":17,"sendDate":"20231016133818","simFee":0,"transamt":4500}
+
+        $datas = [];
+        $datas['tran_time'] = date('Y-m-d H:i:s', strtotime($value['sendDate']));
+        $datas['amount'] = $value['transamt'] / 100;
+        $datas['service_charge_fee'] = $value['poundage'] / 100;
+
+        $datas['card_type'] = 1;
+        if ($value['crdTyp'] == 0) {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $value['mercSysNo'];
+        $datas['rrn'] = $value['mercSysNo'];
+        $datas['pos_sn'] = $value['posNum'];
+        $datas['merchantid'] = isset($value['mercNum']) ? $value['mercNum'] : "";
+        $datas['merchant_name'] = isset($value['mercName']) ? $value['mercName'] : "";
+
+        if ($value['mercFeeType'] == "微信" || $value['mercFeeType'] == "支付宝") {
+
+            $datas['fee_type'] = "Q";
+
+        } elseif ($value['mercFeeType'] == "双免") {
+            $datas['fee_type'] = "YM";
+        } elseif ($value['mercFeeType'] == "云闪付" || $value['mercFeeType'] == "刷卡") {
+            $datas['fee_type'] = "B";
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['category'] = 1;
+        $datas['traceno'] = "";
+        if (array_key_exists("depositAmt", $value)) {
+            if ($value['depositAmt'] > 0) {
+                $datas['category'] = 2;
+            }
+        }
+        if (array_key_exists("simFee", $value)) {
+            if ($value['simFee'] > 0) {
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
      * 电银云POS数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
@@ -1166,8 +1219,8 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['host_date'] . $data['host_time'];
         $addi = $data['addi_amount'] / $data['amnount'];
-        if ($addi>=0.01){
-            $data['addi_amount'] = $data['addi_amount'] -3;
+        if ($addi >= 0.01) {
+            $data['addi_amount'] = $data['addi_amount'] - 3;
         }
         $datas['amount'] = $data['amnount'];
         $datas['service_charge_fee'] = $data['addi_amount'];
