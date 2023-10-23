@@ -57,7 +57,7 @@ class Cluster
             $business->addMerchantsTotal($pos, $data, $hierarchy, $fenrun);
             //操作用户数据
             $business->operatingMerchant($pos, $data,$fenrun);
-            $rules_count = Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => 101])->count();
+            $rules_count = Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => $pos['company_id']])->count();
             if ($rules_count > 0) {
                 Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => $pos['company_id']])->Inc('pending_amount', $data['amount'] / 10000 * $rules['profit_than'])->update();
             }

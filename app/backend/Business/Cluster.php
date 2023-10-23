@@ -139,7 +139,7 @@ class Cluster
         $data['hierarchy'] = Db::connect('顺风车')->table('sh_merchants_hierarchy')->where(array('merchants_id' => $pos['merchants_id']))->field('parent_id')->select()->toArray();
         $data['grade'] = Db::connect('顺风车')->table('sh_merchants_grade')->where(array('company_id' => 101, 'level' => 1))->field('grade_profit')->find();
         $data['cost'] = Db::connect('顺风车')->table('sh_settlement')->where(['platform_id' => $pos['platform_id']])->field('credit_card,sweep,cloud,scan_code,quick')->find();
-        $data['rules'] = Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => 101, 'reward_state' => 1])->field('profit_than')->find();
+        $data['rules'] = Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => $pos['company_id'], 'reward_state' => 1])->field('profit_than')->find();
         return $data;
     }
 
