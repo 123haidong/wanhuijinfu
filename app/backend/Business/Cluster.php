@@ -371,7 +371,7 @@ class Cluster
     {
         Db::startTrans();
         try {
-            if ($pos['customer_no'] == NULL || $pos['customer_no'] == "") {
+            if ($pos['customer_no'] == NULL || $pos['customer_no'] == ""|| $pos['customer_no'] == 0) {
                 $re['1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
             }
 
