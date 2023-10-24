@@ -111,6 +111,7 @@ class Cluster
                 }
             }
 
+
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;

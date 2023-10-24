@@ -73,13 +73,15 @@ class Cluster
                     $business->actCashOne($pos, $policy);
                 }
             }
+
             if ($pos['cashback_state'] == 2 && $data['category'] == 2){
                 $policy = Db::connect('顺风车')->table('sh_pos_policy')->where(['id' => $pos['policy_id']])->field('type,activate_trading,activate_price,activate_integral,activate_team')->find();
 //                判定出activate_price值：
 //             a、查询sh_pos表：统计出user_id为改SN的user_id的数据总数
 //             b、总数为1时：activate_price为取出值
 //             c、总数大于1时：activate_price为0
-                $count =  Db::connect('顺风车')->table('pos')->where(['user_id' => $pos['id']])->count();
+
+                $count =  Db::connect('顺风车')->table('sh_pos')->where(['user_id' => $pos['user_id']])->count();
                 if ($count > 1){
                     $policy['activate_price'] == 0;
                 }
