@@ -2207,9 +2207,10 @@ class GetData extends Finance
         try {
             $lib = new GetDataLib();
             $pos = Db::name("pos")->where(array('customer_no' => $data['mercid']))->find();
+
             //操作流量卡分成
             $apply = array(
-                "posSn" => $pos['sn'],
+                "posSn" => $pos['pos_sn'],
                 "guaranteeCash" => 0,
                 "actTime" => date("Y-m-d H:i:s", time()),
                 "customerNo" => $pos['customer_no'],
