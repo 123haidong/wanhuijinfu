@@ -290,6 +290,7 @@ class Finance extends BaseController
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
                         "Y03" => ['day' => 10, 'money' => 60],
+                        "Y04" => ['day' => 1, 'money' => 60],
                     );
                     //扣费时间为当前时间 加设定时间
                     $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
