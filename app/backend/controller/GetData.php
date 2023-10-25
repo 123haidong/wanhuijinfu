@@ -1253,27 +1253,26 @@ class GetData extends Finance
 //        $data = json_decode($data, true);
         Log::record($_POST['data']);
         $wait_data = json_decode($_POST['data'], true);
-//        if ($wait_data['payType'] == 3) {
-        try {
-            if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
+        if (array_key_exists("tradeRate", $wait_data) && $wait_data['tradeRate'] > 0) {
+            try {
+                if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
+                    // 这里需要加控制，
+                    $result = "000004";
+                    return $result;
+                }
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataReceipts($wait_data);
+                $this->uploadflashdata($datas);
+                $result = "000000";
+            } catch (\Exception $e) {
+                //抓取到错误信息，直接返回
                 // 这里需要加控制，
-                $result = "000004";
-                return $result;
+                $result = "000000";
             }
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataReceipts($wait_data);
-            $this->uploadflashdata($datas);
-            $result = "000000";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
+        } else {
             $result = "000000";
         }
-//        } else {
-//
-//            $result = "000000";
-//        }
 
         return $result;
     }
@@ -1343,6 +1342,7 @@ class GetData extends Finance
         }
         return $result;
     }
+
     /**
      *恒付通数据通知
      * @return bool|\think\response\Json
