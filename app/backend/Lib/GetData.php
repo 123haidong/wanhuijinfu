@@ -392,16 +392,17 @@ class GetData
         $brush['merchant_name'] = $data['userName'];
         $brush['sys_resp_code'] = "success";
         $brush['single_poundage'] = $data['singleFee'];
+        $brush['withhold_price'] = 0;
 
         $brush['category'] = 1;
         if ($data['deposit'] > 0) {
+            $brush['withhold_price'] =$data['deposit'];
             $brush['category'] = 2;
         }
         if ($data['simFee'] > 0) {
+            $brush['withhold_price'] =$data['simFee'];
             $brush['category'] = 3;
         }
-
-
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
