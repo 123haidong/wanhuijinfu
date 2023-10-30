@@ -308,7 +308,7 @@ class Finance extends BaseController
                         Db::name('traffic_withholding_water')->insert($insert);
                     }
                 } else {
-                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
+                    $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash', '>', 0)->field('withholding_cash,add_time')->order('id desc')->find();
                     if ($traffic) {
                         if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
                             $data['traffic_code'] = $traffic['withholding_cash'];
@@ -358,7 +358,7 @@ class Finance extends BaseController
 
                 } else {
                     if (time() - $pos['act_time'] > 3600 * 24 * 270) {
-                        $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->field('withholding_cash,add_time')->order('id desc')->find();
+                        $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash', '>', 0)->field('withholding_cash,add_time')->order('id desc')->find();
                         if ($traffic) {
                             if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
                                 $data['traffic_code'] = $traffic['withholding_cash'];
