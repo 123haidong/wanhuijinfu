@@ -437,14 +437,15 @@ class GetData
         $brush['sys_resp_code'] = "success";
         $brush['single_poundage'] = $data['singleFee'];
         $brush['category'] = 1;
-        if ($data['deposit'] == $data['orderAmount']) {
-            $brush['withhold_price'] = $data['deposit'];
-            $brush['category'] = 2;
-        }
-        if ($data['simFee'] > 0) {
-            $brush['withhold_price'] =$data['simFee'];
-            $brush['category'] = 3;
-        }
+        $brush['withhold_price'] = 0;
+//        if ($data['deposit'] == $data['orderAmount']) {
+//            $brush['withhold_price'] = $data['deposit'];
+//            $brush['category'] = 2;
+//        }
+//        if ($data['simFee'] > 0) {
+//            $brush['withhold_price'] =$data['simFee'];
+//            $brush['category'] = 3;
+//        }
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
