@@ -285,7 +285,7 @@ class Finance extends BaseController
              * 刘建通（合力宝）
              */
             if ($pos['receive_type'] == 40) {
-                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03') {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03'|| $pos['traffic_code'] == 'Y04') {
                     $array_traffic = array(
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
