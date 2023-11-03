@@ -281,6 +281,14 @@ Route::post('guoTongSim', 'backend/GetData/guoTongSim');
 Route::post('getCardFriendData', 'backend/GetData/getCardFriendData');
 
 
+/**
+ * 胜钱乐
+ */
+Route::post('getChanlac', 'backend/GetData/getChanlac');
+
+
+
+
 
 
 
