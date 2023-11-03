@@ -731,7 +731,7 @@ class GetData extends Finance
 
 
     /**
-     * 交易通知
+     * 交易通知（胜钱乐）
      * @return string
      */
     public function getChanlac()
@@ -740,17 +740,15 @@ class GetData extends Finance
         Log::record("getChanlac");
         Log::record($datas);
         $data = json_decode($datas, true);
-        $data = json_decode($data['dataJson'], true);
-
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $datas = $lib->Chanlac($data);
             $res = $this->uploadflashdata($datas);
-            $result = "success";
+            $result = "SUCCESS";
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "success";
+            $result = "SUCCESS";
         }
 
         return $result;

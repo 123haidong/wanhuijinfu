@@ -5,6 +5,7 @@ namespace app\backend\Lib;
 
 use Monolog\Handler\IFTTTHandler;
 use think\facade\Db;
+use think\helper\Str;
 
 class GetData
 {
@@ -510,41 +511,27 @@ class GetData
     {
         $brush = [];
         //Epay 数据转为乐刷数据
-        $brush['order_id'] = $data['agentOrderId'];
-        $brush['rrn'] = $data['agentOrderId'];
-
+        $brush['order_id'] = $data['stlBillNo'];
+        $brush['rrn'] = $data['stlBillNo'];
         $brush['merchantid'] = $data['merchantId'];
-        $brush['tran_time'] = date('Y-m-d H:i:s');
-        $brush['amount'] = $data['orderAmount'];
-        $brush['service_charge_fee'] = round((float)$data['orderAmount'] * $data['memberFeeRate'], 2);
-        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
-        if ($data['posTradeType'] == 'POS_FLASH') {//
-            $brush['fee_type'] = "YM";
-        } elseif ($data['posTradeType'] == 'WXPAY' || $data['posTradeType'] == 'ALIPAY' || $data['posTradeType'] == 'UNIONPAY') {
+        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['txnTime']));
+        $brush['amount'] = $data['stlAmt'];
+        $brush['service_charge_fee'] = $data['fee'];
+        $pay_type = json_decode($data['extData'],true);
+        $brush['fee_type'] = "B";
+        if ($data['feeRate'] <= 0.0038){
             $brush['fee_type'] = "Q";
-        } else {
-            $brush['fee_type'] = "B";
         }
 
-
-        if ($data['posTradeType'] == 'POS_DEBIT') {
+        $brush['card_type'] = 1;
+        if ($pay_type['cardType'] == 'DC') {
             $brush['card_type'] = 0;
-        } else {
-            $brush['card_type'] = 1;
         }
         $brush['status'] = "success";;
-        $brush['pos_sn'] = $data['tusn'];
-        $brush['merchant_name'] = $data['realName'];
+        $brush['pos_sn'] = $pay_type['sn'];
+        $brush['merchant_name'] = $pay_type['merchantName'];
         $brush['sys_resp_code'] = "success";
-        $brush['single_poundage'] = $data['singleFee'];
-
         $brush['category'] = 1;
-        if ($data['firstPay'] > 0) {
-            $brush['category'] = 2;
-        }
-        if ($data['simFee'] > 0) {
-            $brush['category'] = 3;
-        }
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;
