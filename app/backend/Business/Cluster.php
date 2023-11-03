@@ -370,13 +370,12 @@ class Cluster
      */
     public function operatingPartner($pos, $data, $hierarchy)
     {
+
         Db::startTrans();
         try {
             if ($pos['customer_no'] == NULL || $pos['customer_no'] == ""|| $pos['customer_no'] == 0) {
                 $re['1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
             }
-
-
             if ($pos['state_id'] == 1) {
                 $re['2'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['state_id' => 2, 'act_time' => date('Y-m-d H:i:s')]);
                 $re['3'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('activation_number')->update();
@@ -384,6 +383,8 @@ class Cluster
                 $re['4'] = Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('activation')->Inc('activation_team')->update();
                 //上级
                 $hierarchy_where = array_column($hierarchy, 'parent_id');
+                $hierarchy_where = implode(',',$hierarchy_where);
+
                 $re['5'] = Db::connect('顺风车')->table('sh_merchants_total')->whereIn('merchants_id', $hierarchy_where)->where(array('month' => date('Ym')))->Inc('activation_team')->update();
             }
 

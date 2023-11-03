@@ -740,6 +740,8 @@ class GetData extends Finance
         Log::record("getChanlac");
         Log::record($datas);
         $data = json_decode($datas, true);
+        $data = json_decode($data['dataJson'], true);
+
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();

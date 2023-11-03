@@ -62,7 +62,7 @@ class Cluster
                 Db::connect('顺风车')->table('sh_reward_rules')->where(['company_id' => $pos['company_id']])->Inc('pending_amount', $data['amount'] / 10000 * $rules['profit_than'])->update();
             }
         }
-        $business->operatingPartner($pos, $data,$fenrun);
+        $business->operatingPartner($pos, $data,$hierarchy);
         if ($pos['user_id'] != 0){
             if ($pos['cashback_state'] == 1){
                 $policy = Db::connect('顺风车')->table('sh_pos_policy')->where(['id' => $pos['policy_id']])->field('type,activate_trading,activate_price,activate_integral,activate_team')->find();
