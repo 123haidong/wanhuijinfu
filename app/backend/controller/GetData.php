@@ -731,7 +731,7 @@ class GetData extends Finance
 
 
     /**
-     * 胜钱乐
+     * 交易通知
      * @return string
      */
     public function getChanlac()
