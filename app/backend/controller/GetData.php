@@ -408,10 +408,11 @@ class GetData extends Finance
                 $return = "000000";
             }
 
-            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10") {//走流量卡代扣
+            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10"|| $pos['traffic_code'] == "Y11") {//走流量卡代扣
                 $array_traffic = array(
                     "Y09" => ['money' => 60],
                     "Y10" => ['money' => 68],
+                    "Y11" => ['money' => 48],
                 );
                 $data = [];
                 $data['busiType'] = 32;
@@ -701,6 +702,42 @@ class GetData extends Finance
     {
         $datas = file_get_contents('php://input');
         Log::record("getCashRegister");
+        Log::record($datas);
+        $business = new SM4();
+        $datas = json_decode($datas, true);
+        $key = hex2bin("6752704f544a644d6f6b326e4731475a");
+        try {
+            $rsa = $business->decrypt($key, hex2bin($datas['data']));
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "success";
+        }
+        $data = json_decode($rsa, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->OpenCombinedCash($data);
+            $res = $this->uploadflashdata($datas);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "success";
+        }
+
+        return $result;
+
+    }
+
+
+
+    /**
+     * 胜钱乐
+     * @return string
+     */
+    public function getChanlac()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getChanlac");
         Log::record($datas);
         $business = new SM4();
         $datas = json_decode($datas, true);
