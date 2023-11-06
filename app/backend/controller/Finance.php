@@ -295,7 +295,7 @@ class Finance extends BaseController
                     //扣费时间为当前时间 加设定时间
                     $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                     $data['merchantId'] = $pos['customer_no'];
-                    $data['date'] = date('Y-m-d H:i:s', strtotime('+10 day'));
+                    $data['date'] = date('Y-m-d H:i:s', strtotime('+'.$array_traffic[$pos['traffic_code']]['day'].' day'));
                     $result = $this->applyOpenShopPay($data);
                     $insert['rrn'] = $result['orderNum'];
                     if ($result['retCode'] == "0000") {
