@@ -78,17 +78,17 @@ class Cluster
 //      C、修改sh_team_total表：merchants_id为对应team_id、month的数据rewards_price增加activate_team值
 
             $re['t1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state' => 3]);
-            if ($policy['type'] == 2) {
-                $re['t2'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('deposit', $policy['activate_trading'])->update();
-            }
+//            if ($policy['type'] == 2) {
+//                $re['t2'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('deposit', $policy['activate_trading'])->update();
+//            }
 //            3、判定activate_integral值：（加）
 //       A、transfer_time为0000-00-00 00:00:00时：activate_integral为取出值
 //       B、transfer_time不为0000-00-00 00:00:00时：
 //          a、当前时间小于等于该SN的transfer_time时：activate_integral为取出值
 //          b、当前时间大于该SN的transfer_time时：activate_integral为0
 //    4、activate_price和activate_integral都不为0时：加判定
-            if ($pos['transfer_time'] != '0000-00-00 00:00:00'){
-                if (time()>strtotime($pos['transfer_time'])){
+            if ($pos['transfer_time'] != '0000-00-00 00:00:00') {
+                if (time() > strtotime($pos['transfer_time'])) {
                     $policy['activate_integral'] = 0;
                 }
             }
@@ -373,7 +373,7 @@ class Cluster
 
         Db::startTrans();
         try {
-            if ($pos['customer_no'] == NULL || $pos['customer_no'] == ""|| $pos['customer_no'] == 0) {
+            if ($pos['customer_no'] == NULL || $pos['customer_no'] == "" || $pos['customer_no'] == 0) {
                 $re['1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['customer_no' => $data['merchantid'], 'merchants_name' => $data['merchant_name']]);
             }
             if ($pos['state_id'] == 1) {
@@ -383,7 +383,7 @@ class Cluster
                 $re['4'] = Db::connect('顺风车')->table('sh_merchants_total')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date('Ym')))->Inc('activation')->Inc('activation_team')->update();
                 //上级
                 $hierarchy_where = array_column($hierarchy, 'parent_id');
-                $hierarchy_where = implode(',',$hierarchy_where);
+                $hierarchy_where = implode(',', $hierarchy_where);
 
                 $re['5'] = Db::connect('顺风车')->table('sh_merchants_total')->whereIn('merchants_id', $hierarchy_where)->where(array('month' => date('Ym')))->Inc('activation_team')->update();
             }
@@ -391,6 +391,13 @@ class Cluster
             if ($data['category'] == 3) {
                 $re['6'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('traffic_price', $data['withhold_price'])->update();
                 $re['7'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['traffic_state' => 3, 'last_sim_time' => $data['tran_time']]);
+            } elseif ($data['category'] == 1) {
+                if ($pos['cashback_state'] == 2)
+                    $re['t2'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('deposit', $data['withhold_price'])->update();
+                    if ($pos['user_id'] == 0){
+                        $re['2'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state' => 6]);
+                    }
+
             }
 
 //            if ($pos['liabilities_state'] == 2) {
@@ -420,8 +427,8 @@ class Cluster
 //           a、不存在时：liabilities_state为1
 //           b、存在时：liabilities_state为2
 //         B、添加sh_liabilities_water表：user_id为SN的user_id、trading为交易金额值、month为当前月份、liabilities_state为判断值、其他为默认值
-            $liabilities_water = Db::connect('顺风车')->table('sh_liabilities_water')->where(['user_id' => $pos['user_id'],'month'=>date('Ym')])->field('id,liabilities_month,trading,liabilities_state')->find();
-            if ($liabilities_water){
+            $liabilities_water = Db::connect('顺风车')->table('sh_liabilities_water')->where(['user_id' => $pos['user_id'], 'month' => date('Ym')])->field('id,liabilities_month,trading,liabilities_state')->find();
+            if ($liabilities_water) {
                 $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->where(['id' => $liabilities_water['id']])->Inc('trading', $data['amount'])->update();
 //                if($liabilities_water['liabilities_state'] == 2){
 //                    $trading_state = 1;
@@ -431,14 +438,14 @@ class Cluster
 //                        Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'],'month'=>date('Ym')])->Inc('standard_number')->update();
 //                    }
 //                }
-            }else{
+            } else {
                 $liabilities_water = Db::connect('顺风车')->table('sh_liabilities_merchants')->where(['user_id' => $pos['user_id']])->field('liabilities_state')->find();
                 if ($liabilities_water) {
                     $liabilities_state = $liabilities_water['liabilities_state'];
                 } else {
                     $liabilities_state = 1;
                 }
-                $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'],'company_id' => $pos['company_id'], 'month' => date('Ym'), 'liabilities_state' => $liabilities_state, 'trading' => $data['amount'], 'add_time' => date('Y-m-d H:i:s')]);
+                $re['8'] = Db::connect('顺风车')->table('sh_liabilities_water')->insert(['user_id' => $pos['user_id'], 'company_id' => $pos['company_id'], 'month' => date('Ym'), 'liabilities_state' => $liabilities_state, 'trading' => $data['amount'], 'add_time' => date('Y-m-d H:i:s')]);
             }
 
             if (in_array(0, $re)) {
@@ -455,8 +462,6 @@ class Cluster
             return false;
         }
     }
-
-
 
 
 }
