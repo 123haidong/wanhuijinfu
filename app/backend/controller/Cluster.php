@@ -45,6 +45,7 @@ class Cluster
             $fenrun['subsidiary_fenrun'] = 0;
             $fenrun['company_fenrun']['trading'] = 0;
             $fenrun['company_fenrun']['single'] = 0;
+            $fenrun['company_profit'] = 0;
             $fenrun['integral'] = 0;
             $fenrun['liabilities'] = 0;
         }
