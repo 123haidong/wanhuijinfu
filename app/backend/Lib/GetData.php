@@ -544,7 +544,7 @@ class GetData
         $brush['rrn'] = $data['stlBillNo'];
         $brush['merchantid'] = $data['merchantId'];
         $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['txnTime']));
-        $brush['amount'] = $data['stlAmt'];
+        $brush['amount'] = $data['amt']/100;
         $brush['service_charge_fee'] = $data['fee'];
         $pay_type = json_decode($data['extData'],true);
         $brush['fee_type'] = "B";
