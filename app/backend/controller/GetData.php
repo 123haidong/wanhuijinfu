@@ -729,6 +729,30 @@ class GetData extends Finance
     }
 
 
+    /**
+     * 快汇宝
+     * @return void
+     */
+    public function getHuibao()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getHuibao");
+        Log::record($datas);
+        $business = new SM4();
+        $data = json_decode($datas, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->Huibao($data);
+            $res = $this->uploadflashdata($datas);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "success";
+        }
+    }
+
+
 
     /**
      * 交易通知（胜钱乐）

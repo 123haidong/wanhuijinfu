@@ -503,6 +503,35 @@ class GetData
 
 
     /**
+     * 快汇宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function Huibao($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['orderid'];
+        $brush['rrn'] = $data['orderid'];
+        $brush['merchantid'] = $data['merchid'];
+        $brush['tran_time'] = $data['createtime'];
+        $brush['amount'] = $data['Amount'];
+        $brush['service_charge_fee'] = round((float)$data['Amount'] * $data['quick_ratefee'], 2);
+        $brush['fee_type'] = "QK";
+        $brush['card_type'] = 1;
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['cardno'];
+        $brush['merchant_name'] = $data['merchname'];
+        $brush['sys_resp_code'] = "success";
+        $brush['single_poundage'] = 0;
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
+    /**
      * 胜钱乐
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

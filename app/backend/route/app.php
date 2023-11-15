@@ -286,6 +286,11 @@ Route::post('getCardFriendData', 'backend/GetData/getCardFriendData');
  */
 Route::post('getChanlac', 'backend/GetData/getChanlac');
 
+/**
+ * 快汇宝
+ */
+Route::post('getHuibao', 'backend/GetData/getHuibao');
+
 
 
 
