@@ -738,7 +738,6 @@ class GetData extends Finance
         $datas = file_get_contents('php://input');
         Log::record("getHuibao");
         Log::record($datas);
-        $business = new SM4();
         $data = json_decode($datas, true);
         //这里处理用户逻辑
         try {
