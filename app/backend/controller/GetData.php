@@ -829,6 +829,41 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 电银付
+     * @return string
+     */
+    public function getElectronicBankPayment()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getElectronicBankPayment");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $data = json_decode($datas, true);
+
+        $result = "success";
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->electronicBankPayment($data);
+
+            $res = $this->uploadflashdata($datas);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+//            $result = "交易异常";
+            return $result;
+        }
+
+
+        return $result;
+
+    }
+
+
+
+
+
     /**
      * 拉卡拉（交易）
      * @return string

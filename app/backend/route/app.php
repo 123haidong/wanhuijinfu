@@ -291,6 +291,11 @@ Route::post('getChanlac', 'backend/GetData/getChanlac');
  */
 Route::post('getHuibao', 'backend/GetData/getHuibao');
 
+/**
+ * 电银付
+ */
+Route::post('getElectronicBankPayment', 'backend/GetData/getElectronicBankPayment');
+
 
 
 

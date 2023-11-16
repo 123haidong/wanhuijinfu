@@ -401,7 +401,7 @@ class GetData
             $brush['category'] = 2;
         }
         if ($data['simFee'] > 0) {
-            $brush['withhold_price'] =$data['simFee'];
+            $brush['withhold_price'] = $data['simFee'];
             $brush['category'] = 3;
         }
         $brush['traceno'] = "";
@@ -543,12 +543,12 @@ class GetData
         $brush['order_id'] = $data['stlBillNo'];
         $brush['rrn'] = $data['stlBillNo'];
         $brush['merchantid'] = $data['merchantId'];
-        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['txnTime']));
-        $brush['amount'] = $data['amt']/100;
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['txnTime']));
+        $brush['amount'] = $data['amt'] / 100;
         $brush['service_charge_fee'] = $data['fee'];
-        $pay_type = json_decode($data['extData'],true);
+        $pay_type = json_decode($data['extData'], true);
         $brush['fee_type'] = "B";
-        if ($data['feeRate'] <= 0.0038){
+        if ($data['feeRate'] <= 0.0038) {
             $brush['fee_type'] = "Q";
         }
 
@@ -629,6 +629,51 @@ class GetData
         if ($data['orderStatus'] == 'N') {
             return false;
         }
+        return $datas;
+    }
+
+    /**
+     * 电银付
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function electronicBankPayment($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $merchants = explode('/', $data['merchantName']);
+        $brush['merchantid'] = $merchants[0];
+        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
+        $brush['amount'] = $data['transAmt'];
+        $brush['service_charge_fee'] = round((float)$data['transAmt'] * $data['rate'] / 100, 2);
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['transType'] == 41 || $data['transType'] == 51|| $data['transType'] == 55|| $data['transType'] == 56) {//扫码
+            $brush['fee_type'] = "Q";
+        } elseif ($data['transType'] == 65 || $data['transType'] == 66) {//云闪付
+            $brush['fee_type'] = "YM";
+        } else{
+            $brush['fee_type'] = "B";
+        }
+        $brush['card_type'] = 1;
+        if ($data['transType'] == 1) {
+            $brush['card_type'] = 0;
+        }
+        $brush['status'] = "success";
+        $brush['pos_sn'] = $data['posSn'];
+        $brush['merchant_name'] = $merchants[1];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        if ($data["orderType"] == 2) {
+            $brush['category'] = 3;
+            $brush['withhold_price'] = $data['cutCardMoney'];
+        }elseif ($data["orderType"] == 1){
+            $brush['withhold_price'] = $data['transAmt'];
+            $brush['category'] = 2;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
         return $datas;
     }
 
