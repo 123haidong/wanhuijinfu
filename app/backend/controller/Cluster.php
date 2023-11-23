@@ -85,6 +85,7 @@ class Cluster
                 $count =  Db::connect('顺风车')->table('sh_pos')->where(['user_id' => $pos['user_id']])->count();
                 if ($count > 1){
                     $policy['activate_price'] = 0;
+                    $policy['activate_team'] = 0;
                 }
                 $business->actCashOne($pos, $policy);
             }

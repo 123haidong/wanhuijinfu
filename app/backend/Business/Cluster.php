@@ -92,7 +92,7 @@ class Cluster
                     $policy['activate_integral'] = 0;
                 }
             }
-            if ($policy['activate_price'] > 0 && $policy['activate_integral'] > 0) {
+            if ($policy['activate_price'] > 0 || $policy['activate_integral'] > 0) {
                 $re['t3'] = Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['merchants_id']))->Inc('return_cash', $policy['activate_price'])->Inc('total_earnings', $policy['activate_price'])->Inc('integral_pos', $policy['activate_integral'])->update();
 //        $merchants =  Db::connect('顺风车')->table('sh_merchants')->where(array('id' => $pos['merchants_id']))->field('integral_pos,return_cash')->find();
                 if ($policy['activate_price'] > 0) {
@@ -162,7 +162,9 @@ class Cluster
         try {
             $re['1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['last_trading_time' => date('Y-m-d H:i:s')]);
             $re['2'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
-            $re['3'] = Db::connect('顺风车')->table('sh_merchants')->where(['id' => $pos['user_id']])->Inc('total_trading', $data['amount'])->Inc('integral', $fenrun['integral'])->update();
+            if($pos['user_id'] != 0){
+                $re['3'] = Db::connect('顺风车')->table('sh_merchants')->where(['id' => $pos['user_id']])->Inc('total_trading', $data['amount'])->Inc('integral', $fenrun['integral'])->update();
+            }
             $re['4'] = Db::connect('顺风车')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->Inc('profit', $fenrun['partner_fenrun'])->Inc('total_earnings', $fenrun['partner_fenrun'])->update();
             $re['5'] = Db::connect('顺风车')->table('sh_merchants_water')->insert(['merchants_id' => $pos['merchants_id'], 'account_type' => 4, 'type' => 7, 'amount' => $fenrun['partner_fenrun'], 'note' => $pos['pos_sn'], 'month' => date('Ym'), 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id']]);
 //            $re['5'] = Db::connect('顺风车')->table('sh_merchants')->where(['id' => $pos['team_id']])->Inc('profit', $fenrun['subsidiary_fenrun'])->Inc('total_earnings', $fenrun['subsidiary_fenrun'])->update();
