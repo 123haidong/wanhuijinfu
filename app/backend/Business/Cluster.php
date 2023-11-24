@@ -393,7 +393,7 @@ class Cluster
             if ($data['category'] == 3) {
                 $re['6'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('traffic_price', $data['withhold_price'])->update();
                 $re['7'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['traffic_state' => 3, 'last_sim_time' => $data['tran_time']]);
-            } elseif ($data['category'] == 1) {
+            } elseif ($data['category'] == 2) {
                 if ($pos['cashback_state'] == 2)
                     $re['t2'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('deposit', $data['withhold_price'])->update();
                     if ($pos['user_id'] == 0){
