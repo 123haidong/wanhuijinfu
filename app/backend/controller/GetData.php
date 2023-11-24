@@ -763,6 +763,23 @@ class GetData extends Finance
         Log::record("getChanlac");
         Log::record($datas);
         $data = json_decode($datas, true);
+        if (array_key_exists('businessType', $data)) {
+            if ($data['businessType'] == 6){
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $data['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $data['merchantId'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date("Y-m-d H:i:s", time()),
+                    "order_id" => $this->make_businessnumber(6)
+                );
+                $finance = new FinanceBusiness();
+                $finance->operating_split($apply);
+            }
+        }
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
