@@ -46,14 +46,14 @@ class Finance extends FinanceBase
         $result = Db::name('deal_flow')->insert(['partner_id' => $pos['partner_id'], 'pos_sn' => $pos['pos_sn'], 'order_id' => $data['order_id'], 'rrn' => $data['rrn'], 'amount' => $data['amount'], 'tran_time' => $data['tran_time'], 'add_time' => time()]);
 
         $insert = [];
-        if ($pos['affiliation'] == 1070) {
+//        if ($pos['affiliation'] == 1070) {
             $count_month = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->count();
             if ($count_month == 0) {
                 Db::name('pos_years')->insert(['partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
             } else {
                 Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
             }
-        }
+//        }
 
 //        //循环用户层级数组
         foreach ($hierarchy as $key => $value) {
@@ -122,9 +122,9 @@ class Finance extends FinanceBase
             //增加月交易
             Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->inc($years_month, $data['amount'])->update();
         }
-        if ($pos['merchants_id'] != 0) {
-            Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
-        }
+//        if ($pos['merchants_id'] != 0) {
+//            Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
+//        }
 
 
         $pos['pos_volume'] = $pos['pos_volume'] + $data['amount'];
@@ -244,15 +244,15 @@ class Finance extends FinanceBase
                 }
             }
 
-            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 17  && $pos['is_optimal'] == 2) {
-                $days = 150;
-                if ($pos['receive_type'] == 17) {
-                    $days = 180;
-                }
-                if ((time() - $pos['act_time']) / 86400 >= $days) {
-                    Db::name('pos')->where('id', $pos['id'])->update(['is_optimal' => 1]);
-                }
-            }
+//            if ($pos['state_id'] == 2 && $pos['investment'] == 1104 && $pos['receive_type'] == 17  && $pos['is_optimal'] == 2) {
+//                $days = 150;
+//                if ($pos['receive_type'] == 17) {
+//                    $days = 180;
+//                }
+//                if ((time() - $pos['act_time']) / 86400 >= $days) {
+//                    Db::name('pos')->where('id', $pos['id'])->update(['is_optimal' => 1]);
+//                }
+//            }
         }
     }
 
