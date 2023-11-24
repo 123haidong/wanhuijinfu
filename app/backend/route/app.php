@@ -296,6 +296,10 @@ Route::post('getHuibao', 'backend/GetData/getHuibao');
  */
 Route::post('getElectronicBankPayment', 'backend/GetData/getElectronicBankPayment');
 
+/**
+ * 展页云
+ */
+Route::post('getSpreadCloud', 'backend/GetData/getSpreadCloud');
 
 
 

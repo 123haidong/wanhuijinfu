@@ -728,6 +728,41 @@ class GetData extends Finance
 
     }
 
+    /**
+     * 展页云
+     * @return string
+     */
+    public function getSpreadCloud()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getSpreadCloud");
+        Log::record($datas);
+        $business = new SM4();
+        $datas = json_decode($datas, true);
+        $key = hex2bin("544c676648355757524c45756c737847");
+        try {
+            $rsa = $business->decrypt($key, hex2bin($datas['data']));
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "success";
+        }
+        $data = json_decode($rsa, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->OpenCombinedCash($data);
+            $res = $this->uploadflashdata($datas);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "success";
+        }
+
+        return $result;
+
+    }
+
+
 
     /**
      * 快汇宝
