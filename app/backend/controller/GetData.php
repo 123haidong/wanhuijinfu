@@ -2264,6 +2264,7 @@ class GetData extends Finance
             "Y08" => ['day' => 30, 'money' => 60],
             "Y09" => ['day' => 1, 'money' => 60],
             "Y10" => ['day' => 1, 'money' => 68],
+            "Y11" => ['day' => 1, 'money' => 48],
         );
         if ($pos) {
             $result['returnCode'] = 0;
