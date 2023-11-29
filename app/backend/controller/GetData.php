@@ -800,12 +800,13 @@ class GetData extends Finance
         $data = json_decode($datas, true);
         if (array_key_exists('businessType', $data)) {
             if ($data['businessType'] == 6){
+                $res = json_decode($data['dataJson'], true);
                 //操作流量卡分成
                 $apply = array(
-                    "posSn" => $data['sn'],
+                    "posSn" => $res['sn'],
                     "guaranteeCash" => 0,
                     "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $data['merchantId'],
+                    "customerNo" => $res['merchantId'],
                     "brandNo" => "8362899668",
                     "brandNoRelation" => "8360822033,8362899668",
                     "tran_time" => date("Y-m-d H:i:s", time()),
