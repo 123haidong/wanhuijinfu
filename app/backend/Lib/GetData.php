@@ -443,10 +443,10 @@ class GetData
 //            $brush['withhold_price'] = $data['deposit'];
 //            $brush['category'] = 2;
 //        }
-//        if ($data['simFee'] > 0) {
-//            $brush['withhold_price'] =$data['simFee'];
-//            $brush['category'] = 3;
-//        }
+        if ($data['simFee'] > 0) {
+            $brush['withhold_price'] =$data['simFee'];
+            $brush['category'] = 3;
+        }
         $brush['traceno'] = "";
         $datas[0] = $brush;
         return $datas;

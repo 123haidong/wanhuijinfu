@@ -553,6 +553,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
+
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
         } catch (\Exception $e) {
@@ -651,7 +652,7 @@ class GetData extends Finance
     public function getOpenShopScan()
     {
         $datas = file_get_contents('php://input');
-        Log::record("getOpenShop");
+        Log::record("getOpenShopScan");
         Log::record($datas);
         $business = new GetDataBusiness();
         $rsa = [];
