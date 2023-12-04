@@ -1927,13 +1927,17 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
+
+
         if (isset($data['depositFlag'])) {
             if ($data['depositFlag'] == 'Y') {
+                $datas['withhold_price'] = $data['depositAmt'];
                 $datas['category'] = 2;
             }
         }
         if (isset($data['simFlag'])) {
             if ($data['simFlag'] == 'Y') {
+                $datas['withhold_price'] = $data['simAmt'];
                 $datas['category'] = 3;
             }
         }
