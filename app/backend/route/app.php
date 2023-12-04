@@ -306,6 +306,14 @@ Route::post('getSpreadCloud', 'backend/GetData/getSpreadCloud');
  */
 Route::post('getGlitteringSilver', 'backend/GetData/getGlitteringSilver');
 
+/**
+ * 钱宝
+ */
+Route::post('getQianBaoData', 'backend/GetData/getQianBaoData');
+
+
+
+
 
 
 

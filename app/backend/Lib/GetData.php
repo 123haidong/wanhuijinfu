@@ -1903,12 +1903,12 @@ class GetData
         $datas = [];
 
         $datas['tran_time'] = $data['createTime'];
-        $datas['amount'] = round((float)$data['money'] / 100, 2);
+        $datas['amount'] = round((float)$data['amount'], 2);
         $datas['service_charge_fee'] = $data['handFee'];
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
-        if ($data['card_type'] == "DEBIT") {
+        if ($data['cardType'] == "DEBIT") {
             $datas['card_type'] = 0;
         }
         $datas['order_id'] = $data['flowId'];

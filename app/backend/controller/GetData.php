@@ -1958,6 +1958,58 @@ class GetData extends Finance
 
 
     /**
+     *钱宝数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getQianBaoData()
+    {
+        Log::record('getQianBaoData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $wait_data = json_decode($data, true);
+        $business = new GetDataBusiness();
+        $key = "016F368C0EFFD4F7E0630A00D40A67CA";
+        try {
+            $datas = $business->decryptBestPay($wait_data['data'], $key);
+            $datas = json_decode($datas, true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['code'] = "0001";
+            $result['msg'] = "false";
+            return json_encode($result);
+        }
+        var_dump($datas);
+        die;
+
+
+        try {
+//            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
+//                // 这里需要加控制，
+//                $result['code'] = "0002";
+//                $result['msg'] = "false";
+//
+//            } else {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataBestPay($datas);
+            $this->uploadflashdata($datas);
+            $result['code'] = "0000";
+            $result['msg'] = "处理成功";
+//            }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['code'] = "0000";
+            $result['msg'] = "处理成功";
+//            $result['code'] = "0003";
+//            $result['msg'] = "false";
+        }
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
+    }
+
+
+    /**
      *亿远商服数据通知
      * @return bool|\think\response\Json
      */
@@ -2340,18 +2392,20 @@ class GetData extends Finance
         Log::record($data);
         $datas = json_decode($data, true);
         $business = new GetDataBusiness();
+
         try {
-            $rsa = $business->decryptRsa($datas['content'],'MIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE8AgEAAkEAz3hyY6Wl5ldA249Ou0Y821XC92IqisByD7aV672a8ye/bgCRm0FdlqvXw9Ym36SornMkVZ6dr0rxyQpE0d6CCwIDAQABAkEAlzjq39kIsHley+qL75MFnrXHM3v5GEOnn+5tHnSIcbxyAo5zLuQonfWGLBbP27wn6biYUjg0Dg1RbKgPVqQzKQIhAOz09h7YdSliZAqykGt62PZsdiJhmR4Q1t8NBho29dSnAiEA4CTYtM9wIaZ6L9PV4ctWS75lzLo1tS06rKYL7+s///0CIQDrNeWxjLAQGmiv7bxJ1DHVuqgxTKwPGiwQUP9DulafdQIgXDks5PA47c+GlKkvZnD4d7/GOP8g3APZEXJclQGRWq0CIQCL+5d78VxvXfwfFjxzmsZgLFvyVP+lo/ETalqbzPPLbA==');
+            $rsa = $business->decryptRsa($datas['content'],'MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAyN+vNyaJwFOYTuPxAM8R8KI1Mzs7lUKw4VR1mCpsRRkSXmReMzfFhH/oPuNuU8K1hwrPvZVdfDZk4tQ9PrtbEwIDAQABAkEAt8FoV9s5SGcwfXqnjUXf83FvmV4mM3S+umK48GpegRW+NHYysCrQtNPAL4SgDfS8eCsaLMLVfJf7GIGM91gDAQIhAPWC0JM+6WxHEPPAU3JjnEBhJapOW9UhBlFZOQJMaSApAiEA0XSqpmAPN0kqaEj6XL0Ggcz6CuRomK/8QYQEseyhGNsCIESGQpkWkig6nayrHZ9r1gzSEKU8Qb12/kBuWs8dbKohAiAQNCRXhqrmrgRX2P11WzI7rG3TleP5m/O55cqvMQ0tbQIgN6LNkNAL1hzPSad/b9UTqJ9kKnmHIDECa6bdf+jm3Z0=');
         } catch (\Exception $e) {
             //这里需要加控制，
             $return['code'] = "101";
             $return['msg'] = "解密失败";
+            return json($return);
         }
         $datas = json_decode($rsa, true);
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataGlitteringSilver($datas);
-            if ($datas['txnsts'] == 'transStatus') {
+            if ($datas['transStatus'] == 'SUCCESS') {
                 $res = $this->uploadflashdata($wait_data);
             }
             $return['code'] = "200";

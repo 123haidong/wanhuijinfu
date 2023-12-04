@@ -510,6 +510,19 @@ rTI/kZaVLC7q
         return $decrypted;
     }
 
+    public static function decrypt_pkcs5($sStr, $sKey, $hexInput = true)
+    {
+        if ($hexInput) {
+            $sStr = hex2bin($sStr);
+        }else {
+            $sStr = base64_decode($sStr);
+        }
+
+        $decrypted = openssl_decrypt($sStr, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+        return $decrypted;
+    }
+
+
     /**
      * AES-256-ECB 解密
      * @param $text
