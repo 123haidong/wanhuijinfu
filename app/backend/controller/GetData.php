@@ -2327,6 +2327,46 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 银闪闪
+     * @return void
+     */
+    public function getGlitteringSilver()
+    {
+        //获取三方的数据
+        Log::record('getGlitteringSilver');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $business = new GetDataBusiness();
+        try {
+            $rsa = $business->decryptRsa($datas['content'],'MIIBVgIBADANBgkqhkiG9w0BAQEFAASCAUAwggE8AgEAAkEAz3hyY6Wl5ldA249Ou0Y821XC92IqisByD7aV672a8ye/bgCRm0FdlqvXw9Ym36SornMkVZ6dr0rxyQpE0d6CCwIDAQABAkEAlzjq39kIsHley+qL75MFnrXHM3v5GEOnn+5tHnSIcbxyAo5zLuQonfWGLBbP27wn6biYUjg0Dg1RbKgPVqQzKQIhAOz09h7YdSliZAqykGt62PZsdiJhmR4Q1t8NBho29dSnAiEA4CTYtM9wIaZ6L9PV4ctWS75lzLo1tS06rKYL7+s///0CIQDrNeWxjLAQGmiv7bxJ1DHVuqgxTKwPGiwQUP9DulafdQIgXDks5PA47c+GlKkvZnD4d7/GOP8g3APZEXJclQGRWq0CIQCL+5d78VxvXfwfFjxzmsZgLFvyVP+lo/ETalqbzPPLbA==');
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $return['code'] = "101";
+            $return['msg'] = "解密失败";
+        }
+        $datas = json_decode($rsa, true);
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataGlitteringSilver($datas);
+            if ($datas['txnsts'] == 'transStatus') {
+                $res = $this->uploadflashdata($wait_data);
+            }
+            $return['code'] = "200";
+            $return['msg'] = "接受成功";
+        } catch (\Exception $e) {
+            $return['code'] = "120";
+            $return['msg'] = "数据处理失败~~~";
+        }
+        return json($return);
+    }
+
+
+
+
+
     /**
      * 国通
      * @return void

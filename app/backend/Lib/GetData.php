@@ -1893,4 +1893,53 @@ class GetData
     }
 
 
+    /**
+     * 银闪闪
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataGlitteringSilver($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['createTime'];
+        $datas['amount'] = round((float)$data['money'] / 100, 2);
+        $datas['service_charge_fee'] = $data['handFee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['card_type'] == "DEBIT") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['flowId'];
+        $datas['rrn'] = $data['flowId'];
+        $datas['pos_sn'] = $data['posSn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['customerName']) ? $data['customerName'] : "";
+        if ($data['payType'] == 'YHK') {
+            $datas['fee_type'] = "B";
+        } elseif ($data['payType'] == 'NFC') {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['payType'] == 'ZFB') {
+            $datas['fee_type'] = "Q";
+        }
+        $datas['single_poundage'] = $data['withdrawFee'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if (isset($data['depositFlag'])) {
+            if ($data['depositFlag'] == 'Y') {
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['simFlag'])) {
+            if ($data['simFlag'] == 'Y') {
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
 }

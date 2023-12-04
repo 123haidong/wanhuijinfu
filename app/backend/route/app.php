@@ -301,6 +301,14 @@ Route::post('getElectronicBankPayment', 'backend/GetData/getElectronicBankPaymen
  */
 Route::post('getSpreadCloud', 'backend/GetData/getSpreadCloud');
 
+/**
+ * 银闪闪
+ */
+Route::post('getGlitteringSilver', 'backend/GetData/getGlitteringSilver');
+
+
+
+
 
 
 
