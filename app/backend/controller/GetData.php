@@ -1955,7 +1955,7 @@ class GetData extends Finance
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
-
+    private $qianbao_key = "016F368C0EFFD4F7E0630A00D40A67CA";
 
     /**
      *钱宝数据通知
@@ -1968,41 +1968,27 @@ class GetData extends Finance
         Log::record($data);
         $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
-        $key = "016F368C0EFFD4F7E0630A00D40A67CA";
         try {
-            $datas = $business->decryptBestPay($wait_data['data'], $key);
+            $datas = $business->decrypt_pkcs5($wait_data['data'], $this->qianbao_key);
             $datas = json_decode($datas, true);
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result['code'] = "0001";
-            $result['msg'] = "false";
+            $result['statusCode'] = "200";
             return json_encode($result);
         }
-        var_dump($datas);
-        die;
-
 
         try {
-//            if (!isset($wait_data['orderNo']) || !isset($wait_data['createTime']) || !isset($wait_data['sn']) || !isset($wait_data['transTypeInt']) || !isset($wait_data['txnAmount']) || !isset($wait_data['txnRate'])) {
-//                // 这里需要加控制，
-//                $result['code'] = "0002";
-//                $result['msg'] = "false";
-//
-//            } else {
             //这里处理用户逻辑
             $lib = new GetDataLib();
-            $datas = $lib->dataBestPay($datas);
+            $datas = $lib->dataQianBao($datas);
             $this->uploadflashdata($datas);
-            $result['code'] = "0000";
-            $result['msg'] = "处理成功";
+            $result['statusCode'] = "200";
+//            $result['msg'] = "处理成功";
 //            }
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
-            $result['code'] = "0000";
-            $result['msg'] = "处理成功";
-//            $result['code'] = "0003";
-//            $result['msg'] = "false";
+            $result['statusCode'] = "200";
         }
         header("Access-Control-Allow-Origin: *");
         return json($result);

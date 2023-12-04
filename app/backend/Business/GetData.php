@@ -502,6 +502,12 @@ rTI/kZaVLC7q
 
     }
 
+    /**
+     * AES-128-ECB解密
+     * @param $sStr
+     * @param $sKey
+     * @return false|string
+     */
     public static function decryptBestPay($sStr, $sKey)
     {
         $sKey = self::_sha1prng($sKey);
@@ -510,6 +516,13 @@ rTI/kZaVLC7q
         return $decrypted;
     }
 
+    /**
+     * AES-128-ECB解密
+     * @param $sStr
+     * @param $sKey
+     * @param $hexInput
+     * @return false|string
+     */
     public static function decrypt_pkcs5($sStr, $sKey, $hexInput = true)
     {
         if ($hexInput) {
