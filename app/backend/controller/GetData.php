@@ -1955,7 +1955,7 @@ class GetData extends Finance
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
-    private $qianbao_key = "016F368C0EFFD4F7E0630A00D40A67CA";
+    private $qianbao_key = "0BAE4264B5B1FB23E0630A00D40AC9D5";
 
     /**
      *钱宝数据通知
