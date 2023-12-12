@@ -645,7 +645,11 @@ class GetData
         $brush['rrn'] = $data['orderNo'];
         $merchants = explode('/', $data['merchantName']);
         $brush['merchantid'] = $merchants[0];
-        $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['transTime']));
+        $time = $data['transTime']/1000;
+
+        $brush['tran_time'] = date('Y-m-d H:i:s', $time);
+
+
         $brush['amount'] = $data['transAmt'];
         $brush['service_charge_fee'] = round((float)$data['transAmt'] * $data['rate'] / 100, 2);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
@@ -1537,7 +1541,7 @@ class GetData
             $brush['category'] = 3;
         }
 
-        if ($data["reasServeFee"] > 0) {
+        if ($data["firstPay"] == 1) {
             $brush['category'] = 2;
         }
         $brush['traceno'] = "";
