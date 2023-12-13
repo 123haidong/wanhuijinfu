@@ -2406,6 +2406,46 @@ class GetData extends Finance
 
 
 
+    /**
+     * 测试
+     * @return void
+     */
+    public function getCollectData()
+    {
+        //获取三方的数据
+        Log::record('getCollectData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $business = new GetDataBusiness();
+//        try {
+            $rsa = $business->decryptRsa($datas['reqData'],'MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAMK4QmqfVqEvfabojs+SEd7A03SJOr3DIQnfXOmxOWTyQV+gGikOM17XpaQvmf/N88Gh0EheO1rpfHB1Bih47vuvBPTNu+0alpEqQwfw7nPYCH9y3bUOWI03Kub/xrcKg5GC0AQpmOBzzEsx/o/99APIwldj149JVcaVONd5HT1NAgMBAAECgYA7cZLdB+2jYWMjnCVU2svXy9gB4I7tNW+Vmvm7Yd4aohYxAihaVjp6fqzTlbCWtiHu/94c6Z+HHnZdwmvx2RFjffFdEPEQXz81a/iINRqbe3Js4baWlHdtTH++qShI5YotodawppG0J3Q92G/b3cLw8JcJ2dqTjXMhIs7mVxlfxQJBAOLsMqzl9Hya/A+xVP/ZvDUZy05/EfeAGm/k5pzxFwE859aX80PPpbPggF5nsAEam5weotVLpYhOWV94Zv6CaH8CQQDbq7O0LLH4FNUNsor12ySNHgRupEQ8Pyk3yK4cs/JW2rRrtnDst3kMj6kj2L4PD0ruCAD105aiTFk8qSzax5QzAkEAy/Svt2cXz8cdNp2UYEE7QB7m9K6RX3rsSBXckMLAgoRTfDUmmJRRwtLNjgxzzQo1QqTmhf9v0ItbGMwHBkn/0QJBAI1Kdi6YZOwFMjg6M6kJCAyAVyd3HrCFi5Rmzp6Fm4UD7PIvCZkoNYK/0HHPEggLtQ0/NqbnLkc7xlX/Fmut3QMCQBKYGpzBN5768ZZBU6fbPYcAjlpTy4pbFoDceNmblHLXGvlYqlt1VtQbR3dZchd65iI+RGNoQ+HOpkl7bE2Ycks=');
+//        } catch (\Exception $e) {
+//            //这里需要加控制，
+//            $return['code'] = "101";
+//            $return['msg'] = "解密失败";
+//            return json($return);
+//        }
+        $datas = json_decode($rsa, true);
+
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataGlitteringSilver($datas);
+            if ($datas['transStatus'] == 'SUCCESS') {
+                $res = $this->uploadflashdata($wait_data);
+            }
+            $return['code'] = "200";
+            $return['msg'] = "接受成功";
+        } catch (\Exception $e) {
+            $return['code'] = "120";
+            $return['msg'] = "数据处理失败~~~";
+        }
+        return json($return);
+    }
+
+
+
+
 
     /**
      * 国通

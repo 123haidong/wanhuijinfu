@@ -311,6 +311,11 @@ Route::post('getGlitteringSilver', 'backend/GetData/getGlitteringSilver');
  */
 Route::post('getQianBaoData', 'backend/GetData/getQianBaoData');
 
+/**
+ * 测试
+ */
+Route::post('getCollectData', 'backend/GetData/getCollectData');
+
 
 
 
