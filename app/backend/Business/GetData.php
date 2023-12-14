@@ -31,6 +31,34 @@ NZECIQCvw5mrOx0npuergEwlpHgUDCW6gfsXUCE+CBU20G2rIwIgMOH83RHt0bvC
 k3aZa08/JYZRYR9+s9cCLvaqWbpBIcECIDGOaVQ8O+sD/l5nGSkVR/iu3cIi2aTz
 rTI/kZaVLC7q
 -----END RSA PRIVATE KEY-----';
+    private $collect_key = "-----BEGIN RSA PRIVATE KEY-----
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxp3sPnhCQ5Ru1
+q6DW9SKwAKUHGNwQq+vyWTkz0yrvGa+WEjpUkr/vfdnVXWL2mAlVK+D08h04KMWK
+sXZcqL6wIgCnM8yXATJ7vZygYS9yzCtmifsH4auIUP+4yaqDmRuBTCh20G4IEnpk
+88MuM1g3qgEUhMGhvQFiMGfspZIo8ZBExjTHfKQkP/hJw2fL1QHQmBt/h5CkIreS
+GixlBERfpBUjUc5WST+FQYJ4T5DzRwWr/F7O6MuOYiYBAlSvKivAWcmSwi5sD8GC
+3hgaLb78xtTTmVFy869RYSZk6XYztJsd6FSLdWbr84OyIFU419dVkrEbMRB3PcWF
+043BcvLjAgMBAAECggEAd/NXWfIlyU+IaB+cF8eoRiIJS0NzwyXxx86Kmv1nrc0w
+Cyn/jH8RbUkSPcgyO8Hn+0QHPhwDspmE1+J+wo2FQzOSMVL+Pq8mQPqDuJ4mBWLp
+ovBjOK0cvovCPiicIwLL2X9sitysjnK7hVI5ZQZx+BOnaw1AGE6fkoaQhO4+Q7nD
++qVTxQ2mNKX36cSwaCvQ0sidksWU15rttPH65yn2yfcPmCUPZ+BACM6TGt2Cd4bo
+yHt4Bb6OB1ibwI3EndcxPOKkNDYbQYxHGLoT6ydhq5PUsXUr/jr39ZXJP5V2M/B6
+I6SXjhCkHZHPhrW4qT0OfM8VkdqgqIpq1rQEA2A98QKBgQD2BmHGOywbIZrOQMDp
+QawsxDfWdGOZBn3o+yABTXDZ0uw4UzXi7A6JaYuYsxUe6KF5a4h5iuiBzEccfeS5
+IobcAn5NwlLuCLQCe2DYm9Rt6ji2gWT100fWQiFBo2LOZrmvMg7nGRvrjFJYYMII
+AfBgxMZo9nXDbQObLB2Od0Rb5QKBgQC423HCP25hT0+keh7jOOXSLOSLAMcyPL27
+7VSg2ewsum9Ca01RMkCurH2Bw+3IS2k6eWDzmDhoLY7sEd18745ooSyrHCajKyOx
+w3VyGKij3cXaQVjO/Hw43HHIAbFLYMeDSZcb/009Of2ioY6fyddS3vuvOIEzrpTn
+5NTFW/P3JwKBgGBlE74lxRxESHFzsaIzFxDbOL2QEM4OWxsD+gBIpWTTXbab88sb
+jn6MmiOUVzwrDcmTNn/Yy0zAC0TAlvNq8cgWOgKhlvio9E7cpI96TvtaACqR/ErN
+I6JxerJLIBWa7joUtP4bOnNKIaF7F8snZ1WjA9JwbqfJeNY9rL77QA95AoGASjP0
+Rxf1M+SFQK2wpl8ZibNxjgai7xyIwN30oZi4f//aV1wBLj2wzyz4OFWwpjz3IXzF
+mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
+84IYvCICGP0m5ic8YsyVVPGmk1tZ9HfbnNlbZfMCgYEAqGbZF1RWQ3IAMV0hBgGO
+7jlC4VgXN4wUH+4smjE9MFKVkV0vbhwPg7Saak8eNryC2AK+D/rqFp43oO3OxdoK
+6ZDJ2/7PR56WzWEaC/GETSsNdvycEhgPTZCOuB9A5wZ8TVlRjQRW3dNddC3WAuig
+5C4y5d2B8XHHdPCYSqrxppA=
+-----END RSA PRIVATE KEY-----";
 
     private $public_keys = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB';
     private $private_keys = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBALgsqWNgjvMTO2wzThczhiEQrDWSaK2uXvwpJW85hMp98MlFBbMxAD6L/AMGPjmpeajHxx3016busymva5wTmQ5eUExh7hlGJh1tVYkwfLBJgZxVOFQrE3+LvL2Da/R+TLDfjHXabzv3r0SOGUoN0YLZP+xgiR/PoUFf1DSxuKrDAgMBAAECgYBKxZ8TgI0otIMof3/RvZJT9D/mFAW5lZRsjYvsJw75Yr4SCJqy0E8IFa7/z1YN9Pc2hb0aNWAkHr7QSq7Gk9JMKIVr+5Dg1z16tvAVMvQ/9MVooyp8jEZhqjOe8buBgC4SO1a/pj3ujAYicDHpkkN4Ap+7zRYtMPHaVJRrmDUEiQJBAPRaNhKSEefENsBmuEmhWCWz1x0F8TxMW9ajifcmlCTVtFGjxCtY5PxWD3cZemUgOlDe1vpXGSdxK9jrXfcmBvUCQQDA9BwhkmzMNYbrBcWMS2+bR8ljxYMSKCxVEqXPTzoARwABJ+NtZT96E6ExtItQx7zCiMI5CrM8twX761kr46fXAkBgmc1ouBCWFM8kbzeJ/Fwxw5BWbAP7t6BTEaI4cCr/CPFZmSmzjVgxngBNMGhf1EbZs88/dvF901LnVd13GLSFAkEAsK2VKKRz3NTSclc5mQnl6tBjtmi/aJvCZC+MBfRsjp50gZpto9jGs9hPjDzeKByMWbBx71s93cVUxGSupQJyxwJAOXDh3TIa455zjbbIwrZVauEbdmaPo1Yiezd+c2BQbeZMbQaLHFdwfI/hR0SHy6XdMIyItW3Ktb/xvjOYqRCYkw==";
@@ -197,6 +225,31 @@ rTI/kZaVLC7q
         }
     }
 
+
+
+    /**
+     * RSA 私钥解密(密钥)
+     * @param $str
+     * @param $pub_key
+     * @return false|mixed
+     */
+    public function decryptByPrivateKeys($data_content, $withBase64 = true)
+    {
+        $privateKey = $this->collect_key;
+        $privateKey = openssl_pkey_get_private($privateKey);
+        $decryptData = '';
+        $result = '';
+        $data_content = base64_decode($data_content, true);
+        foreach (str_split($data_content, 128) as $chunk) {
+            openssl_private_decrypt($chunk, $decryptData, $privateKey);
+            $result .= $decryptData;
+        }
+        if ($result) {
+            return $result;
+        } else {
+            return false;
+        }
+    }
 
     public function decryptRsa(string $data, string $private_key) {
         $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($private_key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";

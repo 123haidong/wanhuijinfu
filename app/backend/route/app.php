@@ -312,9 +312,14 @@ Route::post('getGlitteringSilver', 'backend/GetData/getGlitteringSilver');
 Route::post('getQianBaoData', 'backend/GetData/getQianBaoData');
 
 /**
- * 测试
+ * 合利宝收盈通
  */
 Route::post('getCollectData', 'backend/GetData/getCollectData');
+
+/**
+ * 拉卡拉逸拓客
+ */
+Route::post('getExotorData', 'backend/GetData/getExotorData');
 
 
 
