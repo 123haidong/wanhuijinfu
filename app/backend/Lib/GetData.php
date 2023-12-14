@@ -1999,4 +1999,53 @@ class GetData
 
     }
 
+
+    /**
+     * 逸拓客
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataExotor($data)
+    {
+
+        $datas = [];
+
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmt'];
+        $datas['service_charge_fee'] = $data['transFee'];
+        $datas['settleAmount'] = $data['transAmt'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "借记卡") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['orderNum'];
+        $datas['rrn'] = $data['orderNum'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['mercName']) ? $data['mercName'] : "";
+        if ($data['transType'] == "贷记卡" || $data['transType'] == "消费交易") {
+            $datas['fee_type'] = "B";
+        } elseif ($data['transType'] == '支付宝' || $data['transType'] == '微信') {
+            $datas['transType'] = "Q";
+        } elseif ($data['transType'] == '银联二维码贷记') {
+            if ($datas['amount'] > 1000){
+                $datas['fee_type'] = "B";
+            }else{
+                $datas['fee_type'] = "Q";
+            }
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['transType'] == '流量卡'){
+            $datas['withhold_price'] = 0;
+            $datas['category'] = 3;
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
 }

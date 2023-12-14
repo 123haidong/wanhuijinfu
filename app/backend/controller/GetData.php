@@ -2457,33 +2457,18 @@ class GetData extends Finance
         $data = $_POST['data'];
         Log::record($data);
         $datas = json_decode($data, true);
-        $business = new GetDataBusiness();
+//        var_dump($datas['dataList'][0]);
+//        die;
+
 //        try {
-        $rsa = $business->decryptByPrivateKeys($datas['reqData']);
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
-//            $return['code'] = "101";
-//            $return['msg'] = "解密失败";
-//            return json($return);
-//        }
-        var_dump($datas);
-        die;
-        $datas = json_decode($rsa, true);
-
-
-        try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataGlitteringSilver($datas);
-            if ($datas['transStatus'] == 'SUCCESS') {
-                $res = $this->uploadflashdata($wait_data);
-            }
-            $return['code'] = "200";
-            $return['msg'] = "接受成功";
-        } catch (\Exception $e) {
-            $return['code'] = "120";
-            $return['msg'] = "数据处理失败~~~";
-        }
-        return json($return);
+            $wait_data = $lib->dataExotor($datas['dataList'][0]);
+            $res = $this->uploadflashdata($wait_data);
+            return "success";
+//        } catch (\Exception $e) {
+//            return "false";
+//        }
+
     }
 
 
