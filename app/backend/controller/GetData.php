@@ -2419,22 +2419,22 @@ class GetData extends Finance
         $datas = json_decode($data, true);
         $business = new GetDataBusiness();
 //        try {
-            $rsa = $business->decryptByPrivateKeys($datas['reqData']);
+            $rsa = $business->privDecrypt($datas['reqData']);
 //        } catch (\Exception $e) {
 //            //这里需要加控制，
 //            $return['code'] = "101";
 //            $return['msg'] = "解密失败";
 //            return json($return);
 //        }
-        var_dump($datas);
+        var_dump($rsa);
         die;
         $datas = json_decode($rsa, true);
 
 
         try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataGlitteringSilver($datas);
-            if ($datas['transStatus'] == 'SUCCESS') {
+            $wait_data = $lib->dataCollect($datas);
+            if ($datas['rc'] == '0') {
                 $res = $this->uploadflashdata($wait_data);
             }
             $return['code'] = "200";
@@ -2446,6 +2446,8 @@ class GetData extends Finance
         return json($return);
     }
 
+
+
     /**
      * 逸拓客
      * @return void
@@ -2454,7 +2456,7 @@ class GetData extends Finance
     {
         //获取三方的数据
         Log::record('getExotorData');
-        $data = $_POST['data'];
+        $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
 //        var_dump($datas['dataList'][0]);
