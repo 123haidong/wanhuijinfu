@@ -251,6 +251,20 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         }
     }
 
+
+    /**
+     * 私钥解密
+     * @param string $encrypted
+     * @return null
+     */
+    public  function privDecrypt($encrypted = '')
+    {
+        if (!is_string($encrypted)) {
+            return null;
+        }
+        return (openssl_private_decrypt(base64_decode($encrypted), $decrypted, $this->collect_key)) ? $decrypted : null;
+    }
+
     public function decryptRsa(string $data, string $private_key) {
         $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($private_key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
         $data = base64_decode($data);

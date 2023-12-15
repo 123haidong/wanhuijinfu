@@ -2048,4 +2048,48 @@ class GetData
 
     }
 
+
+    /**
+     * 合利宝收盈通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataCollect($data)
+    {
+
+        $datas = [];
+        $datas['tran_time'] = $data['tradeDate'] . $data['tradeTime'];
+        $datas['amount'] = $data['amount']/100;
+        $datas['service_charge_fee'] = $data['amount']/100*$data['merRate'];
+        $datas['settleAmount'] = $data['amount'] - $datas['service_charge_fee'];
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "借记卡") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['tradeSerial'];
+        $datas['rrn'] = $data['tradeSerial'];
+        $datas['pos_sn'] = $data['terminalSn'];
+        $datas['merchantid'] = isset($data['merNo']) ? $data['merNo'] : "";
+        $datas['merchant_name'] = isset($data['merNm']) ? $data['merNm'] : "";
+        if ($data['tradeType'] == 0) {
+            $datas['fee_type'] = "B";
+        } elseif ($data['tradeType'] == 5) {
+            $datas['transType'] = "T";
+        }
+        $datas['single_poundage'] = $data['singleFee']/100;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['tradeGroup'] == 2){
+            $datas['withhold_price'] = $data['otherMoney']/100;
+            $datas['category'] = 2;
+        }elseif ($data['tradeGroup'] == 1){
+            $datas['withhold_price'] = $data['otherMoney']/100;
+            $datas['category'] = 3;
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
 }
