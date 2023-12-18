@@ -2464,9 +2464,12 @@ class GetData extends Finance
 
 //        try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataExotor($datas['dataList'][0]);
-            $res = $this->uploadflashdata($wait_data);
-            return "success";
+            if ($datas['dataList'][0]['transFee']>0){
+                $wait_data = $lib->dataExotor($datas['dataList'][0]);
+                $res = $this->uploadflashdata($wait_data);
+                return "success";
+            }
+
 //        } catch (\Exception $e) {
 //            return "false";
 //        }
