@@ -669,6 +669,7 @@ class GetData
         $brush['merchant_name'] = $merchants[1];
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
+        $brush['withhold_price'] = 0;
         if ($data["orderType"] == 2) {
             $brush['category'] = 3;
             $brush['withhold_price'] = $data['cutCardMoney'];
