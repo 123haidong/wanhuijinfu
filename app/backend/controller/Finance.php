@@ -257,10 +257,10 @@ class Finance extends BaseController
                         }
                     }
                 } else {
-                    if (time() - $pos['act_time'] > 3600 * 24 * 270) {
+                    if (time() - $pos['act_time'] > 3600 * 24 * 300) {
                         $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash', '>', 0)->field('withholding_cash,add_time')->order('id desc')->find();
                         if ($traffic) {
-                            if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
+                            if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 300) {
                                 $data['busiType'] = 32;
                                 $data['traffic_code'] = $traffic['withholding_cash'];
                                 $data['merchantId'] = $pos['customer_no'];

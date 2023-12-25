@@ -1156,7 +1156,7 @@ class GetData
                 }
             } elseif ($value['rateType'] == 3) {
                 $datas['fee_type'] = "Q";
-            } elseif ($value['rateType'] == 0 || $value['rateType'] == 0) {
+            } else{
                 $datas['fee_type'] = "B";
             }
             $datas['sys_resp_code'] = "success";
