@@ -951,6 +951,41 @@ class GetData extends Finance
 
     }
 
+
+
+    /**
+     * 拉卡拉（交易）
+     * @return string
+     */
+    public function getLacaraSilverData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getLacaraSilverData");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $datas = json_decode($datas, true);
+        try {
+            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+
+        $result = "200";
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $lib->LacaraData($data);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+//            $result = "交易异常";
+            $result = "200";
+        }
+        return $result;
+
+    }
+
     /**
      * 拉卡拉（获取手续费）
      * @return string

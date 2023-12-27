@@ -321,6 +321,14 @@ Route::post('getCollectData', 'backend/GetData/getCollectData');
  */
 Route::post('getExotorData', 'backend/GetData/getExotorData');
 
+/**
+ * 拉卡拉逸拓客
+ */
+Route::post('getLacaraSilverData', 'backend/GetData/getLacaraSilverData');
+
+
+
+
 
 
 

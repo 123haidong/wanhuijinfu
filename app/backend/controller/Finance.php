@@ -507,7 +507,7 @@ class Finance extends BaseController
             $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
             $res = json_decode($result, true);
             if ($res['retCode'] == 0) {
-                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate' => $data['radioFee'] / 100]);
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate' => $data['radioFee'] / 100,'customer_no'=>"",'pos_volume'=>0,'state_id'=>1]);
             }
         } catch (\Exception $e) {
             // 这里需要加控制，
