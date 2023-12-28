@@ -969,7 +969,9 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $lib->LacaraSilverData(json_decode($data['dataList'], true));
+            $res_data = $lib->LacaraSilverData(json_decode($data['dataList'], true));
+
+            $this->uploadflashdata($res_data);
         } catch (\Exception $e) {
             // 这里需要加控制，
 //            $result = "交易异常";

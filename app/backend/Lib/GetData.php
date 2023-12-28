@@ -2102,7 +2102,7 @@ class GetData
     public function LacaraSilverData($data)
     {
         $datas = [];
-        foreach ($data['data'] as $key => $value) {
+        foreach ($data as $key => $value) {
             $datas[$key]['tran_time'] = $value['tradeTime'];
             $datas[$key]['amount'] = round((float)$value['tradeAmount'], 2);
             $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']*$value['tradeRate']/1000000, 2);
