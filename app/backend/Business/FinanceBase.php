@@ -233,7 +233,7 @@ class FinanceBase
                 if ($type == 2) {
                     $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 2, 'update_time' => time()]);
                 } else {
-                    $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 2, 'standard_time' => date("Y-m-d H:i:s", time())]);
+                    $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 2]);
                 }
 //                if (isset($re)) {
 //                    //任意一个表写入失败都会抛出异常：
@@ -335,12 +335,12 @@ class FinanceBase
             //插入月账单
             $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 3, 'type_partner' => 1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
             //操作机构总分润金额
-            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
-            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-            if ($state['traffic_state_id'] == 1) {
-                $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
-            }
-            $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+//            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
+//            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+
+            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction'=>3,'last_sim_time'=>date('Y-m-d H:i:s'),'update_time' => time()));
+
+            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 
             // 任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
@@ -379,12 +379,11 @@ class FinanceBase
             //插入月账单
             $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id, 'type' => 20, 'type_partner' => 1, 'price' => $income, 'add_time' => time(), 'pos_sn' => $pos['pos_sn']]);
             //操作机构总分润金额
-            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
-            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-            if ($state['traffic_state_id'] == 1) {
-                $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
-            }
-            $re['t5'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+//            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
+//            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
+            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction'=>3,'last_sim_time'=>date('Y-m-d H:i:s'),'update_time' => time()));
+
+            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 //        var_dump($re);
 //        die;
             // 任意一个表写入失败都会抛出异常：
@@ -422,10 +421,10 @@ class FinanceBase
             $month_date = date("Ymd", time());
             //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
             $re['t1'] = Db::name("partner")->where(['id' => $pos['partner_id']])->Inc('personalmoney', $income)->update();
-            $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $income)->update();
-            $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
-            $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
-            $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+//            $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $income)->update();
+            $re['t2'] = Db::name("agent_mcount")->where(array('partner_id' => $pos['partner_id'], 'month' => $month))->Inc('agent_profit', $income)->update();
+            $re['t3'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $pos['partner_id'], 'date' => $date))->Inc('agent_profit', $income)->update();
+            $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'price' => $income, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $income, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
 //            var_dump($re);
 //            die;
 //            //任意一个表写入失败都会抛出异常：
@@ -905,10 +904,9 @@ class FinanceBase
 //        Db::startTrans();
 //        try {
         $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
-        $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
-        $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
-        $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
-        $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+        $re['t2'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
+        $re['t3'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
+        $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
         //任意一个表写入失败都会抛出异常：
 
 //            if (in_array(0, $re)) {
@@ -948,10 +946,9 @@ class FinanceBase
 //        Db::startTrans();
 //        try {
         $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
-        $re['t2'] = Db::name("adminuser")->where(['id' => $pos['affiliation']])->Inc('partner_earnings', $incomes)->update();
-        $re['t3'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
-        $re['t4'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
-        $re['t5'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+        $re['t2'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
+        $re['t3'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
+        $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
         //任意一个表写入失败都会抛出异常：
 
 //            if (in_array(0, $re)) {

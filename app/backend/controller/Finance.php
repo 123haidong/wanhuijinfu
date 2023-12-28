@@ -58,7 +58,7 @@ class Finance extends BaseController
 //            if (date('m', strtotime($data['tran_time'])) != date('m')) {
 //                return true;
 //            }
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal')->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos) {
@@ -107,7 +107,8 @@ class Finance extends BaseController
             /**
              * 4.0查询用户表
              */
-            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
+//            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
+            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('role_id,user_level')->find();
             if (!$partner) {
                 continue;
             }
@@ -402,11 +403,11 @@ class Finance extends BaseController
     {
         $business = new FinanceBusiness();
         try {
-            $res = Db::name('pos')->where(['customer_no' => $data['merchantId']])->field('affiliation')->find();
+//            $res = Db::name('pos')->where(['customer_no' => $data['merchantId']])->field('affiliation')->find();
 
             //2.发起代扣申请
-            $agent = $business->getpaid_keys($res['affiliation'], 6);
-            $apply['agentId'] = $agent['merchants'];
+//            $agent = $business->getpaid_keys($res['affiliation'], 6);
+            $apply['agentId'] = '1592812';
             $apply['merchantId'] = $data['merchantId'];
             $apply['reqId'] = $business->make_businessnumber(5);
             $apply['busiType'] = $data['busiType'];

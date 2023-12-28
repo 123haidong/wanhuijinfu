@@ -47,13 +47,16 @@ class Finance extends FinanceBase
 
         $insert = [];
 //        if ($pos['affiliation'] == 1070) {
-            $count_month = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->count();
-            if ($count_month == 0) {
-                Db::name('pos_years')->insert(['partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
-            } else {
-                Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
-            }
+        $count_month = Db::name('pos_years')->where(['pos_id' => $pos['id'], 'month' => date("Ym")])->count();
+        if ($count_month == 0) {
+            Db::name('pos_years')->insert(['pos_id'=>$pos['id'],'partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
+        } else {
+            Db::name('pos_years')->where(['pos_id'=>$pos['id'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
+        }
 //        }
+        if (!array_key_exists('withhold_price', $data)) {
+            $data['withhold_price'] = 0;
+        }
 
 //        //循环用户层级数组
         foreach ($hierarchy as $key => $value) {
@@ -64,7 +67,7 @@ class Finance extends FinanceBase
             $insert[] = ['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'amount' => $data['amount'], 'platform' => $pos['receive_type'], 'goods_id' => $pos['goods_id'],
                 'partner_id' => $value, 'pos_sn' => $pos['pos_sn'], 'category' => $data['category'], 'type' => $type, 'card_type' => $data['card_type'], 'fee_type' => $data['fee_type'],
                 'order_id' => $data['order_id'], 'merchantid' => $data['merchantid'], 'merchant_name' => $data['merchant_name'], 'service_charge_fee' => $data['service_charge_fee'],
-                'sys_resp_code' => $data['sys_resp_code'],'single_poundage'=>$data['single_poundage'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time()];
+                'sys_resp_code' => $data['sys_resp_code'], 'single_poundage' => $data['single_poundage'], 'rrn' => $data['order_id'] . $value . $pos['receive_type'], 'traceno' => $data['traceno'], 'trading_day' => date("Ymd"), 'tran_time' => $data['tran_time'], 'add_time' => time(), 'user_id' => $pos['merchants_id'], 'withhold_price' => $data['withhold_price']];
         }
 
         $res = Db::name('deal_flow_' . $month)->insertAll($insert);
@@ -73,15 +76,16 @@ class Finance extends FinanceBase
         return $res;
     }
 
+
     /**
      * 修改SN表、SN年表、机构表
      * @param $pos
      * @param $data
      * @param $hierarchy
-     * @return void
+     * @return mixed
      * @throws \think\Exception
+     * @throws \think\db\exception\BindParamException
      * @throws \think\db\exception\DbException
-     * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
     public function updatePos($pos, $data, $hierarchy)
@@ -97,34 +101,31 @@ class Finance extends FinanceBase
             $pos['act_time'] = $update['act_time'] = time();
             $update['state_id'] = 2;
         }
-        if ($data['fee_type'] != "YM" && $data['fee_type'] != "YN" && $data['card_type'] == 1) {
-            //001、判定费率creditcard_rate字段:不为空时，不修改此字段，往下执行
-            //为空时，计算出费率（手续费/交易金额，限制为0.0053、0.0055、0.0058、0.006），不是这四个值，忽略，是的话添加
-            if (empty($pos['creditcard_rate']) || $pos['creditcard_rate'] == 0.0000) {
-                $rate = $data['service_charge_fee'] / $data['amount'];
-                $rate = sprintf("%.4f", $rate);
-                if ($rate >= 0.0053 && $rate <= 0.006) {
-                    $update['creditcard_rate'] = $rate;
-                }
-            }
-        }
+//        if ($data['fee_type'] != "YM" && $data['fee_type'] != "YN" && $data['card_type'] == 1) {
+//            //001、判定费率creditcard_rate字段:不为空时，不修改此字段，往下执行
+//            //为空时，计算出费率（手续费/交易金额，限制为0.0053、0.0055、0.0058、0.006），不是这四个值，忽略，是的话添加
+//            if (empty($pos['creditcard_rate']) || $pos['creditcard_rate'] == 0.0000) {
+//                $rate = $data['service_charge_fee'] / $data['amount'];
+//                $rate = sprintf("%.4f", $rate);
+//                if ($rate >= 0.0053 && $rate <= 0.006) {
+//                    $update['creditcard_rate'] = $rate;
+//                }
+//            }
+//        }
         //002、pos_volume累计交易增加该金额
         $update['pos_volume'] = $pos['pos_volume'] + $data['amount'];
         $update['last_trading_time'] = date('Y-m-d H:i:s');
         $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
         $years_month = date('m', strtotime($data['tran_time']));
         $years_month = $this->years_month[$years_month];
-        $count = Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->count();
+        $count = Db::name("pos_years_" . $years)->where(array('pos_id' => $pos['id']))->count();
         if ($count == 0) {//如果不存在添加数据
-            $sql = "insert  into cj_pos_years_" . $years . "(pos_sn,partner_id,affiliation,investment_id,goods_id,receive_type," . $years_month . ",update_time) values('" . $data['pos_sn'] . "'," . $pos['partner_id'] . ",'" . $pos['affiliation'] . "','" . $pos['investment'] . "','" . $pos['goods_id'] . "','" . $pos['receive_type'] . "','" . $data['amount'] . "','" . time() . "')";
+            $sql = "insert  into cj_pos_years_" . $years . "(pos_id,pos_sn,partner_id,affiliation,investment_id,goods_id,receive_type," . $years_month . ",update_time) values('" . $pos['id'] . "','" . $data['pos_sn'] . "'," . $pos['partner_id'] . ",'" . $pos['affiliation'] . "','" . $pos['investment'] . "','" . $pos['goods_id'] . "','" . $pos['receive_type'] . "','" . $data['amount'] . "','" . time() . "')";
             $res = Db::execute($sql);
         } else {
             //增加月交易
-            Db::name("pos_years_" . $years)->where(array('pos_sn' => $data['pos_sn']))->inc($years_month, $data['amount'])->update();
+            Db::name("pos_years_" . $years)->where(array('pos_id' => $pos['id']))->inc($years_month, $data['amount'])->update();
         }
-//        if ($pos['merchants_id'] != 0) {
-//            Db::name("adminuser")->where(array('id' => $pos['affiliation']))->inc('cumulative', $data['amount'])->update();
-//        }
 
 
         $pos['pos_volume'] = $pos['pos_volume'] + $data['amount'];
@@ -415,7 +416,7 @@ class Finance extends FinanceBase
                     if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
                         $this->activate_operation($hierarchy, $id, $pos, $active_cash, $type_style);
                     } else {
-                        Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
+                        Db::name('pos')->where(['id' => $pos['id']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
                     }
                 }
             } elseif ($pos['state_cash'] == 5) {//根据交易类型判断是否走返现逻辑
@@ -437,14 +438,14 @@ class Finance extends FinanceBase
     {
         $standard = $this->getActivateCashback($pos['partner_id'], $pos['goods_id']);//达标数据
         if (!$standard || $standard['standard_cash'] < 1) {
-            Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
+            Db::name('pos')->where(['id' => $pos['id']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
         } else {
             if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
                 $type = 3;//达标操作
                 if (time() - $pos['act_time'] <= $standard['day_numbers'] * 3600 * 24) {
                     $this->act_active($pos['partner_id'], $standard['standard_cash'], $pos, $type);
                 } else {
-                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
+                    Db::name('pos')->where(['id' => $pos['id']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
                 }
             }
         }
@@ -458,14 +459,14 @@ class Finance extends FinanceBase
     {
         $standard = $this->getCashback($pos['affiliation'], $pos['goods_id']);//达标数据
         if (!$standard || $standard['standard_cash'] < 1) {
-            Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
+            Db::name('pos')->where(['id' => $pos['id']])->update(['is_standard' => 4, 'update_time' => time()]);//无效
         } else {
             if ($pos['is_standard'] == 0 && (float)$pos['pos_volume'] >= (float)$standard['standard']) {//该台机器尚未达标，本次完成达标操作
                 $type = 3;//达标操作
                 if (time() - $pos['act_time'] <= $standard['day_numbers'] * 3600 * 24) {
                     $this->act_active($pos['partner_id'], $standard['standard_cash'], $pos, $type);
                 } else {
-                    Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
+                    Db::name('pos')->where(['id' => $pos['id']])->update(['is_standard' => 3, 'update_time' => time()]);//标记为未在达标时间内完成达标
                 }
             }
         }
@@ -485,10 +486,10 @@ class Finance extends FinanceBase
                 $is_standard = 1;
                 for ($i = 1; $i <= 6; $i++) {
                     $month = date('Ym', strtotime("-" . $i . "month"));
-                    $trading = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->field('trading')->find();
+                    $trading = Db::name('pos_years')->where(['pos_id' => $pos['id'], 'month' => $month])->field('trading')->find();
                     if (!$trading || $trading['trading'] < 10000) {
                         $is_standard = 2;
-                        Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 3, 'update_time' => time()]);
+                        Db::name('pos')->where(['id' => $pos['id']])->update(['is_two_standard' => 3, 'update_time' => time()]);
                         break;
                     }
                 }
@@ -502,7 +503,7 @@ class Finance extends FinanceBase
                             $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('activity_money', $cash['two_standard_cash'])->update();
                             $re['t2'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $cash['two_standard_cash'])->update();
                             $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 3, 'price' => $cash['two_standard_cash'], 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
-                            $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_two_standard' => 2, 'standard_time' => date("Y-m-d H:i:s", time())]);
+                            $re['t4'] = Db::name('pos')->where(['id' => $pos['id']])->update(['is_two_standard' => 2]);
                             if (isset($re)) {
                                 //任意一个表写入失败都会抛出异常：
                                 if (in_array(0, $re)) {
@@ -549,7 +550,7 @@ class Finance extends FinanceBase
                     if (intval((time() - $pos['act_time']) / 86400) <= 30 || $pos['act_time'] == 0) {
                         $this->act_standard($pos, $active['act_money'], $active['activate_integral'], $active['superior_cashback'], $partner['parent_id'], $active['integral_type']);
                     } else {
-                        Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
+                        Db::name('pos')->where(['id' => $pos['id']])->update(['state_cash' => 4]);//标记为未在激活时间内完成激活
                     }
                 }
             }
@@ -579,48 +580,62 @@ class Finance extends FinanceBase
      */
     public function addMerchantsWater($pos, $data)
     {
+//        1、添加或修改cj_merchant_month_flow表：检查原逻辑在哪添加的 注释掉
+//    2、查询cj_goods_agency表：取出adminuser_id为SN的affiliation、对应SN的goods_id的数据的bonus_state、reward_state、
+//merchants_state、merchants_profit
+//      01、取出的merchants_state为2时：商户分润
+//        A、修改cj_merchants表：ID为SN的merchants_id数据的personalmoney增加（交易金额amount/10000*merchants_profit值）
+//        B、添加cj_financial_2022_08表：price为（交易金额amount/10000*merchants_profit值），type_partner为2，type为1，其他字段为对应值
+//      02、取出的reward_state为2、或bonus_state为2时：商户积分
+//        A、修改cj_merchants表：对应商户的remaining_integral增加手续费service_charge_fee取整值
+//        B、添加cj_integral_water表：type_partner为2、type为1、amount为交易金额amount值、integral为手续费service_charge_fee取整值
+//        C、取出的bonus_state为2时：
+//          001、查询cj_affiliation_bonus_rules表：取出affiliation为SN的affiliation数据的id、state_id、fenrun_than
+//          002、有数据且state_id为1时：修改该ID数据的amount_bonus增加（交易金额amount/10000*fenrun_than值）
+        $month = date('Y_m');
+        if ($data['card_type'] == 1 && $pos['merchants_id'] != 0) {//SN绑定了商户并且卡类型为贷记卡
+            $where['adminuser_id'] = $pos['affiliation'];
+            $where['goods_id'] = $pos['goods_id'];
+            /**
+             *启动事务
+             */
+            Db::startTrans();
+            try {
+                $goods_agency = Db::name('goods_agency')->where($where)->field('merchants_state,merchants_profit,bonus_state,reward_state')->find();
+                if ($goods_agency['merchants_state'] == 2){
+                    $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('personalmoney', $data['amount']/10000*$goods_agency['merchants_profit'])->update();
+                    $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 1, 'price' => $data['amount']/10000*$goods_agency['merchants_profit'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
+                }
 
-        if ($data['card_type'] == 1 && $pos['merchants_level'] != 0) {//SN绑定了商户并且卡类型为贷记卡
-            $admin_platform = Db::name('admin_platform')->where(['adminid' => $pos['affiliation'],'platformid'=>$pos['receive_type']])->field('reward_state,bonus_state')->find();
-            if ($pos['merchants_level'] != 1) {
-                $insert_day['investment_id'] = $pos['investment'];
-                $insert_day['affiliation'] = $pos['affiliation'];
-                $insert_day['merchants_id'] = $pos['merchants_id'];
-                $insert_day['date'] = date("Ymd");
-                $insert_day['add_time'] = date("Y-m-d H:i:s");
-                //03、标准时，交易金额往standard_price加，手续费往standard_poundage里加
-                //04、扫码时，交易金额往sweep_price加，手续费往sweep_poundage里加
-                if ($data['fee_type'] == "B" || $data['fee_type'] == "Q") {
-                    if ($data['fee_type'] == "B") {//添加商户日交易流水表cj_merchant_data_flow
-                        $insert_day['standard_price'] = $data['amount'];
-                        $insert_day['standard_poundage'] = $data['service_charge_fee'];
-                        $price = "standard_price";
-                        $poundage = "standard_poundage";
-                    } elseif ($data['fee_type'] == "Q") {
-                        $insert_day['sweep_price'] = $data['amount'];
-                        $insert_day['sweep_poundage'] = $data['service_charge_fee'];
-                        $price = "sweep_price";
-                        $poundage = "sweep_poundage";
+                if ($goods_agency['reward_state'] == 2 || $goods_agency['bonus_state'] == 2){
+                    $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
+                    $re['t2'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => intval($data['service_charge_fee']), 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
+                }
+
+                if ($goods_agency['bonus_state'] == 2){
+                    $rules = Db::name('affiliation_bonus_rules')->where('affiliation',$pos['affiliation'])->field('id,state_id,fenrun_than')->find();
+                    if ($rules){
+                        if ($rules['state_id'] == 1){
+                            Db::name('affiliation_bonus_rules')->where('id',$rules['id'])->update(['amount_bonus'=>$data['amount']/10000*$rules['fenrun_than']]);
+                        }
                     }
-                    $day_count = Db::name("merchant_data_flow")->where(array('merchants_id' => $pos['merchants_id'], 'date' => date("Ymd")))->count();
-                    if ($day_count > 0) {
-                        Db::name("merchant_data_flow")->where(array('merchants_id' => $pos['merchants_id'], 'date' => date("Ymd")))->Inc($price, $data['amount'])->Inc($poundage, $data['service_charge_fee'])->update();
+                }
+                if (isset($re)) {
+                    //任意一个表写入失败都会抛出异常：
+                    if (in_array(0, $re)) {
+                        Db::rollback();
                     } else {
-                        Db::name("merchant_data_flow")->insert($insert_day);
+                        // 提交事务
+                        Db::commit();
                     }
                 }
+            } catch (Exception $e) {
+                // 回滚事务
+                Db::rollback();
+                return false;
             }
-                $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
-                $re['t2'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => $data['service_charge_fee'], 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
-                $month_count = Db::name("merchant_month_flow")->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->count();
-                if ($month_count > 0) {
-                    $re['t3'] = Db::name('merchant_month_flow')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->Inc('amount', $data['amount'])->update();
-                } else {
-                    $re['t3'] = Db::name('merchant_month_flow')->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'merchants_id' => $pos['merchants_id'], 'amount' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
-                }
 
 
-            //添加商户月流水表
         }
     }
 
@@ -771,7 +786,7 @@ class Finance extends FinanceBase
      * @throws \think\exception\DbException
      * @throws \think\exception\PDOException
      */
-    public function singlePoundage($pos, $hierarchy,$data)
+    public function singlePoundage($pos, $hierarchy, $data)
     {
         //   1、通过直属服务商ID查询cj_settlement_cost结算成本表取single单笔分润
         //      01、该服务商无数据或有数据single单笔分润为0时，上级作为直属，找到直属代理商
@@ -892,7 +907,7 @@ class Finance extends FinanceBase
 
 
             //如果查询不到该台机器那么直接返回错误
-            if (!$pos || $pos['traffic_state_id'] <> 1) {
+            if (!$pos) {
                 return false;
             } else {
                 //查询用户角色
@@ -916,7 +931,7 @@ class Finance extends FinanceBase
                 Db::name('traffic_withholding_water')->insert($apply);
             }
 
-            if ($role['role_id'] == 5 || $role['role_id'] == 8) {
+            if (($role['role_id'] == 5 || $role['role_id'] == 8) && $pos['traffic_state_id'] == 1) {
 
 //                Db::name("pos")->where("pos_sn", $data['posSn'])->update(array('traffic_state_id' => 2, 'update_time' => time()));
 //                return true;
@@ -952,8 +967,12 @@ class Finance extends FinanceBase
                     }
                     //3.根据用户ID查询出用户的流量卡分成金额
                     $active = $this->getActivateCashback($values, $pos['goods_id']);//返现数据
+
                     if (!$active) {
                         continue;
+                    }
+                    if ($pos['traffic_state_id'] == 2){
+                        $active['traffic_cash'] = $active['traffic_cash_two'];
                     }
                     if ($active && $active['traffic_cash'] > 0) {//如果分润大于等于0，跳出分润循环
                         $traffic_cash = $active['traffic_cash'];
@@ -988,6 +1007,10 @@ class Finance extends FinanceBase
                         $active_instead = $this->getActivateCashback($hierarchy[$key + 1], $pos['goods_id']);
                         if (!$active_instead) {
                             continue;
+                        }
+                        if ($pos['traffic_state_id'] == 2){
+                            $active_instead['traffic_cash'] = $active_instead['traffic_cash_two'];
+                            $superior_active['traffic_cash'] = $superior_active['traffic_cash_two'];
                         }
                         $lower_traffic_cash = $active_instead['traffic_cash'];//直属下级的流量卡分成
 
