@@ -964,11 +964,12 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $datas = json_decode($datas, true);
-        $result = "RECV_NOTICE_ID_".$datas['noticeId'];
+        $data = json_decode($datas['data'], true);
+        $result = "RECV_NOTICE_ID_".$data['noticeId'];
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $lib->LacaraSilverData($datas['dataList']);
+            $lib->LacaraSilverData(json_decode($data['dataList'], true));
         } catch (\Exception $e) {
             // 这里需要加控制，
 //            $result = "交易异常";
