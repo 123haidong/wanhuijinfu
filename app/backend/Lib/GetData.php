@@ -2093,4 +2093,44 @@ class GetData
 
     }
 
+
+    /**
+     * 拉卡拉银
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function LacaraSilverData($data)
+    {
+        $datas = [];
+        foreach ($data['data'] as $key => $value) {
+            $datas[$key]['tran_time'] = $value['tradeTime'];
+            $datas[$key]['amount'] = round((float)$value['tradeAmount'], 2);
+            $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']*$value['tradeRate']/1000000, 2);
+            $datas[$key]['card_type'] = 1;
+            if ($value['tradeCardType'] = 0){
+                $datas[$key]['card_type'] = 0;
+            }
+
+            $datas[$key]['order_id'] = $value['tradeNo'];
+            $datas[$key]['rrn'] = $value['tradeNo'];
+
+            $datas[$key]['pos_sn'] = $value['codePlate'];
+            $datas[$key]['merchantid'] = isset($value['merchantNo']) ? $value['merchantNo'] : "";
+            $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
+            $datas[$key]['fee_type'] = $value['tradeCardType'];
+//            111、112、113、121、122、123
+            if ($datas[$key]['fee_type'] == 111 || $datas[$key]['fee_type'] == 112 || $datas[$key]['fee_type'] == 113 || $datas[$key]['fee_type'] == 121 || $datas[$key]['fee_type'] == 122 || $datas[$key]['fee_type'] == 123) {
+                $datas[$key]['fee_type'] = "Q";
+            } else {
+                $datas[$key]['fee_type'] = "B";
+            }
+            $datas[$key]['withhold_price'] = 0;
+            $datas[$key]['sys_resp_code'] = "success";
+            $datas[$key]['category'] = 1;
+            $datas[$key]['traceno'] = "";
+        }
+        return $datas;
+
+    }
+
 }

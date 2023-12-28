@@ -954,7 +954,7 @@ class GetData extends Finance
 
 
     /**
-     * 拉卡拉（交易）
+     * 拉卡拉银（交易）
      * @return string
      */
     public function getLacaraSilverData()
@@ -964,23 +964,14 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $datas = json_decode($datas, true);
-        try {
-            $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "解密失败";
-            return $result;
-        }
-
-        $result = "200";
+        $result = "RECV_NOTICE_ID_".$datas['noticeId'];
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            $lib->LacaraData($data);
+            $lib->LacaraSilverData($datas['dataList']);
         } catch (\Exception $e) {
             // 这里需要加控制，
 //            $result = "交易异常";
-            $result = "200";
         }
         return $result;
 
