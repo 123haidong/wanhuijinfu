@@ -2167,10 +2167,9 @@ class GetData extends Finance
         //获取三方的数据
         Log::record("接收盈通数据");
         var_dump("接收盈通数据");
+        $data = file_get_contents('php://input');
+        Log::record($data);
         return "接收盈通数据";
-
-//        $data = file_get_contents('php://input');
-//        Log::record($data);
 //        $datas = json_decode($data, true);
 //        $business = new GetDataBusiness();
 //        try {
