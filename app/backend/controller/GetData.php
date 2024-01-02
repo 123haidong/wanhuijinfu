@@ -2445,36 +2445,37 @@ class GetData extends Finance
         //获取三方的数据
         Log::record('getCollectData');
         var_dump(744111);
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $datas = json_decode($data, true);
-        $business = new GetDataBusiness();
+        die;
+//        $data = file_get_contents('php://input');
+//        Log::record($data);
+//        $datas = json_decode($data, true);
+//        $business = new GetDataBusiness();
 //        try {
-            $rsa = $business->privDecrypt($datas['reqData']);
+//            $rsa = $business->privDecrypt($datas['reqData']);
 //        } catch (\Exception $e) {
 //            //这里需要加控制，
 //            $return['code'] = "101";
 //            $return['msg'] = "解密失败";
 //            return json($return);
 //        }
-        var_dump($rsa);
-        die;
-        $datas = json_decode($rsa, true);
+//        var_dump($rsa);
+//        die;
+//        $datas = json_decode($rsa, true);
 
-
-        try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataCollect($datas);
-            if ($datas['rc'] == '0') {
-                $res = $this->uploadflashdata($wait_data);
-            }
-            $return['code'] = "200";
-            $return['msg'] = "接受成功";
-        } catch (\Exception $e) {
-            $return['code'] = "120";
-            $return['msg'] = "数据处理失败~~~";
-        }
-        return json($return);
+//
+//        try {
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->dataCollect($datas);
+//            if ($datas['rc'] == '0') {
+//                $res = $this->uploadflashdata($wait_data);
+//            }
+//            $return['code'] = "200";
+//            $return['msg'] = "接受成功";
+//        } catch (\Exception $e) {
+//            $return['code'] = "120";
+//            $return['msg'] = "数据处理失败~~~";
+//        }
+//        return json($return);
     }
 
 
