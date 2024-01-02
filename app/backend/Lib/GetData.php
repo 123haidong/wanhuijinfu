@@ -148,6 +148,8 @@ class GetData
             }
         }
 
+//        "error_msg":"成功","data":[{"orderId":"2311232016123370002","orderAmount":100000,"state":5,"merchantId":"123456","orderTime":"2024-01-02 20:16:14","refundAmount":0,"t0Flag":1,"billId":"20231123012000362547","settleAmount":9821,"settleState":1,"commission":60,"commissionAmount":19979,"withHoldAmount":19800,"feeType":"801","settleDate":"2024-01-02 20:16:14","bankAccount":"622************0875","bankName":"中国农业银行","maxFee":0,"maxFlag":0,"voucherInfo":"[]","cardId":"622*********7552","cardIdSign":"07e1576bd914ff79885e5ee7cafa1c87","feeData":"[{\"withHoldAmount\":19800,\"feeType\":\"800\",\"reqId\":\"happy20231123200345228021\"}]","extraFee":0,"nfcMobilePayFlag":0,"toBankTime":"1970-01-01 08:00:01","posCode":"9300016006","cardType":"2","payType":"3","errorCode":"0","stopAmount":0,"manualWithdrawFlag":0,"reqId":"happy2023112320034522802"}],"error_code":0,"trace_no":"231123201615727"}
+
         if ($data['state'] == 2 || $data['state'] == 5) {
             $datas['status'] = 5;
             $data_array[0] = $datas;

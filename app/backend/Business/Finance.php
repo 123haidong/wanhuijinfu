@@ -599,39 +599,49 @@ class Finance extends FinanceBase
             /**
              *启动事务
              */
-//            Db::startTrans();
+            Db::startTrans();
             try {
                 $goods_agency = Db::name('goods_agency')->where($where)->field('merchants_state,merchants_profit,bonus_state,reward_state')->find();
+                $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('total_trading',$data['amount'])->update();
                 if ($goods_agency['merchants_state'] == 2){
-                    $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('personalmoney', $data['amount']/10000*$goods_agency['merchants_profit'])->update();
-                    $re['t2'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 1, 'price' => $data['amount']/10000*$goods_agency['merchants_profit'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
+                    $re['t2'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('personalmoney', $data['amount']/10000*$goods_agency['merchants_profit'])->update();
+                    $re['t3'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $pos['partner_id'], 'type' => 1, 'price' => $data['amount']/10000*$goods_agency['merchants_profit'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
                 }
 
+
                 if ($goods_agency['reward_state'] == 2 || $goods_agency['bonus_state'] == 2){
-                    $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
-                    $re['t2'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => intval($data['service_charge_fee']), 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
+
+                    $re['t4'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('remaining_integral', $data['service_charge_fee'])->update();
+                    $re['t5'] = Db::name("integral_water")->insert(['partner_id' => $pos['merchants_id'], 'type' => 1, 'integral' => intval($data['service_charge_fee']), 'amount' => $data['amount'], 'add_time' => time(), 'type_partner' => 2, 'pos_sn' => $pos['pos_sn']]);
                 }
 
                 if ($goods_agency['bonus_state'] == 2){
                     $rules = Db::name('affiliation_bonus_rules')->where('affiliation',$pos['affiliation'])->field('id,state_id,fenrun_than')->find();
                     if ($rules){
                         if ($rules['state_id'] == 1){
-                            Db::name('affiliation_bonus_rules')->where('id',$rules['id'])->update(['amount_bonus'=>$data['amount']/10000*$rules['fenrun_than']]);
+                            $re['t6'] = Db::name('affiliation_bonus_rules')->where('id',$rules['id'])->update(['amount_bonus'=>$data['amount']/10000*$rules['fenrun_than']]);
                         }
                     }
                 }
-//                if (isset($re)) {
-//                    //任意一个表写入失败都会抛出异常：
-//                    if (in_array(0, $re)) {
-//                        Db::rollback();
-//                    } else {
-//                        // 提交事务
-//                        Db::commit();
-//                    }
-//                }
+
+                $month_count = Db::name("merchant_month_flow")->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->count();
+                if ($month_count > 0) {
+                    $re['t7'] = Db::name('merchant_month_flow')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->Inc('amount', $data['amount'])->update();
+                } else {
+                    $re['t7'] = Db::name('merchant_month_flow')->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'merchants_id' => $pos['merchants_id'], 'amount' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
+                }
+                if (isset($re)) {
+                    //任意一个表写入失败都会抛出异常：
+                    if (in_array(0, $re)) {
+                        Db::rollback();
+                    } else {
+                        // 提交事务
+                        Db::commit();
+                    }
+                }
             } catch (Exception $e) {
                 // 回滚事务
-//                Db::rollback();
+                Db::rollback();
                 return false;
             }
 
