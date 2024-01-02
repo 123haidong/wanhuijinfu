@@ -314,7 +314,7 @@ Route::post('getQianBaoData', 'backend/GetData/getQianBaoData');
 /**
  * 合利宝收盈通
  */
-Route::post('getProfitsData', 'backend/GetData/getProfitsData');
+Route::post('getCollectData', 'backend/GetData/getCollectData');
 
 /**
  * 拉卡拉逸拓客

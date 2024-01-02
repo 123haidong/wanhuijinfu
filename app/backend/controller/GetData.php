@@ -2162,10 +2162,11 @@ class GetData extends Finance
      * 合利宝收盈通
      * @return void
      */
-    public function getProfitsData()
+    public function getCollectData()
     {
         //获取三方的数据
         Log::record("接收盈通数据");
+        Log::record("getCollectData");
         var_dump("接收盈通数据");
         $data = file_get_contents('php://input');
         Log::record($data);
