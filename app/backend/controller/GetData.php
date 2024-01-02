@@ -443,7 +443,7 @@ class GetData extends Finance
              */
             $res = $this->getMerchants($datas['merchantId']);
             if ($res['error_code'] == 0) {
-                Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['merchants_name' => $res['data']['merchantInfo']['merchantName'], 'area' => $res['data']['merchantInfo']['areaName'], 'city' => $res['data']['merchantInfo']['cityName'], 'note' => $res['data']['merchantInfo']['address'], 'province' => $res['data']['merchantInfo']['provinceName']]);
+                Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['merchants_name' => $res['data']['merchantInfo']['merchantName']]);
             }
 
             $return = "000000";

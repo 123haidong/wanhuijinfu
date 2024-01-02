@@ -2104,8 +2104,8 @@ class GetData
         $datas = [];
         foreach ($data as $key => $value) {
             $datas[$key]['tran_time'] = $value['tradeTime'];
-            $datas[$key]['amount'] = round((float)$value['tradeAmount'], 2);
-            $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']*$value['tradeRate']/1000000, 2);
+            $datas[$key]['amount'] = round((float)$value['tradeAmount']/100, 2);
+            $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']/100*$value['tradeRate']/1000000, 2);
             $datas[$key]['card_type'] = 1;
             if ($value['tradeCardType'] = 0){
                 $datas[$key]['card_type'] = 0;

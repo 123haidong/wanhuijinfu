@@ -47,11 +47,11 @@ class Finance extends FinanceBase
 
         $insert = [];
 //        if ($pos['affiliation'] == 1070) {
-        $count_month = Db::name('pos_years')->where(['pos_id' => $pos['id'], 'month' => date("Ym")])->count();
+        $count_month = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->count();
         if ($count_month == 0) {
-            Db::name('pos_years')->insert(['pos_id'=>$pos['id'],'partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
+            Db::name('pos_years')->insert(['pos_id' => $pos['id'],'partner_id' => $pos['partner_id'], 'affiliation' => $pos['affiliation'], 'pos_sn' => $pos['pos_sn'], 'trading' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
         } else {
-            Db::name('pos_years')->where(['pos_id'=>$pos['id'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
+            Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => date("Ym")])->Inc('trading', $data['amount'])->update();
         }
 //        }
         if (!array_key_exists('withhold_price', $data)) {
@@ -118,13 +118,13 @@ class Finance extends FinanceBase
         $update_pos = Db::name('pos')->where('id', $pos['id'])->update($update);
         $years_month = date('m', strtotime($data['tran_time']));
         $years_month = $this->years_month[$years_month];
-        $count = Db::name("pos_years_" . $years)->where(array('pos_id' => $pos['id']))->count();
+        $count = Db::name("pos_years_" . $years)->where(array('pos_sn' => $pos['pos_sn']))->count();
         if ($count == 0) {//如果不存在添加数据
             $sql = "insert  into cj_pos_years_" . $years . "(pos_id,pos_sn,partner_id,affiliation,investment_id,goods_id,receive_type," . $years_month . ",update_time) values('" . $pos['id'] . "','" . $data['pos_sn'] . "'," . $pos['partner_id'] . ",'" . $pos['affiliation'] . "','" . $pos['investment'] . "','" . $pos['goods_id'] . "','" . $pos['receive_type'] . "','" . $data['amount'] . "','" . time() . "')";
             $res = Db::execute($sql);
         } else {
             //增加月交易
-            Db::name("pos_years_" . $years)->where(array('pos_id' => $pos['id']))->inc($years_month, $data['amount'])->update();
+            Db::name("pos_years_" . $years)->where(array('pos_sn' => $pos['pos_sn']))->inc($years_month, $data['amount'])->update();
         }
 
 
@@ -486,7 +486,7 @@ class Finance extends FinanceBase
                 $is_standard = 1;
                 for ($i = 1; $i <= 6; $i++) {
                     $month = date('Ym', strtotime("-" . $i . "month"));
-                    $trading = Db::name('pos_years')->where(['pos_id' => $pos['id'], 'month' => $month])->field('trading')->find();
+                    $trading = Db::name('pos_years')->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->field('trading')->find();
                     if (!$trading || $trading['trading'] < 10000) {
                         $is_standard = 2;
                         Db::name('pos')->where(['id' => $pos['id']])->update(['is_two_standard' => 3, 'update_time' => time()]);
