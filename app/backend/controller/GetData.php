@@ -2444,6 +2444,7 @@ class GetData extends Finance
     {
         //获取三方的数据
         Log::record('getCollectData');
+        var_dump(744111);
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
