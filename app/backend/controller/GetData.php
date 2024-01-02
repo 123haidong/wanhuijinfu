@@ -966,7 +966,8 @@ class GetData extends Finance
         $datas = json_decode($datas, true);
         $data = json_decode($datas['data'], true);
         $result = "RECV_NOTICE_ID_".$data['noticeId'];
-        //这里处理用户逻辑
+
+//        //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
             $res_data = $lib->LacaraSilverData(json_decode($data['dataList'], true));

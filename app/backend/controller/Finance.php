@@ -58,7 +58,7 @@ class Finance extends BaseController
 //            if (date('m', strtotime($data['tran_time'])) != date('m')) {
 //                return true;
 //            }
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal')->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,pos_sn,traffic_code,act_code,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal')->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos) {
@@ -108,7 +108,7 @@ class Finance extends BaseController
              * 4.0查询用户表
              */
 //            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
-            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('role_id,user_level')->find();
+            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,role_id,user_level')->find();
             if (!$partner) {
                 continue;
             }
@@ -134,10 +134,11 @@ class Finance extends BaseController
             if (!isset($data['single_poundage'])) {
                 $data['single_poundage'] = 0;
             }
-            $add_data = $business->addTransaction($pos, $data, $hierarchy);
-            if (!$add_data) {
-                return false;
-            }
+
+//            $add_data = $business->addTransaction($pos, $data, $hierarchy);
+//            if (!$add_data) {
+//                return false;
+//            }
 
             /**
              * 7.0修改SN表

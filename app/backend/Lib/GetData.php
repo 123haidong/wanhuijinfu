@@ -2105,7 +2105,7 @@ class GetData
         foreach ($data as $key => $value) {
             $datas[$key]['tran_time'] = $value['tradeTime'];
             $datas[$key]['amount'] = round((float)$value['tradeAmount']/100, 2);
-            $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']/100*$value['tradeRate']/1000000, 2);
+            $datas[$key]['service_charge_fee'] = round($datas[$key]['amount']*$value['tradeRate']/1000000, 2);
             $datas[$key]['card_type'] = 1;
             if ($value['tradeCardType'] = 0){
                 $datas[$key]['card_type'] = 0;
@@ -2117,7 +2117,7 @@ class GetData
             $datas[$key]['pos_sn'] = $value['codePlate'];
             $datas[$key]['merchantid'] = isset($value['merchantNo']) ? $value['merchantNo'] : "";
             $datas[$key]['merchant_name'] = isset($value['merchantName']) ? $value['merchantName'] : "";
-            $datas[$key]['fee_type'] = $value['tradeCardType'];
+            $datas[$key]['fee_type'] = $value['tradeType'];
 //            111、112、113、121、122、123
             if ($datas[$key]['fee_type'] == 111 || $datas[$key]['fee_type'] == 112 || $datas[$key]['fee_type'] == 113 || $datas[$key]['fee_type'] == 121 || $datas[$key]['fee_type'] == 122 || $datas[$key]['fee_type'] == 123) {
                 $datas[$key]['fee_type'] = "Q";

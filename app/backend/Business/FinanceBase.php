@@ -224,7 +224,7 @@ class FinanceBase
         $month = date("Y_m");
         if ($money > 0) {
             //启动事务
-//            Db::startTrans();
+            Db::startTrans();
             try {
                 //操作用户自己的账单
                 $re['t1'] = Db::name("partner")->where("id", $id)->Inc('actmoney', $money)->update();
@@ -235,18 +235,18 @@ class FinanceBase
                 } else {
                     $re['t4'] = Db::name('pos')->where(['pos_sn' => $pos['pos_sn']])->update(['is_standard' => 2]);
                 }
-//                if (isset($re)) {
-//                    //任意一个表写入失败都会抛出异常：
-//                    if (in_array(0, $re)) {
-//                        Db::rollback();
-//                    } else {
-//                        // 提交事务
-//                        Db::commit();
-//                    }
-//                }
+                if (isset($re)) {
+                    //任意一个表写入失败都会抛出异常：
+                    if (in_array(0, $re)) {
+                        Db::rollback();
+                    } else {
+                        // 提交事务
+                        Db::commit();
+                    }
+                }
             } catch (Exception $e) {
                 // 回滚事务
-//                Db::rollback();
+                Db::rollback();
                 return false;
             }
         }
@@ -265,23 +265,23 @@ class FinanceBase
      * @throws \think\db\exception\PDOException
      * @throws \think\exception\PDOException
      */
-    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id,$integral_type)
+    public function act_standard($pos, $money, $integral, $superior_cashback, $superior_id, $integral_type)
     {
         $month = date("Y_m");
         if ($money > 0 || $integral > 0) {
-            if ($integral_type == 1){
+            if ($integral_type == 1) {
                 $integral_filed = 'remaining_integral';
-            }else{
+            } else {
                 $integral_filed = 'two_integral';
             }
             //启动事务
             Db::startTrans();
             try {
                 //操作用户自己的账单
-                if ($money > 0){
+                if ($money > 0) {
                     $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc('actmoney', $money)->update();
                 }
-                if ($integral > 0){
+                if ($integral > 0) {
                     $re['t1'] = Db::name("partner")->where("id", $pos['partner_id'])->Inc($integral_filed, $integral)->update();
                 }
 
@@ -289,7 +289,7 @@ class FinanceBase
                     $re['t2'] = Db::name("partner")->where("id", $superior_id)->Inc('actmoney', $superior_cashback)->update();
                     $re['t5'] = Db::name('financial_' . $month)->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'partner_id' => $superior_id, 'type' => 2, 'price' => $superior_cashback, 'add_time' => time(), 'type_partner' => 1, 'pos_sn' => $pos['pos_sn']]);
                 }
-                if ($superior_cashback + $money > 0){
+                if ($superior_cashback + $money > 0) {
                     $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $superior_cashback + $money)->update();
                 }
 
@@ -338,7 +338,7 @@ class FinanceBase
 //            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
 //            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
 
-            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction'=>3,'last_sim_time'=>date('Y-m-d H:i:s'),'update_time' => time()));
+            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
 
             $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 
@@ -381,7 +381,7 @@ class FinanceBase
             //操作机构总分润金额
 //            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
 //            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction'=>3,'last_sim_time'=>date('Y-m-d H:i:s'),'update_time' => time()));
+            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
 
             $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 //        var_dump($re);
@@ -527,9 +527,9 @@ class FinanceBase
         return $result;
     }
 
-    public function get_switch($id,$receive_type)
+    public function get_switch($id, $receive_type)
     {
-        $cost = Db::name('settlement_cost')->where(['user_id'=>$id,'receive_type'=>$receive_type])->field('switch_fenrun,optimize_share_price,switch_card')->find();
+        $cost = Db::name('settlement_cost')->where(['user_id' => $id, 'receive_type' => $receive_type])->field('switch_fenrun,optimize_share_price,switch_card')->find();
         return $cost;
     }
 
@@ -873,9 +873,9 @@ class FinanceBase
      * @return int
      * 数据优化
      */
-    public function optimizing($id,$receive_type)
+    public function optimizing($id, $receive_type)
     {
-        $switch = $this->get_switch($id,$receive_type);
+        $switch = $this->get_switch($id, $receive_type);
         return $switch;
     }
 
@@ -888,7 +888,7 @@ class FinanceBase
      * @return false|void
      * @throws \think\exception\PDOException
      */
-    public function operation_amount($id_fenrun, $their_earnings, $pos, $data,$switch)
+    public function operation_amount($id_fenrun, $their_earnings, $pos, $data, $switch)
     {
         $incomes = $their_earnings;
         if ($switch['switch_fenrun'] == 1) {//需要优化，
@@ -898,29 +898,28 @@ class FinanceBase
         $date = date('Ymd');
         $months = date("Y_m", time());
         $month_date = date("Ymd", time());
-        $data['rrn'] = $pos['pos_sn'].strtotime($data['tran_time']).$id_fenrun;
-
+        $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']) . $id_fenrun;
         //启动事务
-//        Db::startTrans();
-//        try {
-        $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
-        $re['t2'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
-        $re['t3'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
-        $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
-        //任意一个表写入失败都会抛出异常：
+        Db::startTrans();
+        try {
+            $re['t1'] = Db::name("partner")->where(['id' => $id_fenrun])->Inc('personalmoney', $incomes)->update();
+            $re['t2'] = Db::name("agent_mcount")->where(array('partner_id' => $id_fenrun, 'month' => $month))->Inc('agent_profit', $their_earnings)->update();
+            $re['t3'] = Db::name("agent_mcount_" . $month)->where(array('partner_id' => $id_fenrun, 'date' => $date))->Inc('agent_profit', $their_earnings)->update();
+            $re['t4'] = Db::name('bill_' . $months)->insert(['investment_id' => $pos['investment'], 'receive_type' => $pos['receive_type'], 'amount' => $data['amount'], 'service_charge_fee' => $data['service_charge_fee'], 'affiliation' => $pos['affiliation'], 'partner_id' => $id_fenrun, 'price' => $their_earnings, 'add_time' => time(), 'rrn' => $data['rrn'], 'card_type' => $data['card_type'], 'pos_sn' => $pos['pos_sn'], 'incomes' => $incomes, 'tran_time' => $data['tran_time'], 'month_date' => $month_date, 'fee_type' => $data['fee_type']]);
+            //任意一个表写入失败都会抛出异常：
 
-//            if (in_array(0, $re)) {
-//                Db::rollback();
-//                return false;
-//            } else {
-//                // 提交事务
-//                Db::commit();
-//            }
-//        } catch (\Exception $e) {
-//            // 回滚事务
-//            Db::rollback();
-//            return false;
-//        }
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                // 提交事务
+                Db::commit();
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
 
     }
 
@@ -940,7 +939,7 @@ class FinanceBase
         $date = date('Ymd');
         $months = date("Y_m", time());
         $month_date = date("Ymd", time());
-        $data['rrn'] = $pos['pos_sn'].strtotime($data['tran_time']).$id_fenrun;
+        $data['rrn'] = $pos['pos_sn'] . strtotime($data['tran_time']) . $id_fenrun;
 
         //启动事务
 //        Db::startTrans();
@@ -1178,7 +1177,7 @@ class FinanceBase
      * @param $data
      * @return bool|string
      */
-    public function curl_post_from($url, $data = array(),$headers)
+    public function curl_post_from($url, $data = array(), $headers)
     {
 
         $curl = curl_init(); // 启动一个CURL会话
@@ -1196,7 +1195,7 @@ class FinanceBase
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         $result = curl_exec($curl); // 执行操作
         if (curl_errno($curl)) {
-            echo 'Errno'.curl_error($curl);//捕抓异常
+            echo 'Errno' . curl_error($curl);//捕抓异常
         }
         curl_close($curl); // 关闭CURL会话
 
@@ -1210,7 +1209,7 @@ class FinanceBase
      * @param $data
      * @return bool|string
      */
-    public function curl_post_from_json($url, $data,$headers)
+    public function curl_post_from_json($url, $data, $headers)
     {
 
         $curl = curl_init(); // 启动一个CURL会话
@@ -1228,7 +1227,7 @@ class FinanceBase
         curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
         $result = curl_exec($curl); // 执行操作
         if (curl_errno($curl)) {
-            return 'Errno'.curl_error($curl);//捕抓异常
+            return 'Errno' . curl_error($curl);//捕抓异常
         }
         curl_close($curl); // 关闭CURL会话
 

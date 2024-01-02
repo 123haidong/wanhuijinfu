@@ -599,7 +599,7 @@ class Finance extends FinanceBase
             /**
              *启动事务
              */
-            Db::startTrans();
+//            Db::startTrans();
             try {
                 $goods_agency = Db::name('goods_agency')->where($where)->field('merchants_state,merchants_profit,bonus_state,reward_state')->find();
                 if ($goods_agency['merchants_state'] == 2){
@@ -620,18 +620,18 @@ class Finance extends FinanceBase
                         }
                     }
                 }
-                if (isset($re)) {
-                    //任意一个表写入失败都会抛出异常：
-                    if (in_array(0, $re)) {
-                        Db::rollback();
-                    } else {
-                        // 提交事务
-                        Db::commit();
-                    }
-                }
+//                if (isset($re)) {
+//                    //任意一个表写入失败都会抛出异常：
+//                    if (in_array(0, $re)) {
+//                        Db::rollback();
+//                    } else {
+//                        // 提交事务
+//                        Db::commit();
+//                    }
+//                }
             } catch (Exception $e) {
                 // 回滚事务
-                Db::rollback();
+//                Db::rollback();
                 return false;
             }
 
@@ -714,6 +714,7 @@ class Finance extends FinanceBase
                 unset($hierarchy[$keys]);
             }
         }
+
 
         $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0];
         if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
