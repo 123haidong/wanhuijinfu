@@ -2440,7 +2440,7 @@ class GetData extends Finance
      * 合利宝收盈通
      * @return void
      */
-    public function getCollectData()
+    public function getCollectDatas()
     {
         //获取三方的数据
         Log::record('getCollectData');
