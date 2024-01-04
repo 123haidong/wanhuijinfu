@@ -191,7 +191,7 @@ Route::post('getLeYouFuData', 'backend/GetData/getLeYouFuData');
  * 合利宝AES
  */
 Route::post('getHelibaultData', 'backend/GetData/getHelibaultData');
-
+Route::post('getOpenShopBind', 'backend/GetData/getOpenShopBind');
 /**
  * 拉卡拉（交易）
  */
@@ -325,6 +325,8 @@ Route::post('getExotorData', 'backend/GetData/getExotorData');
  * 拉卡拉逸拓客
  */
 Route::post('getLacaraSilverData', 'backend/GetData/getLacaraSilverData');
+
+
 
 
 
