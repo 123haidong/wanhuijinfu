@@ -542,6 +542,7 @@ class Finance extends FinanceBase
     {
         if ($pos['state_cash'] == 1) {//免押激活返现逻辑
             $active = $this->getCashback($pos['affiliation'], $pos['goods_id']);//返现数据
+
             if ($active) {//存在返现规则
                 //根据用户的id和该台pos机的SN查询出1.该台机器是否被激活，2.该机器是否给了激活奖励，3.该机器是否达到达标交易金额，4.该台机器是否返现达标金额
                 //激活返现

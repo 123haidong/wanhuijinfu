@@ -108,7 +108,7 @@ class Finance extends BaseController
              * 4.0查询用户表
              */
 //            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,agent_belong,name,telephone,user_level,add_time,role_id,switch_settlement')->find();
-            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,role_id,user_level')->find();
+            $partner = Db::name("partner")->where('id', $pos['partner_id'])->field('id,parent_id,role_id,user_level')->find();
             if (!$partner) {
                 continue;
             }
@@ -158,6 +158,7 @@ class Finance extends BaseController
                 /**
                  *10.0激活返现
                  */
+
                 $business->actCashTwo($pos, $partner, $data);
                 /**
                  * 11.0达标返现
