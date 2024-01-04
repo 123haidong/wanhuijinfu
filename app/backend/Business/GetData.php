@@ -259,6 +259,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
      */
     public  function privDecrypt($encrypted = '')
     {
+
         if (!is_string($encrypted)) {
             return null;
         }

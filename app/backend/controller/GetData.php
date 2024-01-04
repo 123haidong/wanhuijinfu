@@ -408,7 +408,7 @@ class GetData extends Finance
                 $return = "000000";
             }
 
-            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10"|| $pos['traffic_code'] == "Y11") {//走流量卡代扣
+            if ($pos['traffic_code'] == "Y09" || $pos['traffic_code'] == "Y10" || $pos['traffic_code'] == "Y11") {//走流量卡代扣
                 $array_traffic = array(
                     "Y09" => ['money' => 60],
                     "Y10" => ['money' => 68],
@@ -573,6 +573,41 @@ class GetData extends Finance
                 $result = "success";
             }
         } else {
+            $result = "success";
+        }
+        return $result;
+
+    }
+
+
+    /**
+     * 合利宝（刘建通）
+     * @return \think\response\Json
+     */
+    public function getOpenShopBind()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getOpenShopBind");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $rsa = [];
+        $datas = json_decode($datas, true);
+
+        try {
+            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "success";
+        }
+        $data = json_decode($rsa, true);
+
+        //这里处理用户逻辑
+        try {
+            $brush['merchantid'] = $data['userId'];
+            Db::name('pos')->where('pos_sn', $data['tusn'])->update($brush);
+            $result = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
             $result = "success";
         }
         return $result;
@@ -765,28 +800,27 @@ class GetData extends Finance
 
 
 
-    /**
-     * 快汇宝
-     * @return void
-     */
-    public function getHuibao()
-    {
-        $datas = file_get_contents('php://input');
-        Log::record("getHuibao");
-        Log::record($datas);
-        $data = json_decode($datas, true);
-        //这里处理用户逻辑
-        try {
-            $lib = new GetDataLib();
-            $datas = $lib->Huibao($data);
-            $res = $this->uploadflashdata($datas);
-            $result = "success";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "success";
-        }
-    }
-
+//    /**
+//     * 快汇宝
+//     * @return void
+//     */
+//    public function getHuibao()
+//    {
+//        $datas = file_get_contents('php://input');
+//        Log::record("getHuibao");
+//        Log::record($datas);
+//        $data = json_decode($datas, true);
+//        //这里处理用户逻辑
+//        try {
+//            $lib = new GetDataLib();
+//            $datas = $lib->Huibao($data);
+//            $res = $this->uploadflashdata($datas);
+//            $result = "success";
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result = "success";
+//        }
+//    }
 
 
     /**
@@ -800,7 +834,7 @@ class GetData extends Finance
         Log::record($datas);
         $data = json_decode($datas, true);
         if (array_key_exists('businessType', $data)) {
-            if ($data['businessType'] == 6){
+            if ($data['businessType'] == 6) {
                 $res = json_decode($data['dataJson'], true);
                 //操作流量卡分成
                 $apply = array(
@@ -883,7 +917,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 电银付
      * @return string
@@ -913,9 +946,6 @@ class GetData extends Finance
         return $result;
 
     }
-
-
-
 
 
     /**
@@ -952,7 +982,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 拉卡拉银（交易）
      * @return string
@@ -965,7 +994,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $datas = json_decode($datas, true);
         $data = json_decode($datas['data'], true);
-        $result = "RECV_NOTICE_ID_".$data['noticeId'];
+        $result = "RECV_NOTICE_ID_" . $data['noticeId'];
 
 //        //这里处理用户逻辑
         try {
@@ -1985,6 +2014,7 @@ class GetData extends Finance
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
+
     private $qianbao_key = "0BAE4264B5B1FB23E0630A00D40AC9D5";
 
     /**
@@ -2170,37 +2200,40 @@ class GetData extends Finance
         var_dump("接收盈通数据");
         $data = file_get_contents('php://input');
         Log::record($data);
-        return "接收盈通数据";
-//        $datas = json_decode($data, true);
-//        $business = new GetDataBusiness();
+
+        $datas = json_decode($data, true);
+        $business = new GetDataBusiness();
+        $key = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxp3sPnhCQ5Ru1q6DW9SKwAKUHGNwQq+vyWTkz0yrvGa+WEjpUkr/vfdnVXWL2mAlVK+D08h04KMWKsXZcqL6wIgCnM8yXATJ7vZygYS9yzCtmifsH4auIUP+4yaqDmRuBTCh20G4IEnpk88MuM1g3qgEUhMGhvQFiMGfspZIo8ZBExjTHfKQkP/hJw2fL1QHQmBt/h5CkIreSGixlBERfpBUjUc5WST+FQYJ4T5DzRwWr/F7O6MuOYiYBAlSvKivAWcmSwi5sD8GC3hgaLb78xtTTmVFy869RYSZk6XYztJsd6FSLdWbr84OyIFU419dVkrEbMRB3PcWF043BcvLjAgMBAAECggEAd/NXWfIlyU+IaB+cF8eoRiIJS0NzwyXxx86Kmv1nrc0wCyn/jH8RbUkSPcgyO8Hn+0QHPhwDspmE1+J+wo2FQzOSMVL+Pq8mQPqDuJ4mBWLpovBjOK0cvovCPiicIwLL2X9sitysjnK7hVI5ZQZx+BOnaw1AGE6fkoaQhO4+Q7nD+qVTxQ2mNKX36cSwaCvQ0sidksWU15rttPH65yn2yfcPmCUPZ+BACM6TGt2Cd4boyHt4Bb6OB1ibwI3EndcxPOKkNDYbQYxHGLoT6ydhq5PUsXUr/jr39ZXJP5V2M/B6I6SXjhCkHZHPhrW4qT0OfM8VkdqgqIpq1rQEA2A98QKBgQD2BmHGOywbIZrOQMDpQawsxDfWdGOZBn3o+yABTXDZ0uw4UzXi7A6JaYuYsxUe6KF5a4h5iuiBzEccfeS5IobcAn5NwlLuCLQCe2DYm9Rt6ji2gWT100fWQiFBo2LOZrmvMg7nGRvrjFJYYMIIAfBgxMZo9nXDbQObLB2Od0Rb5QKBgQC423HCP25hT0+keh7jOOXSLOSLAMcyPL277VSg2ewsum9Ca01RMkCurH2Bw+3IS2k6eWDzmDhoLY7sEd18745ooSyrHCajKyOxw3VyGKij3cXaQVjO/Hw43HHIAbFLYMeDSZcb/009Of2ioY6fyddS3vuvOIEzrpTn5NTFW/P3JwKBgGBlE74lxRxESHFzsaIzFxDbOL2QEM4OWxsD+gBIpWTTXbab88sbjn6MmiOUVzwrDcmTNn/Yy0zAC0TAlvNq8cgWOgKhlvio9E7cpI96TvtaACqR/ErNI6JxerJLIBWa7joUtP4bOnNKIaF7F8snZ1WjA9JwbqfJeNY9rL77QA95AoGASjP0Rxf1M+SFQK2wpl8ZibNxjgai7xyIwN30oZi4f//aV1wBLj2wzyz4OFWwpjz3IXzFmSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/84IYvCICGP0m5ic8YsyVVPGmk1tZ9HfbnNlbZfMCgYEAqGbZF1RWQ3IAMV0hBgGO7jlC4VgXN4wUH+4smjE9MFKVkV0vbhwPg7Saak8eNryC2AK+D/rqFp43oO3OxdoK6ZDJ2/7PR56WzWEaC/GETSsNdvycEhgPTZCOuB9A5wZ8TVlRjQRW3dNddC3WAuig5C4y5d2B8XHHdPCYSqrxppA=";
+
 //        try {
-//            $rsa = $business->privDecrypt($datas['reqData']);
+        $rsa = $business->decryptRsa($datas['reqData'], $key);
+        var_dump($rsa);
+        die;
 //        } catch (\Exception $e) {
 //            //这里需要加控制，
 //            $return['code'] = "101";
 //            $return['msg'] = "解密失败";
 //            return json($return);
 //        }
-//        var_dump($rsa);
-//        die;
+        var_dump($rsa);
+        die;
 //        $datas = json_decode($rsa, true);
 
 //
-//        try {
-//            $lib = new GetDataLib();
-//            $wait_data = $lib->dataCollect($datas);
-//            if ($datas['rc'] == '0') {
-//                $res = $this->uploadflashdata($wait_data);
-//            }
-//            $return['code'] = "200";
-//            $return['msg'] = "接受成功";
-//        } catch (\Exception $e) {
-//            $return['code'] = "120";
-//            $return['msg'] = "数据处理失败~~~";
-//        }
-//        return json($return);
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataCollect($datas);
+            if ($datas['rc'] == '0') {
+                $res = $this->uploadflashdata($wait_data);
+            }
+            $return['code'] = "200";
+            $return['msg'] = "接受成功";
+        } catch (\Exception $e) {
+            $return['code'] = "120";
+            $return['msg'] = "数据处理失败~~~";
+        }
+        return json($return);
     }
-
 
 
     /**
@@ -2348,8 +2381,6 @@ class GetData extends Finance
     }
 
 
-
-
     /**
      * 接口调用通用模板(乐榕付)
      * @return void
@@ -2441,7 +2472,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 银闪闪
      * @return void
@@ -2456,7 +2486,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
 
         try {
-            $rsa = $business->decryptRsa($datas['content'],'MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAyN+vNyaJwFOYTuPxAM8R8KI1Mzs7lUKw4VR1mCpsRRkSXmReMzfFhH/oPuNuU8K1hwrPvZVdfDZk4tQ9PrtbEwIDAQABAkEAt8FoV9s5SGcwfXqnjUXf83FvmV4mM3S+umK48GpegRW+NHYysCrQtNPAL4SgDfS8eCsaLMLVfJf7GIGM91gDAQIhAPWC0JM+6WxHEPPAU3JjnEBhJapOW9UhBlFZOQJMaSApAiEA0XSqpmAPN0kqaEj6XL0Ggcz6CuRomK/8QYQEseyhGNsCIESGQpkWkig6nayrHZ9r1gzSEKU8Qb12/kBuWs8dbKohAiAQNCRXhqrmrgRX2P11WzI7rG3TleP5m/O55cqvMQ0tbQIgN6LNkNAL1hzPSad/b9UTqJ9kKnmHIDECa6bdf+jm3Z0=');
+            $rsa = $business->decryptRsa($datas['content'], 'MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAyN+vNyaJwFOYTuPxAM8R8KI1Mzs7lUKw4VR1mCpsRRkSXmReMzfFhH/oPuNuU8K1hwrPvZVdfDZk4tQ9PrtbEwIDAQABAkEAt8FoV9s5SGcwfXqnjUXf83FvmV4mM3S+umK48GpegRW+NHYysCrQtNPAL4SgDfS8eCsaLMLVfJf7GIGM91gDAQIhAPWC0JM+6WxHEPPAU3JjnEBhJapOW9UhBlFZOQJMaSApAiEA0XSqpmAPN0kqaEj6XL0Ggcz6CuRomK/8QYQEseyhGNsCIESGQpkWkig6nayrHZ9r1gzSEKU8Qb12/kBuWs8dbKohAiAQNCRXhqrmrgRX2P11WzI7rG3TleP5m/O55cqvMQ0tbQIgN6LNkNAL1hzPSad/b9UTqJ9kKnmHIDECa6bdf+jm3Z0=');
         } catch (\Exception $e) {
             //这里需要加控制，
             $return['code'] = "101";
@@ -2480,11 +2510,6 @@ class GetData extends Finance
     }
 
 
-
-
-
-
-
     /**
      * 逸拓客
      * @return void
@@ -2500,22 +2525,18 @@ class GetData extends Finance
 //        die;
 
 //        try {
-            $lib = new GetDataLib();
-            if ($datas['dataList'][0]['transFee']>0){
-                $wait_data = $lib->dataExotor($datas['dataList'][0]);
-                $res = $this->uploadflashdata($wait_data);
-                return "success";
-            }
+        $lib = new GetDataLib();
+        if ($datas['dataList'][0]['transFee'] > 0) {
+            $wait_data = $lib->dataExotor($datas['dataList'][0]);
+            $res = $this->uploadflashdata($wait_data);
+            return "success";
+        }
 
 //        } catch (\Exception $e) {
 //            return "false";
 //        }
 
     }
-
-
-
-
 
 
     /**
