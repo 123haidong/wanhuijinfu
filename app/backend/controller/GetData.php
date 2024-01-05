@@ -603,7 +603,7 @@ class GetData extends Finance
 
         //这里处理用户逻辑
         try {
-            $brush['merchantid'] = $data['userId'];
+            $brush['customer_no'] = $data['userId'];
             Db::name('pos')->where('pos_sn', $data['tusn'])->update($brush);
             $result = "success";
         } catch (\Exception $e) {
