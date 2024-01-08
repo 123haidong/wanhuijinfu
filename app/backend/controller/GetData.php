@@ -2429,8 +2429,14 @@ class GetData extends Finance
                 return json($result);
             }
             $result['data']['flowCard']['modeType'] = "B";
-            $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
-            $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'] * 100;
+            if (array_key_exists($pos['traffic_code'],$pos)){
+                $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
+                $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'] * 100;
+            }else{
+                $result['data']['flowCard']['modeDays'] = $array_traffic["Y00"]['day'];
+                $result['data']['flowCard']['modeAmount'] = $array_traffic["Y00"]['money'] * 100;
+            }
+
         } else {
             $result['returnCode'] = 01;
             $result['returnDesc'] = '未查询到此SN相关数据~~~';
