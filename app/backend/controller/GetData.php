@@ -1750,6 +1750,8 @@ class GetData extends Finance
                 $result['message'] = "OK";
 
             } else {
+                $pos = Db::name('pos')->where(['pos_sn' => $datas['posSn']])->field('merchants_name')->find();
+                $datas['customerNo'] = $pos['merchants_name'];
                 try {
                     //这里处理用户逻辑
                     $lib = new GetDataLib();
