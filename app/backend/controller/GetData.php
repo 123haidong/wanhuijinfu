@@ -553,9 +553,9 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
-
+        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
         try {
-            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "success";
@@ -592,9 +592,9 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
-
+        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
         try {
-            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "success";
@@ -692,8 +692,9 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
+        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
         try {
-            $rsa = $business->des3DecryptOpen($datas['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "success";

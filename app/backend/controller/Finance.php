@@ -455,14 +455,14 @@ class Finance extends BaseController
             $apply['amount'] = $data['traffic_code'];
 
             $apply['orderNum'] = $business->make_businessnumber(15);
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), $agent['decryption_key']);
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
             $url = "mpos-trx/sim/addOrUpdateSimFeeCharge.action";
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
-            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
             $res = json_decode($result, true);
             $res['orderNum'] = $apply['orderNum'];
         } catch (\Exception $e) {
@@ -500,14 +500,14 @@ class Finance extends BaseController
             $send['posFee'][0]['singleFee'] = $data['singleFee'];
 
 //        $send_json['orderNum'] = $business->make_businessnumber(15);
-            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send), '7xt3s72FVwUN326jF51t1fxK');
+            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send),$agent['decryption_key']);
             $apply_sing = $dataBusiness->rsaSign($send_json['data']);
             $send_json['sign'] = $apply_sing;
             $send_json = json_encode($send_json);
             $url = "mpos-trx/product/feeConfig.action";
             $result = $business->curl_post($this->open_url . $url, $send_json);
             $result_array = json_decode($result, true);
-            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
             $res = json_decode($result, true);
             if ($res['retCode'] == 0) {
                 Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate' => $data['radioFee'] / 100]);
@@ -542,7 +542,7 @@ class Finance extends BaseController
             $apply['tusn'] = $data['pos_sn'];
 
             $apply['orderNum'] = $business->make_businessnumber(15);
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), $agent['decryption_key']);
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
@@ -550,7 +550,7 @@ class Finance extends BaseController
 //            var_dump($send);
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
-            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
             $res = json_decode($result, true);
 //            var_dump($res);
 //            die;
@@ -587,14 +587,14 @@ class Finance extends BaseController
             $apply['tusn'] = $data['pos_sn'];
             $apply['deposit'] = $data['deposit'] * 100;
             $apply['orderNum'] = $business->make_businessnumber(15);
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), '7xt3s72FVwUN326jF51t1fxK');
+            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), $agent['decryption_key']);
             $apply_sing = $dataBusiness->rsaSign($send['data']);
             $send['sign'] = $apply_sing;
             $send = json_encode($send);
             $url = "mpos-trx/pos/member/changeDeposit.action";
             $result = $business->curl_post($this->open_url . $url, $send);
             $result_array = json_decode($result, true);
-            $result = $dataBusiness->des3DecryptOpen($result_array['data'], '7xt3s72FVwUN326jF51t1fxK');
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
             $res = json_decode($result, true);
             if ($res['retCode'] == '0000') {
                 Db::name('pos')->whereIn('id',$data['pos_id'])->update(['act_code' => $data['deposit']]);
