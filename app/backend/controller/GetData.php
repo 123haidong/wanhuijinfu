@@ -2322,6 +2322,8 @@ class GetData extends Finance
         Log::record($data);
         try {
             $lib = new GetDataLib();
+            $pos = Db::name('pos')->where(['pos_sn' => $data['sn']])->field('merchants_name')->find();
+            $data['customerNo'] = $pos['merchants_name'];
             $wait_data = $lib->dataSeaPos($data);
             $res = $this->uploadflashdata($wait_data);
 //
