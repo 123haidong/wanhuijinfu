@@ -1838,6 +1838,8 @@ class GetData extends Finance
             $result['code'] = 200;
             $result['msg'] = "成功";
         } else {
+            $pos = Db::name('pos')->where(['pos_sn' => $data['sn']])->field('merchants_name')->find();
+            $data['customerNo'] = $pos['merchants_name'];
             try {
                 //这里处理用户逻辑
                 $lib = new GetDataLib();
@@ -2307,7 +2309,7 @@ class GetData extends Finance
 
 
     /**
-     * 金小宝plus
+     * 金小宝plus (目前没有用到)
      * @return string
      */
     public function getJinPlus()
