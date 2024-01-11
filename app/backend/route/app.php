@@ -286,10 +286,10 @@ Route::post('getCardFriendData', 'backend/GetData/getCardFriendData');
  */
 Route::post('getChanlac', 'backend/GetData/getChanlac');
 
-/**
- * 快汇宝
- */
-Route::post('getHuibao', 'backend/GetData/getHuibao');
+///**
+// * 快汇宝
+// */
+//Route::post('getHuibao', 'backend/GetData/getHuibao');
 
 /**
  * 电银付
@@ -325,6 +325,11 @@ Route::post('getExotorData', 'backend/GetData/getExotorData');
  * 拉卡拉逸拓客
  */
 Route::post('getLacaraSilverData', 'backend/GetData/getLacaraSilverData');
+
+/**
+ * 拉卡拉逸拓客
+ */
+Route::post('getXinCheckstand', 'backend/GetData/getXinCheckstand');
 
 
 

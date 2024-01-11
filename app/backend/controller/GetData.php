@@ -801,27 +801,32 @@ class GetData extends Finance
 
 
 
-//    /**
-//     * 快汇宝
-//     * @return void
-//     */
-//    public function getHuibao()
-//    {
-//        $datas = file_get_contents('php://input');
-//        Log::record("getHuibao");
-//        Log::record($datas);
-//        $data = json_decode($datas, true);
-//        //这里处理用户逻辑
-//        try {
-//            $lib = new GetDataLib();
-//            $datas = $lib->Huibao($data);
-//            $res = $this->uploadflashdata($datas);
-//            $result = "success";
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-//            $result = "success";
-//        }
-//    }
+    /**
+     * 鑫鑫收银台
+     * @return void
+     */
+    public function getXinCheckstand()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getXinCheckstand");
+        Log::record($datas);
+        $data = json_decode($datas, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            if ($data['state'] == 2){
+                $datas = $lib->XinCheckstand($data);
+                $res = $this->uploadflashdata($datas);
+            }
+            $result['code'] = "200";
+            $result['message'] = "success";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result['code'] = "200";
+            $result['message'] = "success";
+        }
+        return json($result);
+    }
 
 
     /**

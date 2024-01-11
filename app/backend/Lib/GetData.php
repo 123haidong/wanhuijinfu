@@ -509,21 +509,36 @@ class GetData
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
-    public function Huibao($data)
+    public function XinCheckstand($data)
     {
+
         $brush = [];
         //Epay 数据转为乐刷数据
-        $brush['order_id'] = $data['orderid'];
-        $brush['rrn'] = $data['orderid'];
-        $brush['merchantid'] = $data['merchid'];
+        $brush['order_id'] = $data['payOrderId'];
+        $brush['rrn'] = $data['payOrderId'];
+        $brush['merchantid'] = $data['mchNo'];
         $brush['tran_time'] = $data['createtime'];
-        $brush['amount'] = $data['Amount'];
-        $brush['service_charge_fee'] = round((float)$data['Amount'] * $data['quick_ratefee'], 2);
-        $brush['fee_type'] = "QK";
+        $brush['amount'] = $data['amount']/100;
+        $brush['service_charge_fee'] = $data['mchFeeAmount'];
+        if ($data['wayCode'] == "QUICK_PAY"){
+            $brush['fee_type'] = "B";
+        }elseif ($data['wayCode'] == "ZJYSF_FQ" || $data['wayCode'] == "ZJYSF_FQ2"){
+            return false;
+        }elseif ($data['wayCode'] == "WX_JSAPI" || $data['wayCode'] == "ALI_JSAPI"){
+            $brush['fee_type'] = "Q";
+        }elseif ($data['wayCode'] == "UNION_JSAPI"){
+            if ($brush['amount']<=1000){
+                $brush['fee_type'] = "Q";
+            }else{
+                $brush['fee_type'] = "B";
+            }
+        }
+        $brush['withhold_price'] = 0;
+        $datas['single_poundage'] = 0;
         $brush['card_type'] = 1;
         $brush['status'] = "success";;
-        $brush['pos_sn'] = $data['cardno'];
-        $brush['merchant_name'] = $data['merchname'];
+        $brush['pos_sn'] = $data['snCode'];
+        $brush['merchant_name'] = "未知商户";
         $brush['sys_resp_code'] = "success";
         $brush['single_poundage'] = 0;
         $brush['category'] = 1;
