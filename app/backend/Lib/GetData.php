@@ -1720,7 +1720,7 @@ class GetData
         $datas['rrn'] = $data['orderId'];
 
         $datas['pos_sn'] = $data['terminalSn'];
-        $datas['merchant_name'] = " ";
+        $datas['merchant_name'] = $data['customerNo'];
         $datas['merchantid'] = $data['merchantCode'];
         if ($data['serviceType'] == 1) {
             $datas['category'] = 2;
