@@ -517,7 +517,7 @@ class GetData
         $brush['order_id'] = $data['payOrderId'];
         $brush['rrn'] = $data['payOrderId'];
         $brush['merchantid'] = $data['mchNo'];
-        $brush['tran_time'] = $data['createtime'];
+        $brush['tran_time'] = date('Y-m-d H:i:s',$data['successTime']/1000);
         $brush['amount'] = $data['amount']/100;
         $brush['service_charge_fee'] = $data['mchFeeAmount'];
         if ($data['wayCode'] == "QUICK_PAY"){
@@ -534,9 +534,9 @@ class GetData
             }
         }
         $brush['withhold_price'] = 0;
-        $datas['single_poundage'] = 0;
         $brush['card_type'] = 1;
-        $brush['status'] = "success";;
+        $brush['status'] = "success";
+
         $brush['pos_sn'] = $data['snCode'];
         $brush['merchant_name'] = "未知商户";
         $brush['sys_resp_code'] = "success";
@@ -544,6 +544,7 @@ class GetData
         $brush['category'] = 1;
         $brush['traceno'] = "";
         $datas[0] = $brush;
+
         return $datas;
     }
 
