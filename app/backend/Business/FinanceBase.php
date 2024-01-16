@@ -372,8 +372,8 @@ class FinanceBase
     public function operation_split($id, $income, $month, $unique, $type_card, $pos)
     {
 //        //启动事务
-//        Db::startTrans();
-//        try {
+        Db::startTrans();
+        try {
             //三个操作 1.更新用户金额，2.插入账单，3.当月金额累加到个人收益表,
             $re['t1'] = Db::name("partner")->where("id", $id)->Inc('traffic', $income)->update();
             //插入月账单
@@ -381,23 +381,23 @@ class FinanceBase
             //操作机构总分润金额
 //            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
 //            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
-            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
+//            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
 
-            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+//            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
             // 任意一个表写入失败都会抛出异常：
-//            if (in_array(0, $re)) {
-//                Db::rollback();
-//                return false;
-//            } else {
-//                // 提交事务
-//                Db::commit();
-////                return true;
-//            }
-//        } catch (\Exception $e) {
-//            // 回滚事务
-//            Db::rollback();
-//            return false;
-//        }
+            if (in_array(0, $re)) {
+                Db::rollback();
+                return false;
+            } else {
+                // 提交事务
+                Db::commit();
+//                return true;
+            }
+        } catch (\Exception $e) {
+            // 回滚事务
+            Db::rollback();
+            return false;
+        }
     }
 
     /**

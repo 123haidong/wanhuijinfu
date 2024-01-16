@@ -913,7 +913,7 @@ class Finance extends FinanceBase
             $this->operating_table($month);
 
             //根据pos机的SN查询用户的id
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('id,pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
             $uniqueness = date("Ymdhis", strtotime($data['tran_time']));
             $unique = substr($uniqueness, -8) . $data['order_id'];
 
@@ -999,6 +999,7 @@ class Finance extends FinanceBase
                 $hierarchy = array_values($hierarchy);
 
                 if (floatval($traffic_cash) > 0.01) {
+                    Db::name("pos")->where("id", $pos['id'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
                     //根据用户的等级得到层级和层级分润参数
                     if ($this->operation_split($id_fenrun, $traffic_cash, $month, $unique, 1, $pos) === false) {
                         return false;
