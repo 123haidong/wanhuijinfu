@@ -540,7 +540,7 @@ class GetData
         $brush['pos_sn'] = $data['snCode'];
         $brush['merchant_name'] = "未知商户";
         $brush['sys_resp_code'] = "success";
-        $brush['single_poundage'] = 0;
+        $brush['single_poundage'] = $data['strategySnapshot']['fixedFeeAmt'];
         $brush['category'] = 1;
         $brush['traceno'] = "";
         $datas[0] = $brush;
