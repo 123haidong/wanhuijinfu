@@ -983,6 +983,7 @@ class Finance extends FinanceBase
                     if (!$active) {
                         continue;
                     }
+
                     if ($pos['traffic_state_id'] == 2){
                         $active['traffic_cash'] = $active['traffic_cash_two'];
                     }
