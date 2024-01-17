@@ -2,7 +2,7 @@
 
 namespace app\backend\controller;
 
-use app\backend\business\HeLiBao;
+use app\backend\Business\HeLiBao;
 use app\BaseController;
 use think\facade\Db;
 use think\facade\Log;
