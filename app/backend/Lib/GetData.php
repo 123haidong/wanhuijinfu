@@ -2077,7 +2077,7 @@ class GetData
     {
 
         $datas = [];
-        $datas['tran_time'] = $data['tradeDate'] . $data['tradeTime'];
+        $datas['tran_time'] = $data['tradeDate'] ." ". $data['tradeTime'];
         $datas['amount'] = $data['amount']/100;
         $datas['service_charge_fee'] = $data['amount']/100*$data['merRate'];
         $datas['settleAmount'] = $data['amount'] - $datas['service_charge_fee'];
