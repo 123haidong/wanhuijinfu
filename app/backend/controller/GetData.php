@@ -2,6 +2,7 @@
 
 namespace app\backend\controller;
 
+use app\backend\business\HeLiBao;
 use app\BaseController;
 use think\facade\Db;
 use think\facade\Log;
@@ -2214,24 +2215,9 @@ class GetData extends Finance
         Log::record($data);
 
         $datas = json_decode($data, true);
-        $business = new GetDataBusiness();
-        $key = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxp3sPnhCQ5Ru1q6DW9SKwAKUHGNwQq+vyWTkz0yrvGa+WEjpUkr/vfdnVXWL2mAlVK+D08h04KMWKsXZcqL6wIgCnM8yXATJ7vZygYS9yzCtmifsH4auIUP+4yaqDmRuBTCh20G4IEnpk88MuM1g3qgEUhMGhvQFiMGfspZIo8ZBExjTHfKQkP/hJw2fL1QHQmBt/h5CkIreSGixlBERfpBUjUc5WST+FQYJ4T5DzRwWr/F7O6MuOYiYBAlSvKivAWcmSwi5sD8GC3hgaLb78xtTTmVFy869RYSZk6XYztJsd6FSLdWbr84OyIFU419dVkrEbMRB3PcWF043BcvLjAgMBAAECggEAd/NXWfIlyU+IaB+cF8eoRiIJS0NzwyXxx86Kmv1nrc0wCyn/jH8RbUkSPcgyO8Hn+0QHPhwDspmE1+J+wo2FQzOSMVL+Pq8mQPqDuJ4mBWLpovBjOK0cvovCPiicIwLL2X9sitysjnK7hVI5ZQZx+BOnaw1AGE6fkoaQhO4+Q7nD+qVTxQ2mNKX36cSwaCvQ0sidksWU15rttPH65yn2yfcPmCUPZ+BACM6TGt2Cd4boyHt4Bb6OB1ibwI3EndcxPOKkNDYbQYxHGLoT6ydhq5PUsXUr/jr39ZXJP5V2M/B6I6SXjhCkHZHPhrW4qT0OfM8VkdqgqIpq1rQEA2A98QKBgQD2BmHGOywbIZrOQMDpQawsxDfWdGOZBn3o+yABTXDZ0uw4UzXi7A6JaYuYsxUe6KF5a4h5iuiBzEccfeS5IobcAn5NwlLuCLQCe2DYm9Rt6ji2gWT100fWQiFBo2LOZrmvMg7nGRvrjFJYYMIIAfBgxMZo9nXDbQObLB2Od0Rb5QKBgQC423HCP25hT0+keh7jOOXSLOSLAMcyPL277VSg2ewsum9Ca01RMkCurH2Bw+3IS2k6eWDzmDhoLY7sEd18745ooSyrHCajKyOxw3VyGKij3cXaQVjO/Hw43HHIAbFLYMeDSZcb/009Of2ioY6fyddS3vuvOIEzrpTn5NTFW/P3JwKBgGBlE74lxRxESHFzsaIzFxDbOL2QEM4OWxsD+gBIpWTTXbab88sbjn6MmiOUVzwrDcmTNn/Yy0zAC0TAlvNq8cgWOgKhlvio9E7cpI96TvtaACqR/ErNI6JxerJLIBWa7joUtP4bOnNKIaF7F8snZ1WjA9JwbqfJeNY9rL77QA95AoGASjP0Rxf1M+SFQK2wpl8ZibNxjgai7xyIwN30oZi4f//aV1wBLj2wzyz4OFWwpjz3IXzFmSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/84IYvCICGP0m5ic8YsyVVPGmk1tZ9HfbnNlbZfMCgYEAqGbZF1RWQ3IAMV0hBgGO7jlC4VgXN4wUH+4smjE9MFKVkV0vbhwPg7Saak8eNryC2AK+D/rqFp43oO3OxdoK6ZDJ2/7PR56WzWEaC/GETSsNdvycEhgPTZCOuB9A5wZ8TVlRjQRW3dNddC3WAuig5C4y5d2B8XHHdPCYSqrxppA=";
-
-//        try {
-        $rsa = $business->decryptRsa($datas['reqData'], $key);
-        var_dump($rsa);
-        die;
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
-//            $return['code'] = "101";
-//            $return['msg'] = "解密失败";
-//            return json($return);
-//        }
-        var_dump($rsa);
-        die;
-//        $datas = json_decode($rsa, true);
-
-//
+        $business = new HeLiBao();
+        $rsa = $business->decrypt($datas['reqData']);
+        $datas = json_decode($rsa,true);
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataCollect($datas);
