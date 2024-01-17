@@ -267,21 +267,37 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
     public function decryptRsa(string $data, string $private_key) {
-        $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($private_key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
-        $data = base64_decode($data);
-        $private_data_array = str_split($data, 64);
-        $result_data = '';
-        foreach ($private_data_array as $private_data_piece) {
-            openssl_private_decrypt($private_data_piece, $decrypt_data, $private_key);
-            $result_data .= $decrypt_data;
+        //处理特殊符号 '-' => '+'、'_' => '/'
+        $data = strtr($data, '-_', '+/');
+        //base64解码
+        $eb64_cry = base64_decode($data);
+        //拼接成和pem文件一样的格式
+        $priKey = str_replace(PHP_EOL, '', $private_key);
+        $priKey = strtr($priKey, '-_', '+/');
+        $priKey = str_pad($priKey, ceil(strlen($priKey)/4) * 4, '=');
+        $chunk_size = ceil(strlen($priKey)/1024) * 128;
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($priKey, 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
+        //从证书中提取私钥
+        $private_key = openssl_pkey_get_private($privateKey);
+        if(!$private_key){
+            return false;
         }
-
-//        try {
-//            $post = \Json::decodeAsArray($result_data);
-//        } catch (\Exception $e) {
-//            return null;
-//        }
-        return $result_data;
+        //解密
+        $out = ""; //输出数据
+        while(strlen($eb64_cry) / $chunk_size > 0){
+            $_eb64_cry = substr($eb64_cry, 0, $chunk_size);
+            $return_de = openssl_private_decrypt($_eb64_cry, $decrypted, $private_key);
+            if(!$return_de){
+                return false;
+            }
+            $out .= $decrypted;
+            $eb64_cry = substr($eb64_cry, $chunk_size);
+        }
+        //释放资源
+        //openssl_free_key($private_key);
+        return $out;
     }
 
 
