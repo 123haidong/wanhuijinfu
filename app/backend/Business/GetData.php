@@ -301,6 +301,25 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
 
+    public function decryptRsaGlittering(string $data, string $private_key) {
+        $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($private_key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+        $data = base64_decode($data);
+        $private_data_array = str_split($data, 64);
+        $result_data = '';
+        foreach ($private_data_array as $private_data_piece) {
+            openssl_private_decrypt($private_data_piece, $decrypt_data, $private_key);
+            $result_data .= $decrypt_data;
+        }
+
+//        try {
+//            $post = \Json::decodeAsArray($result_data);
+//        } catch (\Exception $e) {
+//            return null;
+//        }
+        return $result_data;
+    }
+
+
     /**
      * 云POS获取签名
      * @param $data
