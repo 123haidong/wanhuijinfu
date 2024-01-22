@@ -73,7 +73,7 @@ class ContentCard extends Finance
             $data[$row]['affiliation'] = $_POST['affiliation'];
         }
         $data = array_values($data);
-        $res = Db::name("excel")->insertAll($data);
+        $res = Db::name("excel")->insertAll($data[0]);
         $rt = $this->uploadflashdata($data);
         if ($rt !== false) {
             return json(['code' => '000000', 'message' => '导入成功']);
