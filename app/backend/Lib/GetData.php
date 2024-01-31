@@ -1677,7 +1677,7 @@ class GetData
         $datas['merchant_name'] = " ";
         $datas['merchantid'] = $data['customerNo'];
         $datas['category'] = 1;
-        if ($data['terminalDataFlowFee'] >= 36) {
+        if ($data['terminalDataFlowFee']/100 >= 36) {
             $datas['category'] = 3;
         }
         $datas['sys_resp_code'] = "success";
