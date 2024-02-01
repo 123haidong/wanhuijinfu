@@ -388,7 +388,7 @@ class Finance extends BaseController
                 $hui->uploadflashdata($data);
             }
 
-            if ($pos['affiliation'] == 1100 || $pos['affiliation'] == 1161) {//走聚展业逻辑
+            if ($pos['affiliation'] == 1100 || $pos['affiliation'] == 1161 || $pos['affiliation'] == 1163) {//走聚展业逻辑
                 $data['merchant_name'] = $merchant_name;
                 $hui = new Cluster();
                 $hui->uploadflashdata($data);
