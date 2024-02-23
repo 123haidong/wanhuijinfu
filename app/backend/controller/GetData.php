@@ -605,8 +605,8 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $brush['customer_no'] = $data['userId'];
-            Db::name('pos')->where('pos_sn', $data['tusn'])->update($brush);
             $pos = Db::name('pos')->where('pos_sn', $data['tusn'])->find();
+            Db::name('pos')->where('id', $pos['id'])->update($brush);
             if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
                 $array_traffic = array(
                     "Y01" => ['day' => 10, 'money' => 36],
