@@ -316,7 +316,7 @@ class Finance extends BaseController
                         if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
                             $data['traffic_code'] = $traffic['withholding_cash'];
                             $data['merchantId'] = $pos['customer_no'];
-                            $data['date'] = date('Y-m-d H:i:s', strtotime('+10 day'));
+                            $data['date'] = date('Y-m-d H:i:s', strtotime('+1 hour'));
                             $result = $this->applyOpenShopPay($data);
                             $insert['rrn'] = $result['orderNum'];
                             if ($result['retCode'] == "0000") {

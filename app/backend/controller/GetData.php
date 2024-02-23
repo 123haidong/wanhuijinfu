@@ -554,7 +554,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
-        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
+        $key = Db::name('receive_key')->where('agent_id', $datas['agentNo'])->field('decryption_key')->find();
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
@@ -593,7 +593,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
-        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
+        $key = Db::name('receive_key')->where('agent_id', $datas['agentNo'])->field('decryption_key')->find();
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
@@ -606,6 +606,51 @@ class GetData extends Finance
         try {
             $brush['customer_no'] = $data['userId'];
             Db::name('pos')->where('pos_sn', $data['tusn'])->update($brush);
+            $pos = Db::name('pos')->where('pos_sn', $data['tusn'])->find();
+            if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
+                $array_traffic = array(
+                    "Y01" => ['day' => 10, 'money' => 36],
+                    "Y02" => ['day' => 10, 'money' => 48],
+                    "Y03" => ['day' => 10, 'money' => 60],
+                    "Y04" => ['day' => 1, 'money' => 60],
+                );
+                //扣费时间为当前时间 加设定时间
+                $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
+                $data['merchantId'] = $pos['customer_no'];
+                $data['date'] = date('Y-m-d H:i:s', strtotime('+' . $array_traffic[$pos['traffic_code']]['day'] . ' day'));
+                $result = $this->applyOpenShopPay($data);
+                $insert['rrn'] = $result['orderNum'];
+                if ($result['retCode'] == "0000") {
+                    $insert['withholding_cash'] = $data['traffic_code'];
+                    $insert['receive_type'] = 40;
+                    $insert['type'] = 1;
+                    $insert['error_msg'] = "申请成功";
+                    $insert['state_id'] = 1;
+                    Db::name('pos')->where(['id' => $pos['id']])->update(['traffic_code' => $data['traffic_code']]);
+                    Db::name('traffic_withholding_water')->insert($insert);
+                }
+            } else {
+                $traffic = Db::name('traffic_withholding_water')->where(['pos_sn' => $pos['pos_sn'], 'type' => 1])->where('withholding_cash', '>', 0)->field('withholding_cash,add_time')->order('id desc')->find();
+                if ($traffic) {
+                    if (time() - strtotime($traffic['add_time']) > 3600 * 24 * 270) {
+                        $data['traffic_code'] = $traffic['withholding_cash'];
+                        $data['merchantId'] = $pos['customer_no'];
+                        $data['date'] = date('Y-m-d H:i:s', strtotime('+1 hour'));
+                        $result = $this->applyOpenShopPay($data);
+                        $insert['rrn'] = $result['orderNum'];
+                        if ($result['retCode'] == "0000") {
+                            $insert['withholding_cash'] = $data['traffic_code'];
+                            $insert['receive_type'] = 40;
+                            $insert['type'] = 1;
+                            $insert['error_msg'] = "申请成功";
+                            $insert['state_id'] = 1;
+                            Db::name('pos')->where(['id' => $pos['id']])->update(['traffic_code' => $data['traffic_code'], 'update_time' => time()]);
+                            Db::name('traffic_withholding_water')->insert($insert);
+                        }
+                    }
+                }
+
+            }
             $result = "success";
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -693,7 +738,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $rsa = [];
         $datas = json_decode($datas, true);
-        $key = Db::name('receive_key')->where('agent_id',$datas['agentNo'])->field('decryption_key')->find();
+        $key = Db::name('receive_key')->where('agent_id', $datas['agentNo'])->field('decryption_key')->find();
         try {
             $rsa = $business->des3DecryptOpen($datas['data'], $key['decryption_key']);
         } catch (\Exception $e) {
@@ -801,7 +846,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 鑫鑫收银台
      * @return void
@@ -815,7 +859,7 @@ class GetData extends Finance
         //这里处理用户逻辑
         try {
             $lib = new GetDataLib();
-            if ($data['state'] == 2){
+            if ($data['state'] == 2) {
                 $datas = $lib->XinCheckstand($data);
                 $res = $this->uploadflashdata($datas);
             }
@@ -1845,7 +1889,7 @@ class GetData extends Finance
             $result['msg'] = "成功";
         } else {
             $pos = Db::name('pos')->where(['pos_sn' => $datas['terminalSn']])->field('merchants_name')->find();
-            if ($pos){
+            if ($pos) {
                 $datas['customerNo'] = $pos['merchants_name'];
             }
             try {
@@ -2217,7 +2261,7 @@ class GetData extends Finance
         $datas = json_decode($data, true);
         $business = new HeLiBao();
         $rsa = $business->decrypt($datas['reqData']);
-        $datas = json_decode($rsa,true);
+        $datas = json_decode($rsa, true);
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataCollect($datas);
@@ -2429,10 +2473,10 @@ class GetData extends Finance
                 return json($result);
             }
             $result['data']['flowCard']['modeType'] = "B";
-            if (array_key_exists($pos['traffic_code'],$pos)){
+            if (array_key_exists($pos['traffic_code'], $pos)) {
                 $result['data']['flowCard']['modeDays'] = $array_traffic[$pos['traffic_code']]['day'];
                 $result['data']['flowCard']['modeAmount'] = $array_traffic[$pos['traffic_code']]['money'] * 100;
-            }else{
+            } else {
                 $result['data']['flowCard']['modeDays'] = $array_traffic["Y00"]['day'];
                 $result['data']['flowCard']['modeAmount'] = $array_traffic["Y00"]['money'] * 100;
             }
