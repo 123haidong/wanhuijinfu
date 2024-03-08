@@ -118,7 +118,7 @@ class Xiaohui
             $data['prime_integral'] = $merchants['integral'];
             $settlement_ratio = $this->get_settlement_ratio($cost, $data);
             $data['is_vip'] = $merchants['is_vip'];
-            if (date('Ymd',strtotime($merchants['expires_time'])) >= date('Ymd') && $merchants['vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
+            if (date('Ymd',strtotime($merchants['expires_time'])) >= date('Ymd') && $merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
                 $company_level = Db::connect('xiaohui')->table('sh_company_level')->where(['company_id' => $pos['company_id'], 'level_id' => $merchants['level']])->field('red_proportion')->find();
                 if (!$company_level) {
                     $company_level['red_proportion'] = 0;
