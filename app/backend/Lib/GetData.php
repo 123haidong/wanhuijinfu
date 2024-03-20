@@ -1956,9 +1956,8 @@ class GetData
         $datas['traceno'] = "";
         $datas['category'] = 1;
         if ($data['stl'] == 1) {
-            $data['category'] = 2;
+            $datas['category'] = 2;//服务费代扣交易
         }
-
         $data_wait[0] = $datas;
         return $data_wait;
 
