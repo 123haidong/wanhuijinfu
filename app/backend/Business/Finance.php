@@ -942,6 +942,7 @@ class Finance extends FinanceBase
                 $apply['rrn'] = $unique;
                 Db::name('traffic_withholding_water')->insert($apply);
             }
+            Db::name("pos")->where("id", $pos['id'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
 
             if (($role['role_id'] == 5 || $role['role_id'] == 8) && $pos['traffic_state_id'] == 1) {
 
@@ -999,7 +1000,7 @@ class Finance extends FinanceBase
                 $hierarchy = array_values($hierarchy);
 
                 if (floatval($traffic_cash) > 0.01) {
-                    Db::name("pos")->where("id", $pos['id'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
+
                     //根据用户的等级得到层级和层级分润参数
                     if ($this->operation_split($id_fenrun, $traffic_cash, $month, $unique, 1, $pos) === false) {
                         return false;
