@@ -727,9 +727,9 @@ class Finance extends FinanceBase
         }
 
 
-        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0];
-        if (floatval($their_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
-            $switch = ['switch_fenrun' => $settlement['switch_fenrun'], 'optimize_share_price' => $settlement['optimize_share_price']];
+        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0, 'switch_fenrun_type' => $settlement['switch_fenrun_type']];
+        if ($time_difference > 30 && $pos['act_time'] > 0) {//查询出用户的分润金额大于0.3
+            $switch = ['switch_fenrun' => $settlement['switch_fenrun'], 'optimize_share_price' => $settlement['optimize_share_price'], 'switch_fenrun_type' => $settlement['switch_fenrun_type']];
 //            //查看数据是否需要优化
 //            $switch = $this->optimizing($id_fenrun,$pos['receive_type']);
         }
@@ -774,9 +774,9 @@ class Finance extends FinanceBase
                 if ($superior_earnings > 0 && $superior_earnings) {
                     if (floatval($superior_earnings) > 0.01 && floatval($superior_earnings) < 100) {
                         //查看数据是否需要优化
-                        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0];
-                        if (floatval($superior_earnings) > 0.3 && $time_difference > 30 && $pos['act_time'] > 0) {
-                            $switch = ['switch_fenrun' => $superior_settlement['switch_fenrun'], 'optimize_share_price' => $superior_settlement['optimize_share_price']];
+                        $switch = ['switch_fenrun' => 2, 'optimize_share_price' => 0, 'switch_fenrun_type' => $superior_settlement['switch_fenrun_type']];
+                        if ($time_difference > 30 && $pos['act_time'] > 0) {
+                            $switch = ['switch_fenrun' => $superior_settlement['switch_fenrun'], 'optimize_share_price' => $superior_settlement['optimize_share_price'], 'switch_fenrun_type' => $superior_settlement['switch_fenrun_type']];
                         }
                         $this->operation_amount($value, $superior_earnings, $pos, $data, $switch); //操作用户上级金额
                     }

@@ -226,7 +226,6 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
 
-
     /**
      * RSA 私钥解密(密钥)
      * @param $str
@@ -257,7 +256,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
      * @param string $encrypted
      * @return null
      */
-    public  function privDecrypt($encrypted = '')
+    public function privDecrypt($encrypted = '')
     {
 
         if (!is_string($encrypted)) {
@@ -266,7 +265,8 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return (openssl_private_decrypt(base64_decode($encrypted), $decrypted, $this->collect_key)) ? $decrypted : null;
     }
 
-    public function decryptRsa(string $data, string $private_key) {
+    public function decryptRsa(string $data, string $private_key)
+    {
         //处理特殊符号 '-' => '+'、'_' => '/'
         $data = strtr($data, '-_', '+/');
         //base64解码
@@ -274,22 +274,22 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         //拼接成和pem文件一样的格式
         $priKey = str_replace(PHP_EOL, '', $private_key);
         $priKey = strtr($priKey, '-_', '+/');
-        $priKey = str_pad($priKey, ceil(strlen($priKey)/4) * 4, '=');
-        $chunk_size = ceil(strlen($priKey)/1024) * 128;
+        $priKey = str_pad($priKey, ceil(strlen($priKey) / 4) * 4, '=');
+        $chunk_size = ceil(strlen($priKey) / 1024) * 128;
         $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
             wordwrap($priKey, 64, "\n", true) .
             "\n-----END RSA PRIVATE KEY-----";
         //从证书中提取私钥
         $private_key = openssl_pkey_get_private($privateKey);
-        if(!$private_key){
+        if (!$private_key) {
             return false;
         }
         //解密
         $out = ""; //输出数据
-        while(strlen($eb64_cry) / $chunk_size > 0){
+        while (strlen($eb64_cry) / $chunk_size > 0) {
             $_eb64_cry = substr($eb64_cry, 0, $chunk_size);
             $return_de = openssl_private_decrypt($_eb64_cry, $decrypted, $private_key);
-            if(!$return_de){
+            if (!$return_de) {
                 return false;
             }
             $out .= $decrypted;
@@ -301,7 +301,8 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
 
-    public function decryptRsaGlittering(string $data, string $private_key) {
+    public function decryptRsaGlittering(string $data, string $private_key)
+    {
         $private_key = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($private_key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
         $data = base64_decode($data);
         $private_data_array = str_split($data, 64);
@@ -585,6 +586,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
 
 
     private $jin_publicKey = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCDE8NmlHcvck88n2J7Fro3uRrDyd8BFieRC1rRmcGfQjgYGQtBsWbwKstm7szQsMhDeX5Wt7QnJiFADlRGMFPz3WjKfbiip2Wne1Kh+pnDDuppoS8geDDKxXgQi15asej5ke0CLX9LeQ1j64N313gB/712jNRdOT2sB31gC/P2PwIDAQAB";
+
     /**
      * 平台公钥加密
      * @param $content
@@ -630,7 +632,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     {
         if ($hexInput) {
             $sStr = hex2bin($sStr);
-        }else {
+        } else {
             $sStr = base64_decode($sStr);
         }
 
@@ -716,18 +718,18 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
 //        return base64_encode($signature);
 //    }
 
-    function rsaSign($data) {
+    function rsaSign($data)
+    {
         $priKey = "-----BEGIN RSA PRIVATE KEY-----\n" .
             wordwrap($this->private_open_key, 64, "\n", true) .
             "\n-----END RSA PRIVATE KEY-----";
         $res = openssl_get_privatekey($priKey);
-        openssl_sign($data, $sign,$res,OPENSSL_ALGO_MD5);
+        openssl_sign($data, $sign, $res, OPENSSL_ALGO_MD5);
         openssl_free_key($res);
         //base64编码
         $sign = base64_encode($sign);
         return $sign;
     }
-
 
 
     /**
@@ -790,13 +792,12 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
 
-
     /**
      * @function 公钥解密
      * @param $data
      * @return string|null
      */
-    public function pubDecrypt($crypted,$config)
+    public function pubDecrypt($crypted, $config)
     {
         if (!is_string($crypted)) {
             return null;
@@ -814,18 +815,16 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
     /**
-
      *字符串转十六进制函数
-
-     *@pream string $str='abc';
-
+     * @pream string $str='abc';
      */
 
-    public function strToHex($str) {
+    public function strToHex($str)
+    {
 
         $hex = "";
 
-        for ($i = 0;$i < strlen($str);$i++) $hex.= dechex(ord($str[$i]));
+        for ($i = 0; $i < strlen($str); $i++) $hex .= dechex(ord($str[$i]));
 
         $hex = strtoupper($hex);
 
@@ -848,15 +847,14 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
             "\n-----END RSA PRIVATE KEY-----";
 
         $content = base64_decode($content);
-        $decrypt='';
-        foreach (str_split($content,256) as $item){
-            $temp='';
-            openssl_private_decrypt($item,$temp,$privateKey);
-            $decrypt.=$temp;
+        $decrypt = '';
+        foreach (str_split($content, 256) as $item) {
+            $temp = '';
+            openssl_private_decrypt($item, $temp, $privateKey);
+            $decrypt .= $temp;
         }
         return $decrypt;
     }
-
 
 
     /**
@@ -884,9 +882,11 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
      */
     private function getPublicKey($config)
     {
+
         $public_key = "-----BEGIN PUBLIC KEY-----\n" .
-            wordwrap($this->$config['public_key'], 64, "\n", true) .
+            wordwrap($config['public_key'], 64, "\n", true) .
             "\n-----END PUBLIC KEY-----";
+
 
         $pub_key = openssl_pkey_get_public($public_key);
         if (!$pub_key) throw new Exception("无效公钥！");
@@ -910,7 +910,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
      * @param $key
      * @return string
      */
-    public function des3EncryptDynamicKey($param,$key)
+    public function des3EncryptDynamicKey($param, $key)
     {
         return @base64_encode(openssl_encrypt($param, 'DES-EDE3', $key, OPENSSL_RAW_DATA));
     }
@@ -931,7 +931,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
      * @param $param
      * @return string
      */
-    public function des3DecryptOpen($param,$key)
+    public function des3DecryptOpen($param, $key)
     {
         return @openssl_decrypt(base64_decode($param), 'DES-EDE3', $key, OPENSSL_RAW_DATA);
     }

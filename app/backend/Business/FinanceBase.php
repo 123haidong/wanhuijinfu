@@ -890,7 +890,14 @@ class FinanceBase
     {
         $incomes = $their_earnings;
         if ($switch['switch_fenrun'] == 1) {//需要优化，
-            $incomes = $their_earnings - $switch['optimize_share_price'];
+            if ($switch['switch_fenrun_type'] == 1){
+                if (floatval($their_earnings) >= 0.3){
+                    $incomes = $their_earnings - $switch['optimize_share_price'];
+                }
+            }elseif ($switch['switch_fenrun_type'] == 2){
+                $incomes = $their_earnings * (1-$switch['optimize_share_price']);
+            }
+
         }
         $month = date("Ym", time());
         $date = date('Ymd');

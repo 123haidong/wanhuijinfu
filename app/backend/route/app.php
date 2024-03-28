@@ -331,6 +331,14 @@ Route::post('getLacaraSilverData', 'backend/GetData/getLacaraSilverData');
  */
 Route::post('getXinCheckstand', 'backend/GetData/getXinCheckstand');
 
+/**
+ * 付临门
+ */
+Route::post('fuLinmen', 'backend/GetData/fuLinmen');
+
+
+
+
 
 
 
