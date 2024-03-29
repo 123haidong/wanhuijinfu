@@ -2379,10 +2379,10 @@ class GetData extends Finance
     }
 
 
+private $cbc_iv="1234567-";
 
     /**
-     * 付临门
-     * @return string
+     * @return string[]|\think\response\Json
      */
     public function fuLinmen()
     {
@@ -2390,24 +2390,10 @@ class GetData extends Finance
         Log::record('fuLinmen');
         $data = file_get_contents('php://input');
         Log::record($data);
-        //       $data = 'c6MZwRxhbe9ivszCTPpRMPtfbw8pvwMzsuRnlfofO0usRtSRgWZ007yCOZpwMYSPbnVNqLKUJ9U2fUuldjcXxMgGtTTB6fMhWpK4U1EixwRU1Eu0wtGpy8tY4ZodFfkDKoyTbC/dV5fKtxVNapWLAq8qpbIQSLQLyTPlbdKCeVquGMhxH1yUcs3ajUf/GZAO72hmS6uT+YFn74Z4BnluOlsYyFtXI4JNMHPxaOkWh6fwqQLYWppMQPZ5IEpqWiowCQQr1DjHxqX1cQyeFBbK1k2+FqswVnDhvUtqjS2cClCI7F8p29fqmN7nNEHcc+N9jQ1Jpuq/pC1iyNHmtEcDoalOVo3+nvW+3t+lkqSA5UkWcnbAcOanvHpG+cyUXYQnyFEvgsDmyB1L1xpgSB438PfZk0L5hwnB26IrCfSZGCbNarDpyS3c154rHTu9BLhN8VBNTWLHyGoZZCmux/YcBhs20TiMbqqC4JeOTpXWLfso6YoCe084YDYar7E4JTc6V6+dH7pDMU6oBJpp3nbPhhoXenGqvufO4Ysa4AtliVMifx1gEzlpOQo4E/r/cKcSxiPOmQSPobpdl6viPQqJyNfjkP+BweVa2FGTetQwg1GmDS5NCa5TQUdboUYN5+O7tuKKnwhanmZYAKWU4umyheI0Qi4B1XB2gWVa2cG/SG0j+PRHnLipbmjbKIavyJdgBy9TYKo4YzWgOhkg6jktKL09xrhd3V3xU5NCSjhm+aTuPHngWysBFKi7ga6/IqzVRpKtErd14nXuUrcPa+c+oW5esRMUGTguDFYw8wRA0RLvJ8m1+7nVOWpkCvDxWPOpZs4ntxh8x9MprnXcbkyMkV4Uzjp7/DewajhUgJ9mMAE6dngvC/KLJqv7GR46ADhHVfbq25FHmRkW4Byhqyk0LuNit9fbtoXjOGFKtLByT8g44GcprUmbybRaqmeTuOtYx14bS79qZbmvWTcK0UMaqfn2UObX3eGAohgDzk+3jMhl0Ih71IO4y3IpI/E4CiOzUDc4bbdMmJnUz/G4B3GfhvoABkWagmzwTCIryqbpwZYcqzOwS4/oQFjhsGo7WILKRqSet4DdPSFWOdRMXRbvYaM5aaUA5FJU5ECHORiuUrmNYB2/B30HWYyiJp5oJ2Xsxv0tk1ZbLCaswQMkOnQMOTeVxj9EkaG6fW/r5aN/GSfvgMX+VUE463/PsllkAHl/pBlAfMB2hGa7G97vIqXkfWJqSq+ONx6YbJ123sLd98NvIR01zrkYhuooKgFCQjN6UUV4hZWuQ7meoNpAP+tJRJtir6UK42Fd6sh9ApjLyFIxVo56Z/CmhVAOg6lAGFRcczwh2n+r79w6a84wrxgFAg==';
-        //获取header信息
-        $business = new GetDataBusiness();
-        $data = json_decode($data,true);
-        $key['public_key'] = "MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBALBfFNLZcLwLJ50qiUc3T1cGnkJNjJ9dYxA43RINVuHeCL8K5TczgR/QoCMROIfDvpJch1d+4E/pjk0bqeNyGjkCAwEAAQ==";
-        var_dump($data['one']);
-        die;
-        $data = $business->rsaDecrypt($data['one'], $key, 128);
-        var_dump($data);
-        die;
-        Log::record($data);
         try {
             $lib = new GetDataLib();
-            $pos = Db::name('pos')->where(['pos_sn' => $data['sn']])->field('merchants_name')->find();
-            $data['customerNo'] = $pos['merchants_name'];
-            $wait_data = $lib->dataSeaPos($data);
+            $wait_data = $lib->fuLinmen($data);
             $res = $this->uploadflashdata($wait_data);
-//
         } catch (\Exception $e) {
             return json("RESP_OK");
             // 这里需要加控制，

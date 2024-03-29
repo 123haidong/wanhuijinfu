@@ -856,6 +856,108 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return $decrypt;
     }
 
+    /**
+     * RSA公钥解密
+     * @param $content
+     * @param $publicKey
+     * @return string
+     */
+
+    public function rsa_decode($public_key, $encryptData)
+    {
+        $pem = chunk_split($public_key, 64, "\n");//转换为pem格式的公钥
+        $pem = "-----BEGIN PUBLIC KEY-----\n" . $pem . "-----END PUBLIC KEY-----\n";
+        $publicKey = openssl_pkey_get_public($pem);
+
+        if (!$publicKey) return true;
+
+        //解密以后的数据
+        $decryptData = '';
+        $encryptData = strtr($encryptData, '-_', '+/');
+        $encryptData = base64_decode($encryptData);
+
+        ///////////////////////////////用公钥解密////////////////////////
+        if (openssl_public_decrypt($encryptData, $decryptData, $publicKey, OPENSSL_PKCS1_PADDING)) {
+            return $decryptData;
+        } else {
+            return false;
+        }
+    }
+
+    private $shaKey = "w6xrgeg47ye9yjl4azlp0ut5lq7j7hd4";
+
+    /**
+     * dec CBC
+     * @param $encrypted
+     * @param $key
+     * @return false|string
+     */
+    public function des_cbc_decrypt($encrypted, $key)
+    {
+        $encrypted = strtr($encrypted, '-_', '+/');
+        $encrypted = base64_decode($encrypted);
+        $key       = str_pad($key, 24, '0');
+        $td        = @mcrypt_module_open(MCRYPT_3DES, '', MCRYPT_MODE_CBC, '');
+        if ($this->iv == '') {
+            $iv = @mcrypt_create_iv(mcrypt_enc_get_iv_size($td), MCRYPT_RAND);
+        } else {
+            $iv = $this->iv;
+        }
+        $ks = @mcrypt_enc_get_key_size($td);
+        @mcrypt_generic_init($td, $key, $iv);
+        $decrypted = @mdecrypt_generic($td, $encrypted);
+        @mcrypt_generic_deinit($td);
+        @mcrypt_module_close($td);
+        $y = $this->pkcs5_unpad($decrypted);
+        return $y;
+    }
+
+    /**
+     * sha1验证
+     * @return bool
+     */
+    public function rsa_verify($data)
+    {
+        $sign = sha1($data['one'] . $data['two'] . $this->shaKey);
+        if ($sign == $data['three']) {
+            return true;
+        }
+        return false;
+    }
+
+//    /**
+//     * @param $encrypted
+//     * @param $key
+//     * @return string
+//     */
+//    public function des_cbc_decrypt($encrypted, $key)
+//    {
+//
+//        $encrypted = base64_decode($encrypted);
+//        $v = pack('H*', "1234567890abcdef");
+//        $key = str_pad($key, 8, '0'); //3DES加密将8改为24
+//        $sign = @openssl_decrypt($encrypted, 'DES-CBC', $key, OPENSSL_RAW_DATA | OPENSSL_NO_PADDING, $v);
+//        $sign = $this->unPkcsPadding($sign);
+//        $sign = rtrim($sign);
+//        return $sign;
+//
+//    }
+
+    /**
+     * 去填充
+     *
+     * @param $str
+     * @return string
+     */
+    private function unPkcsPadding($str)
+    {
+        @$pad = ord($str[strlen($str) - 1]);
+        if ($pad > strlen($str)) {
+            return false;
+        }
+        return substr($str, 0, -1 * $pad);
+    }
+
 
     /**
      * RSA（私钥加密）

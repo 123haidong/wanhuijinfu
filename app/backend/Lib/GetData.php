@@ -1879,6 +1879,60 @@ class GetData
 
     }
 
+
+    /**
+     * 海科数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function fuLinmen($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['transDate'].$data['transTime']));
+        $datas['amount'] = $data['transAmt'];
+
+        $datas['service_charge_fee'] = $data['fee'];
+        $datas['settleAmount'] = $datas['amount'] - $data['fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['cardClass'] == "01") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['keyRsp'];
+        $datas['rrn'] = $data['keyRsp'];
+        $datas['pos_sn'] = $data['snNo'];
+        $datas['merchantid'] = isset($data['memNo']) ? $data['memNo'] : "";
+        $datas['merchant_name'] = isset($data['memName']) ? $data['memName'] : "";
+        if ($data['transType'] == '1011' || $data['transType'] == '1071') {
+            $datas['fee_type'] = "B";
+        } else{
+            $datas['fee_type'] = "Q";
+        }
+
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $datas['withhold_price'] = 0;
+        if (isset($data['stlmFee'])) {
+            if ($data['stlmFee'] > 0) {
+                $datas['withhold_price'] = $data['stlmFee']/100;
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['communicationFee'])) {
+            if ($data['communicationFee'] >0) {
+                $datas['withhold_price'] = $data['communicationFee']/100;
+                $datas['category'] = 3;
+            }
+        }
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
     /**
      * 开店宝（车）数据转换
      * @param $data
