@@ -986,7 +986,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     {
 
         $public_key = "-----BEGIN PUBLIC KEY-----\n" .
-            wordwrap($config['public_key'], 64, "\n", true) .
+            wordwrap($this->$config['public_key'], 64, "\n", true) .
             "\n-----END PUBLIC KEY-----";
 
 
