@@ -2389,19 +2389,20 @@ private $cbc_iv="1234567-";
         //获取三方的数据
         Log::record('fuLinmen');
         $data = file_get_contents('php://input');
+        $data =json_decode($data,true);
         Log::record($data);
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->fuLinmen($data);
             $res = $this->uploadflashdata($wait_data);
         } catch (\Exception $e) {
-            return json("RESP_OK");
+            return json(array('resultCode'=>'0003','resultContent'=>'失败'));
             // 这里需要加控制，
 //            return json('RESP_x');
         }
 
 
-        return json("RESP_OK");
+        return json(array('resultCode'=>'0000','resultContent'=>'成功'));
 
     }
 
