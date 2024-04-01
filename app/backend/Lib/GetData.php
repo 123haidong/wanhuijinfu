@@ -876,7 +876,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['localDate'] . " " . $data['localTime'];
         $datas['amount'] = $data['amount'] / 100;
-        $datas['service_charge_fee'] = ($data['tradeCharges'] - $data['tradeChargesFj']) / 100;
+        $datas['service_charge_fee'] = $data['tradeCharges'] / 100;
         if (!isset($data['cardType'])) {
             $datas['card_type'] = 1;
         } else {
