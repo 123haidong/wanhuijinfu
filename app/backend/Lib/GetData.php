@@ -1904,7 +1904,7 @@ class GetData
         $datas['pos_sn'] = $data['snNo'];
         $datas['merchantid'] = isset($data['memNo']) ? $data['memNo'] : "";
         $datas['merchant_name'] = isset($data['memName']) ? $data['memName'] : "";
-        if ($data['transType'] == '1011' || $data['transType'] == '1071') {
+        if ($data['transType'] == '1011' || $data['transType'] == '1171') {
             $datas['fee_type'] = "B";
         } else{
             $datas['fee_type'] = "Q";
