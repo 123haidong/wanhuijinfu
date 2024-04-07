@@ -1892,7 +1892,12 @@ class GetData
         $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['transDate'].$data['transTime']));
         $datas['amount'] = $data['transAmt'];
 
-        $datas['service_charge_fee'] = $data['fee'];
+        if (array_key_exists('fee',$data)){
+            $datas['service_charge_fee'] = $data['fee'];
+        }else{
+            $datas['service_charge_fee'] = $data['transAmt'] * 0.0053;
+        }
+
         $datas['settleAmount'] = $datas['amount'] - $data['fee'];
 
         $datas['card_type'] = 1;
