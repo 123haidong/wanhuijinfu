@@ -576,7 +576,7 @@ class Finance extends BaseController
         $data = input('post.');
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
-        $pos_id = json_decode($data, true);
+        $pos_id = json_decode($data['pos_id'], true);
         $arr_id = implode(',', $pos_id);
         $pos = Db::name('pos')->whereIn('id', $arr_id)->field('id,pos_sn')->select()->toArray();
         foreach ($pos as $key => $value) {
