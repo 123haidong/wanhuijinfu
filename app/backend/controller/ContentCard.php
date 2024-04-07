@@ -68,6 +68,7 @@ class ContentCard extends Finance
             $data[$row]['rrn'] = $data[$row]['order_id'] = trim($objPHPExcel->getActiveSheet()->getCell("I" . $row)->getValue());//订单号
             $data[$row]['tran_time'] = date("Y-m-d H:i:s", trim((trim($objPHPExcel->getActiveSheet()->getCell("J" . $row)->getValue()) - 25569) * 24 * 60 * 60 - 8 * 60 * 60));//交易时间
             $data[$row]['traceno'] = trim($objPHPExcel->getActiveSheet()->getCell("K" . $row)->getValue());//批次号
+            $data[$row]['withhold_price'] = trim($objPHPExcel->getActiveSheet()->getCell("L" . $row)->getValue());//代扣金额
             $data[$row]['sys_resp_code'] = 'success';//状态
             $data[$row]['add_time'] = date('Y-m-d H:i:s');//添加时间
             $data[$row]['affiliation'] = $_POST['affiliation'];
