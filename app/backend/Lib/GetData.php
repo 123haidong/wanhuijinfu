@@ -1895,7 +1895,7 @@ class GetData
         if (array_key_exists('fee',$data)){
             $datas['service_charge_fee'] = $data['fee'];
         }else{
-            $datas['service_charge_fee'] = $data['transAmt'] * 0.0053;
+            $datas['service_charge_fee'] = 0;
         }
 
         $datas['settleAmount'] = $datas['amount'] - $data['fee'];
