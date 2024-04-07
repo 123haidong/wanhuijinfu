@@ -579,10 +579,14 @@ class Finance extends BaseController
         $pos_id = json_decode($data['pos_id'], true);
         $arr_id = implode(',', $pos_id);
         $pos = Db::name('pos')->whereIn('id', $arr_id)->field('id,pos_sn')->select()->toArray();
+        $agent = $business->get_receive_key($data['affiliation'], 40);
+
         foreach ($pos as $key => $value) {
+            $send = [];
+            $apply = [];
+            $apply_sing ="";
             try {
                 //2.发起代扣申请
-                $agent = $business->get_receive_key($data['affiliation'], 40);
                 $send['agentNo'] = $agent['agent_id'];
                 $apply['agentNo'] = $agent['agent_id'];
                 $apply['tusn'] = $value['pos_sn'];
