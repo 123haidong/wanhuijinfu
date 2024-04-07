@@ -288,7 +288,7 @@ class Finance extends BaseController
              * 刘建通（合力宝）
              */
             if ($pos['receive_type'] == 40) {
-                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03'|| $pos['traffic_code'] == 'Y04') {
+                if ($pos['traffic_code'] == 'Y01' || $pos['traffic_code'] == 'Y02' || $pos['traffic_code'] == 'Y03' || $pos['traffic_code'] == 'Y04') {
                     $array_traffic = array(
                         "Y01" => ['day' => 10, 'money' => 36],
                         "Y02" => ['day' => 10, 'money' => 48],
@@ -298,7 +298,7 @@ class Finance extends BaseController
                     //扣费时间为当前时间 加设定时间
                     $data['traffic_code'] = $array_traffic[$pos['traffic_code']]['money'];
                     $data['merchantId'] = $pos['customer_no'];
-                    $data['date'] = date('Y-m-d H:i:s', strtotime('+'.$array_traffic[$pos['traffic_code']]['day'].' day'));
+                    $data['date'] = date('Y-m-d H:i:s', strtotime('+' . $array_traffic[$pos['traffic_code']]['day'] . ' day'));
                     $result = $this->applyOpenShopPay($data);
                     $insert['rrn'] = $result['orderNum'];
                     if ($result['retCode'] == "0000") {
@@ -500,7 +500,7 @@ class Finance extends BaseController
             $send['posFee'][0]['singleFee'] = $data['singleFee'];
 
 //        $send_json['orderNum'] = $business->make_businessnumber(15);
-            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send),$agent['decryption_key']);
+            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send), $agent['decryption_key']);
             $apply_sing = $dataBusiness->rsaSign($send_json['data']);
             $send_json['sign'] = $apply_sing;
             $send_json = json_encode($send_json);
@@ -555,7 +555,7 @@ class Finance extends BaseController
 //            var_dump($res);
 //            die;
             if ($res['retCode'] == 0) {
-                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['customer_no'=>"",'pos_volume'=>0,'state_id'=>1]);
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['customer_no' => "", 'pos_volume' => 0, 'state_id' => 1]);
             }
             $res['orderNum'] = $apply['orderNum'];
         } catch (\Exception $e) {
@@ -576,36 +576,39 @@ class Finance extends BaseController
         $data = input('post.');
         $business = new FinanceBusiness();
         $dataBusiness = new GetDataBusiness();
-        try {
-//            $res = Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->field('affiliation,customer_no')->find();
-            //2.发起代扣申请
-            $agent = $business->get_receive_key($data['affiliation'], 40);
-            $send['agentNo'] = $agent['agent_id'];
-            $apply['agentNo'] = $agent['agent_id'];
-//            $send['userId'] = $res['customer_no'];
-//            $apply['userId'] = $res['customer_no'];
-            $apply['tusn'] = $data['pos_sn'];
-            $apply['deposit'] = $data['deposit'] * 100;
-            $apply['orderNum'] = $business->make_businessnumber(15);
-            $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), $agent['decryption_key']);
-            $apply_sing = $dataBusiness->rsaSign($send['data']);
-            $send['sign'] = $apply_sing;
-            $send = json_encode($send);
-            $url = "mpos-trx/pos/member/changeDeposit.action";
-            $result = $business->curl_post($this->open_url . $url, $send);
-            $result_array = json_decode($result, true);
-            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
-            $res = json_decode($result, true);
-            if ($res['retCode'] == '0000') {
-                Db::name('pos')->whereIn('id',$data['pos_id'])->update(['act_code' => $data['deposit']]);
+        $pos_id = json_decode($data, true);
+        $arr_id = implode(',', $pos_id);
+        $pos = Db::name('pos')->whereIn('id', $arr_id)->field('id,pos_sn')->select()->toArray();
+        foreach ($pos as $key => $value) {
+            try {
+                //2.发起代扣申请
+                $agent = $business->get_receive_key($data['affiliation'], 40);
+                $send['agentNo'] = $agent['agent_id'];
+                $apply['agentNo'] = $agent['agent_id'];
+                $apply['tusn'] = $value['pos_sn'];
+                $apply['deposit'] = $data['deposit'] * 100;
+                $apply['orderNum'] = $business->make_businessnumber(15);
+                $send['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($apply), $agent['decryption_key']);
+                $apply_sing = $dataBusiness->rsaSign($send['data']);
+                $send['sign'] = $apply_sing;
+                $send = json_encode($send);
+                $url = "mpos-trx/pos/member/changeDeposit.action";
+                $result = $business->curl_post($this->open_url . $url, $send);
+                $result_array = json_decode($result, true);
+                $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
+                $res = json_decode($result, true);
+                if ($res['retCode'] == '0000') {
+                    Db::name('pos')->where('id', $value['id'])->update(['act_code' => $data['deposit']]);
+                }
+                $res['orderNum'] = $apply['orderNum'];
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $res['retCode'] = '9999';
+                $res['orderNum'] = '000000';
+                $res['msg'] = "操作失败~~~";
             }
-            $res['orderNum'] = $apply['orderNum'];
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $res['retCode'] = '9999';
-            $res['orderNum'] = '000000';
-            $res['msg'] = "操作失败~~~";
         }
+
         return json($res);
     }
 
