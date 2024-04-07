@@ -1898,7 +1898,7 @@ class GetData
             $datas['service_charge_fee'] = 0;
         }
 
-        $datas['settleAmount'] = $datas['amount'] - $data['fee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
         if ($data['cardClass'] == "01") {
