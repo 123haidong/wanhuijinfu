@@ -338,9 +338,9 @@ class FinanceBase
 //            $re['t3'] = Db::name("adminuser")->where("id", $pos['affiliation'])->Inc('partner_earnings', $income)->update();
 //            $state = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->field('traffic_state_id')->find();
 
-            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
+//            $re['t3'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->update(array('traffic_state_id' => 2, 'is_traffic_deduction' => 3, 'last_sim_time' => date('Y-m-d H:i:s'), 'update_time' => time()));
 
-            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
+//            $re['t4'] = Db::name("pos")->where("pos_sn", $pos['pos_sn'])->Inc('traffic_deduction_count')->update();
 
             // 任意一个表写入失败都会抛出异常：
             if (in_array(0, $re)) {
