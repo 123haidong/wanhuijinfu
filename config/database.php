@@ -100,11 +100,11 @@ return [
             // 服务器地址
             'hostname'        => env('database1.hostname', '8.142.153.25'),
             // 数据库名
-            'database'        => env('database1.database', '顺风车'),
+            'database'        => env('database1.database', 'jyk'),
             // 用户名
-            'username'        => env('database1.username', 'hitch'),
+            'username'        => env('database1.username', 'jyk'),
             // 密码
-            'password'        => env('database1.password', '2KS7bLrLmZPNGYTF'),
+            'password'        => env('database1.password', '6ePRDnkiSN5Dtyph'),
             // 端口
             'hostport'        => env('database1.hostport', '3306'),
             // 数据库连接参数
