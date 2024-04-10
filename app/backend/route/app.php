@@ -336,6 +336,14 @@ Route::post('getXinCheckstand', 'backend/GetData/getXinCheckstand');
  */
 Route::post('fuLinmen', 'backend/GetData/fuLinmen');
 
+/**
+ * 付临门
+ */
+Route::post('uploadDischargeCharge', 'backend/ContentCard/uploadDischargeCharge');
+
+
+
+
 
 
 

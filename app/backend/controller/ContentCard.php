@@ -84,5 +84,65 @@ class ContentCard extends Finance
     }
 
 
+    /**
+     * 刘建聪（合利宝）导表扣流量费
+     * @return \think\response\Json
+     * @throws \PhpOffice\PhpSpreadsheet\Exception
+     * @throws \PhpOffice\PhpSpreadsheet\Reader\Exception
+     */
+    public function uploadDischargeCharge()
+    {
+        set_time_limit(0);
+        // 获取表单上传文件
+        $file[] = request()->file('file');
+        $savename = \think\facade\Filesystem::putFile('file', $file[0]);
+        $fileExtendName = substr(strrchr($savename, '.'), 1);
+        // 有Xls和Xlsx格式两种
+        if ($fileExtendName == 'xlsx') {
+            $objReader = IOFactory::createReader('Xlsx');
+        } else {
+            $objReader = IOFactory::createReader('Xls');
+        }
+
+        $objReader->setReadDataOnly(TRUE);
+// 读取文件，tp6默认上传的文件，在runtime的相应目录下，可根据实际情况自己更改
+
+        $objPHPExcel = $objReader->load(runtime_path() . 'storage/' . $savename);
+        $sheet = $objPHPExcel->getSheet(0);   //excel中的第一张sheet
+
+        $highestRow = $sheet->getHighestRow();       // 取得总行数
+        $highestColumn = $sheet->getHighestColumn();   // 取得总列数
+        \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
+        $lines = $highestRow - 1;
+        if ($lines <= 0) {
+            return json(['code' => 0, 'message' => '保存失败']);
+        }
+        $data = array();
+        for ($row = 3; $row <= $highestRow; $row++) {
+            if (trim($objPHPExcel->getActiveSheet()->getCell("B" . $row)->getValue()) == '') {
+                break;
+            }
+            $data_send['pos_sn'] = trim($objPHPExcel->getActiveSheet()->getCell("A" . $row)->getValue());//SN
+            $data_send['traffic_code'] = trim($objPHPExcel->getActiveSheet()->getCell("B" . $row)->getValue());//扣费金额
+            $data_send['merchantId'] = trim($objPHPExcel->getActiveSheet()->getCell("C" . $row)->getValue());//商户号
+            //扣费时间为当前时间 加设定时间
+            $data_send['date'] = date('Y-m-d H:i:s', strtotime('+2 minute'));
+            $result = $this->applyOpenShopPay($data_send);
+            $insert['rrn'] = $result['orderNum'];
+            if ($result['retCode'] == "0000") {
+                $insert['withholding_cash'] = $data_send['traffic_code'];
+                $insert['receive_type'] = 40;
+                $insert['type'] = 1;
+                $insert['error_msg'] = "申请成功";
+                $insert['state_id'] = 1;
+                Db::name('pos')->where(['customer_no' => $data_send['merchantId']])->update(['traffic_code' => $data_send['traffic_code']]);
+                Db::name('traffic_withholding_water')->insert($insert);
+            }
+        }
+
+        return json(['code' => '000000', 'message' => '导入成功']);
+
+    }
+
 
 }
