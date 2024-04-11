@@ -594,6 +594,7 @@ class Finance extends FinanceBase
 //          001、查询cj_affiliation_bonus_rules表：取出affiliation为SN的affiliation数据的id、state_id、fenrun_than
 //          002、有数据且state_id为1时：修改该ID数据的amount_bonus增加（交易金额amount/10000*fenrun_than值）
         $month = date('Y_m');
+
         if ($data['card_type'] == 1 && $pos['merchants_id'] != 0) {//SN绑定了商户并且卡类型为贷记卡
             $where['adminuser_id'] = $pos['affiliation'];
             $where['goods_id'] = $pos['goods_id'];
@@ -625,12 +626,6 @@ class Finance extends FinanceBase
                     }
                 }
 
-                $month_count = Db::name("merchant_month_flow")->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->count();
-                if ($month_count > 0) {
-                    $re['t7'] = Db::name('merchant_month_flow')->where(array('merchants_id' => $pos['merchants_id'], 'month' => date("Ym")))->Inc('amount', $data['amount'])->update();
-                } else {
-                    $re['t7'] = Db::name('merchant_month_flow')->insert(['investment_id' => $pos['investment'], 'affiliation' => $pos['affiliation'], 'merchants_id' => $pos['merchants_id'], 'amount' => $data['amount'], 'month' => date("Ym"), 'add_time' => time()]);
-                }
                 if (isset($re)) {
                     //任意一个表写入失败都会抛出异常：
                     if (in_array(0, $re)) {
