@@ -732,7 +732,14 @@ class GetData
         $brush['pos_sn'] = $data['posSn'];
         $brush['sys_resp_code'] = "success";
         $brush['merchant_name'] = $data['customerName'];
-        $brush['category'] = 1;
+        $brush['withhold_price'] = 0;
+        if ($data['type'] == "TRANS"){
+            $brush['category'] = 1;
+        }elseif($data['type'] = "DEPOSIT"){
+            $brush['withhold_price'] = $brush['amount'];
+            $brush['category'] = 2;
+        }
+
         $brush['traceno'] = "";
         Db::name("lacara_deal")->insert($brush);
     }
