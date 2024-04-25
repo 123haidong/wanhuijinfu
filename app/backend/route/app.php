@@ -344,7 +344,7 @@ Route::post('uploadDischargeCharge', 'backend/ContentCard/uploadDischargeCharge'
 /**
  * 安易付
  */
-Route::post('getAnYiFuData', 'backend/ContentCard/getAnYiFuData');
+Route::post('getAnYiFuData', 'backend/GetData/getAnYiFuData');
 
 
 
