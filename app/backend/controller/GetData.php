@@ -1071,7 +1071,6 @@ class GetData extends Finance
     {
         $datas = file_get_contents('php://input');
         Log::record("getAnYiFuData");
-        var_dump($datas);
         Log::record($datas);
 //        $business = new GetDataBusiness();
         $key = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp7Dr7kgkM6CoIk8cxmUwmK0Yde2DsfNUG5RaO090tB10AGRVH1RkP69FXSD8qAI1pYH2SP0WmywLMflR53gh6vifeEguZEhWWk1VotKuwiOlMQUv3baybla9ngBZ8UWc8q60aZU0dFAGtJEG+a/35YVi2oveD+Mwq83BdaeHSuEwXjht4W51n57dgUuinszTUVE2nn/fAvZoIVQDeuy57GyiRbK96SZoifWoXukIxK4Z0ipYjZXLN9W40fgBSOX/ZKIWs4VbNMxUocfaMRAKDmqrTEXaG0HmRsvrtgHwDBLZzD9zYMLAVSB5N0xeSSfWgga/QXmZKuZdz+Ofjdpu2wIDAQAB";
@@ -1083,7 +1082,7 @@ class GetData extends Finance
 //            return $result;
 //        }
 //        var_dump($data);
-        die;
+                return $datas;
 
 ////        //这里处理用户逻辑
 //        try {
