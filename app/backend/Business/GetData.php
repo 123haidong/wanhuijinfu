@@ -31,6 +31,12 @@ NZECIQCvw5mrOx0npuergEwlpHgUDCW6gfsXUCE+CBU20G2rIwIgMOH83RHt0bvC
 k3aZa08/JYZRYR9+s9cCLvaqWbpBIcECIDGOaVQ8O+sD/l5nGSkVR/iu3cIi2aTz
 rTI/kZaVLC7q
 -----END RSA PRIVATE KEY-----';
+
+    /**
+     * 安易付
+     * @var string
+     */
+    public $anyifu_private_key = "MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCevX1QXaoaO07jWScX19jEjx1O5f0l9sP/kNDFAR0YJnITZ/W0UjS7yA0QeojuqdfB+rTibFSRs/PNXWnGzbY4Vk+ofELcxiJ0PTWPLtX2VKvpxB5buFvoxrvEmi+GPk8CXsILCIaYpwZrxcgGmUYriMUI9Blp+p4N2A5klYdnMoUZgsLkvaROHWu08Opyf5Cgiwm7O/8ykLVbnn7se6wzumnzKp2XkIKaHXRt1F+jSZLM4ahXxdMHQZKJqqyP9eVbOCGEkCHWu8QAeBXRYeOOyqgX56oaZ9CZZaYCuXOcxG9q3t5w4phIcM4dvKb18ajQXF+VUObzigCZEiLN1N5PAgMBAAECggEAcoxSrXeplBxQJQbkivQbXFvZzmFwd8DGVtltjXvsPs0fbJmMWH8pxofpxYZm4bJ2G2iKtwltTWcJ+5v5BJjVcXn3KaHhrebcXfz9dUFa7NLU62+2aIF08VjXjlulB75WzWMLq2KPngCJRaQHX5ujYy7i4D8lR7Ct9Vd/q12rw+8xcw+5LGFlLBcxntMHtlQ+08doCW84/6/QVp/aXfrnpppc9323U+Bu61g0HK1VwOINKaI9GyHQLqdLOMkx38rsdQRAhpw/x7ASUW1S8jVdTtmNrVZc9ShdN1vjza7O7dHwDDfLqb0RDPPSVNwUYYlDEdMAOpGAhL4zTvbB6OXM4QKBgQDVCBhX5eCC/WvwwoRpMA5EX8JY+mGJhk9eff65b3c3Qp3XQOSLUjlQlGRrXEsPLz2YiN47VSuvXBa/AkViwRA0B+3N0NYx+J+lXtiXFXEypA7qn/KdCq0yrDnFcvn/wQNTVYL/SGi7y1sNHSaL69W9nAL9IFG14xdSt3K0y2Aw5QKBgQC+wg1ac8vSO0FPWWED55aIxbKmI5Jzg3UGMjhf1zGuNIFvBjp4zzny+IqBtm+DQp1dTo++AWrEVEcdwQLiTYokxyZwqGteNc3bHC3nJWMg1rBps0OHmMMG5nmHQdlTAgKORKY0w75ghBL2731DZDJ0uc4lhI5HGDTh0eRH1nWDIwKBgEOcjh1XmCn6xIdlNSEtX1nUCpqy3MIJHqee1XmFJxEi03W94stVDVvFvRlV8XygQaxnxCCQp4zAbXeyANOW8s2Qtqjb3x99CS4zLArHg2XPK+zLVvUArnemsa85Dp9dYvDP8wOSt6rin8NJvTIrZ2sGWOx9lXFk4cIe9wjqg10BAoGAID0jjJntZIZnL0Xnw4UsR8lBvBpe8e7RpE5wgKIZ31s4VM80qp47KPkgT3PJvOFRPye721zZ8nxb2Id6OUzpf/W4ZWnRW4a0V8eXam1DJ5WhEvwc+ZmzvELPXzCdzg2U6P5pKJm8XwtzORCYlv8kF94fHPAeK53HsjKK5ik0iwkCgYAjPvct+a9BohT94UzGZ6vvwG6Z6YQmt/WQud2K/zdPX1yxB+OyquiJZvgny+DMLQBaVHNrY4RN9R2FQAvkJ23bWcKcKbmT983x6U65OzHv8EfJUQCgZzSdUIYSorVdH66Utca9FlpoYIdtJzgjYBJHd7lyQd6QsT+3izCVP++pmw==";
     private $collect_key = "-----BEGIN RSA PRIVATE KEY-----
 MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCxp3sPnhCQ5Ru1
 q6DW9SKwAKUHGNwQq+vyWTkz0yrvGa+WEjpUkr/vfdnVXWL2mAlVK+D08h04KMWK
@@ -265,6 +271,12 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return (openssl_private_decrypt(base64_decode($encrypted), $decrypted, $this->collect_key)) ? $decrypted : null;
     }
 
+    /**
+     * RSA分段解密
+     * @param string $data
+     * @param string $private_key
+     * @return false|string
+     */
     public function decryptRsa(string $data, string $private_key)
     {
         //处理特殊符号 '-' => '+'、'_' => '/'

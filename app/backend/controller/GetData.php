@@ -1072,29 +1072,25 @@ class GetData extends Finance
         $datas = file_get_contents('php://input');
         Log::record("getAnYiFuData");
         Log::record($datas);
-//        $business = new GetDataBusiness();
-        $key = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp7Dr7kgkM6CoIk8cxmUwmK0Yde2DsfNUG5RaO090tB10AGRVH1RkP69FXSD8qAI1pYH2SP0WmywLMflR53gh6vifeEguZEhWWk1VotKuwiOlMQUv3baybla9ngBZ8UWc8q60aZU0dFAGtJEG+a/35YVi2oveD+Mwq83BdaeHSuEwXjht4W51n57dgUuinszTUVE2nn/fAvZoIVQDeuy57GyiRbK96SZoifWoXukIxK4Z0ipYjZXLN9W40fgBSOX/ZKIWs4VbNMxUocfaMRAKDmqrTEXaG0HmRsvrtgHwDBLZzD9zYMLAVSB5N0xeSSfWgga/QXmZKuZdz+Ofjdpu2wIDAQAB";
-//        try {
-//            $data = $business->rsa_decode($key, $datas);
-//        } catch (\Exception $e) {
-//            //这里需要加控制，
-//            $result = "解密失败";
-//            return $result;
-//        }
-//        var_dump($data);
-                return $datas;
-
-////        //这里处理用户逻辑
-//        try {
-//            $lib = new GetDataLib();
-//            $res_data = $lib->LacaraSilverData(json_decode($data['dataList'], true));
-//
-//            $this->uploadflashdata($res_data);
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-////            $result = "交易异常";
-//        }
-//        return $result;
+        $business = new GetDataBusiness();
+        try {
+            $data = $business->decryptRsa($datas, $business->anyifu_private_key);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+//        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $res_data = $lib->dataAnYiFuData(json_decode($data, true));
+            $this->uploadflashdata($res_data);
+            $result = "SUCCESS";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "false";
+        }
+        return $result;
 
     }
 

@@ -2216,4 +2216,51 @@ class GetData
 
     }
 
+    /**
+     * 拉卡拉银
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataAnYiFuData($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['payDateTime'];
+        $datas['amount'] = $data['payMoney'];
+        $datas['service_charge_fee'] = $data['payMoney']*$data['tradeRate']/100;
+        $datas['settleAmount'] = $data['payMoney'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "D") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['transNo'];
+        $datas['rrn'] = $data['transNo'];
+        $datas['pos_sn'] = $data['possNo'];
+        $datas['merchantid'] = isset($data['cusNo']) ? $data['cusNo'] : "";
+        $datas['merchant_name'] = isset($data['cusName']) ? $data['cusName'] : "";
+        if ($data['tradeType'] == "T0") {
+            $datas['fee_type'] = "B";
+        } elseif ($data['tradeType'] == "upsT0") {
+            $datas['transType'] = "YM";
+        }elseif ($data['tradeType'] == "SCAN") {
+                $datas['transType'] = "Q";
+        }
+        $datas['single_poundage'] = $data['txRate'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['kfType'] == 2){
+            $datas['withhold_price'] = $data['kfAmt'];
+            $datas['category'] = 2;
+        }elseif ($data['kfType'] == 1){
+            $datas['withhold_price'] = $data['kfAmt']/100;
+            $datas['category'] = 3;
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+
 }
