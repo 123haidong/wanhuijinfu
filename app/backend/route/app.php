@@ -341,6 +341,14 @@ Route::post('fuLinmen', 'backend/GetData/fuLinmen');
  */
 Route::post('uploadDischargeCharge', 'backend/ContentCard/uploadDischargeCharge');
 
+/**
+ * 安易付
+ */
+Route::post('getAnYiFuData', 'backend/ContentCard/getAnYiFuData');
+
+
+
+
 
 
 
