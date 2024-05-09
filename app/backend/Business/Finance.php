@@ -604,6 +604,7 @@ class Finance extends FinanceBase
             Db::startTrans();
             try {
                 $goods_agency = Db::name('goods_agency')->where($where)->field('merchants_state,merchants_profit,bonus_state,reward_state')->find();
+
                 $re['t1'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('total_trading',$data['amount'])->update();
                 if ($goods_agency['merchants_state'] == 2){
                     $re['t2'] = Db::name("merchants")->where("id", $pos['merchants_id'])->Inc('personalmoney', $data['amount']/10000*$goods_agency['merchants_profit'])->update();
