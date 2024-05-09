@@ -2031,6 +2031,57 @@ class GetData
 
 
     /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataCardMate($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['sendDate']));
+        $datas['amount'] = $data['transamt'] / 100;
+        $datas['service_charge_fee'] = $data['poundage'] / 100;
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = $data['crdTyp'];
+
+        $datas['order_id'] = $data['mercSysNo'].$data['mercNum'];
+        $datas['rrn'] = $data['mercSysNo'].$data['mercNum'];
+        $datas['pos_sn'] = $data['posNum'];
+        $datas['merchantid'] = isset($data['mercNum']) ? $data['mercNum'] : "";
+        $datas['merchant_name'] = $data['mercName'];
+
+        if ($data['mercFeeType'] == "微信" || $data['mercFeeType'] == "支付宝") {
+            $datas['fee_type'] = "Q";
+        } elseif ($data['mercFeeType'] == "云闪付" || $data['mercFeeType'] == "双免") {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if (isset($data['depositAmt'])) {
+            if ($data['depositAmt'] > 0) {
+                $datas['withhold_price'] = $data['depositAmt']/100;
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['simFee'])) {
+            if ($data['simFee'] > 0) {
+                $datas['withhold_price'] = $data['simFee']/100;
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
      * 银闪闪
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

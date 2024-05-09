@@ -2586,6 +2586,38 @@ private $cbc_iv="1234567-";
 
 
     /**
+     * 卡友交易通知
+     * @return void
+     */
+    public function cardMate()
+    {
+        //获取三方的数据
+        Log::record('Cardmate');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        try {
+            $lib = new GetDataLib();
+
+            $wait_data = $lib->dataCardMate($datas['data']);
+
+            $res = $this->uploadflashdata($wait_data);
+//            {"resultCode":"200","resultDesc":"注册成功","data":"{"userid":"c00000000001"}"}
+            $return['resultCode'] = "1";
+            $return['resultDesc'] = "接收成功";
+            $return['data'] = "";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+//            return json('RESP_x');
+            $return['resultCode'] = "2";
+            $return['resultDesc'] = "接收失败";
+            $return['data'] = "";
+        }
+        return json($return);
+    }
+
+
+    /**
      * 银闪闪
      * @return void
      */

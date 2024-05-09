@@ -346,6 +346,13 @@ Route::post('uploadDischargeCharge', 'backend/ContentCard/uploadDischargeCharge'
  */
 Route::post('getAnYiFuData', 'backend/GetData/getAnYiFuData');
 
+/**
+ * 卡友
+ */
+Route::post('dataCardMate', 'backend/GetData/cardMate');
+
+
+
 
 
 
