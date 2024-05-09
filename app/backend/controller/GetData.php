@@ -447,6 +447,8 @@ class GetData extends Finance
                 Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['merchants_name' => $res['data']['merchantInfo']['merchantName']]);
             }
 
+            $this->happyPayModifyRate($datas['merchantId'],55,0);
+
             $return = "000000";
         }
         return $return;
