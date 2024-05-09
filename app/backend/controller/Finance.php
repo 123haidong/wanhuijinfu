@@ -58,7 +58,7 @@ class Finance extends BaseController
 //            if (date('m', strtotime($data['tran_time'])) != date('m')) {
 //                return true;
 //            }
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,pos_sn,traffic_code,act_code,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal')->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,pos_sn,traffic_code,act_code,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal,creditcard_rate')->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos) {
@@ -389,13 +389,69 @@ class Finance extends BaseController
             }
 
             if ($pos['affiliation'] == 1100 || $pos['affiliation'] == 1161 || $pos['affiliation'] == 1163) {//走聚展业逻辑
-                //修改费率
-
+//                //修改费率
+//                聚优客修改费率：
+//   1、SN的state_id为2、creditcard_rate为0.006、act_time与当前时间差大于80天时：走逻辑
+//   2、走三方修改费率接口：
+//                01、SN的receive_type为18时：走乐榕付修改费率接口，费率修改为0.63%
+//                02、SN的receive_type为40时：走合利宝修改费率接口，费率修改为0.63%
+//                03、SN的receive_type为51时：走电银修改费率接口，费率修改为0.63%
+//                3、成功后修改cj_pos表：对应pos_id数据的creditcard_rate为0.006
+                if ($pos['state_id'] == 2 && $pos['creditcard_rate'] == 0.006 && time() - strtotime($pos['act_time']) > 3600 * 24 * 80){
+                    if ($pos['receive_type'] == 18){
+                        $this->happyPayModifyRate($pos['customer_no']);
+                    }elseif ($pos['receive_type'] == 40){
+                        $this->applyOpenModifiedRateInterface($pos);
+                    }
+                }
                 $data['merchant_name'] = $merchant_name;
                 $hui = new Cluster();
                 $hui->uploadflashdata($data);
             }
         }
+    }
+
+
+    /**
+     * 修改费率
+     * @return array|string[]
+     */
+    public function happyPayModifyRate($customer_no)
+    {
+        $business = new FinanceBusiness();
+        try {
+            $apply['agentId'] = '1592812';
+            $apply['merchantId'] = $customer_no;
+            $apply['cardT0CreditRate'] = 63;
+            $apply['cardT1CreditRate'] = 63;
+            $apply['openCard'] = 1;
+            $apply['openQuick'] = 1;
+            $apply['openScan'] = 1;
+            $apply['openUnion'] = 1;
+            $apply['key'] = $this->happy_key;
+            $apply_sing = $business->cloudSign($apply);
+            $apply['sign'] = strtoupper(md5($apply_sing));
+            unset($apply['key']);
+            $apply['source'] = 'pb_externel_zy';
+            $url = "/merchantinfo/v3/merchantRate";
+            $apply = json_encode($apply);
+            $result = $business->curl_post($this->happy_url . $url, $apply);
+            $result_array = json_decode($result, true);
+            if ($result_array['error_code'] == 0) {
+                $return['code'] = "000000";
+                $return['message'] = "操作成功~~~";
+                Db::name('pos')->where('customer_no', $customer_no)->update(['creditcard_rate' => 0.0063]);
+            } else {
+                $return['code'] = "000113";
+                $return['message'] = $result_array['error_msg'];
+            }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $return['code'] = "000114";
+            $return['message'] = "操作失败~~~";
+        }
+
+        return $return;
     }
 
 
@@ -474,6 +530,52 @@ class Finance extends BaseController
             $res['msg'] = "操作失败~~~";
         }
         return $res;
+    }
+
+    /**
+     * 合力宝修改费率（刘建聪）
+     * @return string
+     */
+    public function applyOpenModifiedRateInterface($data)
+    {
+        $business = new FinanceBusiness();
+        $dataBusiness = new GetDataBusiness();
+        try {
+            $agent = $business->get_receive_key($data['affiliation'], 40);
+            $send_json['agentNo'] = $agent['agent_id'];
+            $send['agentNo'] = $agent['agent_id'];
+            $send_json['userId'] = $data['customer_no'];
+            $send['userId'] = $data['customer_no'];
+            $send['sn'] = $data['pos_sn'];
+            $send['posFee'][0]['radioFee'] = 0.63;
+            $send['posFee'][0]['onlineCardType'] = 'CREDIT';
+            $send['posFee'][0]['mposTrxType'] = 'STAND';
+            $send['posFee'][0]['withdrawType'] = 'D0';
+            $send['posFee'][0]['singleFee'] = 0;
+
+            $send['scanFee'][0]['radioFee'] = 0.6;
+            $send['scanFee'][0]['appPayType'] = 'ALIPAY';
+            $send['scanFee'][0]['withdrawType'] = 'D0';
+
+//        $send_json['orderNum'] = $business->make_businessnumber(15);
+            $send_json['data'] = $dataBusiness->des3EncryptDynamicKey(json_encode($send), $agent['decryption_key']);
+            $apply_sing = $dataBusiness->rsaSign($send_json['data']);
+            $send_json['sign'] = $apply_sing;
+            $send_json = json_encode($send_json);
+            $url = "mpos-trx/product/feeConfig.action";
+            $result = $business->curl_post($this->open_url . $url, $send_json);
+            $result_array = json_decode($result, true);
+            $result = $dataBusiness->des3DecryptOpen($result_array['data'], $agent['decryption_key']);
+            $res = json_decode($result, true);
+            if ($res['retCode'] == 0) {
+                Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['creditcard_rate' => 0.0063]);
+            }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $res['retCode'] = '9999';
+            $res['msg'] = "操作失败~~~";
+        }
+        return json($res);
     }
 
 

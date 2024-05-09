@@ -130,6 +130,9 @@ class Xiaohui
                 }
 
                 $data['red_price'] = number_format($data['red_price'], 2);
+                if ($data['red_price'] < 0){
+                    $data['red_price'] = 0;
+                }
             }
 //            04、计算出红包金额和积分值：card_type不为0借记卡时
 //           a、积分值=手续费
