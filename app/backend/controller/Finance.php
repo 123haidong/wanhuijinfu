@@ -450,7 +450,9 @@ class Finance extends BaseController
             if ($result_array['error_code'] == 0) {
                 $return['code'] = "000000";
                 $return['message'] = "操作成功~~~";
-                Db::name('pos')->where('customer_no', $customer_no)->update(['creditcard_rate' => 0.0063]);
+                if ($creditRate != 0){
+                    Db::name('pos')->where('customer_no', $customer_no)->update(['creditcard_rate' => 0.0063]);
+                }
             } else {
                 $return['code'] = "000113";
                 $return['message'] = $result_array['error_msg'];
