@@ -400,10 +400,9 @@ class Finance extends BaseController
                 if ($pos['state_id'] == 2 && $pos['creditcard_rate'] == 0.006 && time() - strtotime($pos['act_time']) > 3600 * 24 * 80){
                     if ($pos['receive_type'] == 18){
                         $this->happyPayModifyRate($pos['customer_no'],60,63);
+                    } elseif ($pos['receive_type'] == 40){
+                        $this->applyOpenModifiedRateInterface($pos);
                     }
-//                    elseif ($pos['receive_type'] == 40){
-//                        $this->applyOpenModifiedRateInterface($pos);
-//                    }
                 }
                 $data['merchant_name'] = $merchant_name;
                 $hui = new Cluster();
