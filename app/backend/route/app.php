@@ -352,6 +352,12 @@ Route::post('getAnYiFuData', 'backend/GetData/getAnYiFuData');
 Route::post('dataCardMate', 'backend/GetData/cardMate');
 
 
+/**
+ * 卡友
+ */
+Route::post('getQianyibao', 'backend/GetData/getQianyibao');
+
+
 
 
 

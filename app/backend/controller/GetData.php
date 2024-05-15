@@ -2685,6 +2685,31 @@ private $cbc_iv="1234567-";
     }
 
 
+
+
+    /**
+     * 沈阳王峰
+     * @return string|void
+     */
+    public function getQianyibao()
+    {
+        //获取三方的数据
+        Log::record('getQianyibao');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataQianyibao($datas);
+            $this->uploadflashdata($wait_data);
+            return "SUCCESS";
+        } catch (\Exception $e) {
+            return "FALSE";
+        }
+
+    }
+
+
     /**
      * 国通
      * @return void

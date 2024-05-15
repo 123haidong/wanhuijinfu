@@ -2184,6 +2184,60 @@ class GetData
     }
 
 
+
+    /**
+     * 沈阳王峰
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataQianyibao($data)
+    {
+
+        $datas = [];
+
+        $datas['tran_time'] = date('Y-m-d H:i:s',$data['timestamp']);
+        $datas['amount'] = $data['amount'];
+        $datas['service_charge_fee'] = $data['amount'] - $data['deposit_amount']- $data['flow_amount'] - $data['settle_amount'];
+        $datas['settleAmount'] = $data['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['type'] == 0 || $data['type'] == 7) {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['code'];
+        $datas['rrn'] = $data['code'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = isset($data['merchant_id']) ? $data['merchant_id'] : "";
+        $datas['merchant_name'] = isset($data['merchant_name']) ? $data['merchant_name'] : "";
+        $datas['transType'] = "B";
+        if ($data['type'] == 2 || $data['type'] == 3 || $data['type'] == 4) {
+            $datas['transType'] = "Q";
+        } elseif ($data['type'] == 5) {
+            $datas['transType'] = "YM";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+
+        if (isset($data['deposit_amount'])) {
+            if ($data['deposit_amount'] >0) {
+                $datas['withhold_price'] = $data['deposit_amount'];
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['flow_amount'])) {
+            if ($data['flow_amount'] >0) {
+                $datas['withhold_price'] = $data['flow_amount'];
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
     /**
      * 合利宝收盈通
      * @param $data
