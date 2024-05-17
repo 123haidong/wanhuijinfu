@@ -137,7 +137,11 @@ class GetData
             $datas['fee_type'] = "QK";
         } elseif ($data['payType'] == 5) {//
             $data['payType'] = 1;
-            $datas['fee_type'] = "Q";
+            if ($data['commission'] > 38) {
+                $datas['fee_type'] = "Q";
+            } else {//云闪付
+                $datas['fee_type'] = "YM";
+            }
         }
         $datas['category'] = 1;
         if (isset($data['feeType'])) {
