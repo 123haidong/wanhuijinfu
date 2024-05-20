@@ -2213,11 +2213,11 @@ class GetData
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchantid'] = isset($data['merchant_id']) ? $data['merchant_id'] : "";
         $datas['merchant_name'] = isset($data['merchant_name']) ? $data['merchant_name'] : "";
-        $datas['transType'] = "B";
+        $datas['fee_type'] = "B";
         if ($data['type'] == 2 || $data['type'] == 3 || $data['type'] == 4) {
-            $datas['transType'] = "Q";
+            $datas['fee_type'] = "Q";
         } elseif ($data['type'] == 5) {
-            $datas['transType'] = "YM";
+            $datas['fee_type'] = "YM";
         }
         $datas['single_poundage'] = 0;
         $datas['sys_resp_code'] = "success";
