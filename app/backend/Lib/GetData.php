@@ -2359,11 +2359,11 @@ class GetData
         $datas['traceno'] = "";
         $datas['category'] = 1;
         if ($data['kfType'] == 2){
-            $datas['withhold_price'] = $data['kfAmt'];
-            $datas['category'] = 2;
-        }elseif ($data['kfType'] == 1){
             $datas['withhold_price'] = $data['kfAmt']/100;
             $datas['category'] = 3;
+        }elseif ($data['kfType'] == 1){
+            $datas['withhold_price'] = $data['kfAmt'];
+            $datas['category'] = 2;
         }
         $data_wait[0] = $datas;
         return $data_wait;
