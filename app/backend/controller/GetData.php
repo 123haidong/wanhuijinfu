@@ -1090,7 +1090,7 @@ class GetData extends Finance
             $result = "SUCCESS";
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result = "false";
+            $result = "SUCCESS";
         }
         return $result;
 
