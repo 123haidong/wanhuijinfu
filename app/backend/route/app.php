@@ -358,6 +358,14 @@ Route::post('dataCardMate', 'backend/GetData/cardMate');
 Route::post('getQianyibao', 'backend/GetData/getQianyibao');
 
 
+/**
+ * 万联收银（李福松）
+ */
+Route::post('getWanlianSilver', 'backend/GetData/getWanlianSilver');
+
+
+
+
 
 
 
