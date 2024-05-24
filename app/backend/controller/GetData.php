@@ -2695,7 +2695,7 @@ u0xATiRXeS7Ci47ciA==
             $return['msg'] = "解密失败";
             return json($return);
         }
-        $datas = json_decode($rsa, true);\
+        $datas = json_decode($rsa, true);
 
         try {
             $lib = new GetDataLib();
