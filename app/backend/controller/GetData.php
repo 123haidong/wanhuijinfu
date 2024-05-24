@@ -2655,7 +2655,22 @@ private $cbc_iv="1234567-";
         return json($return);
     }
 
-
+ private $wanLian_key = "-----BEGIN PRIVATE KEY-----
+MIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAMiqPtyy0+hZ+FBV
+rVytWPlBB8V9oP8Pgoo14VWqB55jd8EyhAo6xwmKRJLpMj/hwYIgYFN/9EiygvTR
+l/JFvUnxkModeZkrXOQfnsaVgYNdeLDOqcSSSwpRki3tGsAECHFhereOpRc1zWzo
+Ze/6R19HdMgnss7zffTYSfgVw5sFAgMBAAECgYEAwtm9zOTBLIAgxTFM9A9HtFFX
+UIgbC1FuOvLy6hH+7+g6YxnAaYaFu1fOGrHin3GCS+9QWgSHmwfsbfoQB6t8j1YV
+IX1bGGhfiARPKR90ZZCACxRsHCnDhKP2yksZMZg0glI7JmlyY6f/sk6w02mLI/hT
+9PrUXDp6TK5mcHHwfYkCQQDuCGAIlZOiqdqFBcsWLTBk6jzXdaanV6Un3Fl5zk99
+5zKybVDNNRoJJ0HNau9nZbmTBs1aVGHog02LhfXaAo+LAkEA18/LvGuCSB5KZR9W
+LQJ7KaTH7Tr8QYFv3ZPy/+doyV2h37a1XalyDtfVAkSmgLhyvRhMPmUROWQ65FKK
+HtnRrwJBAK8+50UqqokluEYbX8ux9WE2uxh9+/ZUJrnUFuQAqrGtF7wZk1WhdMus
+ZVvREPT1Bc1jQqjwWy0ODndcZwbcv8UCQQDTcSH5/5NruVHGdcdm3fFxwaKoCYyx
+WXIStCv3EfEWqYg5ubdEhwnbBRgL2tsPbqfsIOxCjZ8sjcktfrkYtOy9AkEAocb2
+dnxBWMocAWBFPsn/UE9JPQ6l+XpfuUZWZ5aHskER586W/TGhRvbdlrX1Kon/efsG
+u0xATiRXeS7Ci47ciA==
+-----END PRIVATE KEY-----";
 
     /**
      * 万联收银（李福松）
@@ -2669,20 +2684,22 @@ private $cbc_iv="1234567-";
         Log::record($data);
         $datas = json_decode($data, true);
         $business = new GetDataBusiness();
+        $wait_data = json_decode($datas['content'],true);
+        $aes_key = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['key'],$this->wanLian_key);
 
         try {
-            $rsa = $business->decryptRsaGlittering($datas['content'], 'MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAyN+vNyaJwFOYTuPxAM8R8KI1Mzs7lUKw4VR1mCpsRRkSXmReMzfFhH/oPuNuU8K1hwrPvZVdfDZk4tQ9PrtbEwIDAQABAkEAt8FoV9s5SGcwfXqnjUXf83FvmV4mM3S+umK48GpegRW+NHYysCrQtNPAL4SgDfS8eCsaLMLVfJf7GIGM91gDAQIhAPWC0JM+6WxHEPPAU3JjnEBhJapOW9UhBlFZOQJMaSApAiEA0XSqpmAPN0kqaEj6XL0Ggcz6CuRomK/8QYQEseyhGNsCIESGQpkWkig6nayrHZ9r1gzSEKU8Qb12/kBuWs8dbKohAiAQNCRXhqrmrgRX2P11WzI7rG3TleP5m/O55cqvMQ0tbQIgN6LNkNAL1hzPSad/b9UTqJ9kKnmHIDECa6bdf+jm3Z0=');
+            $rsa = $business->AESDecrypt($wait_data['data'], $aes_key);
         } catch (\Exception $e) {
             //这里需要加控制，
             $return['code'] = "101";
             $return['msg'] = "解密失败";
             return json($return);
         }
-        $datas = json_decode($rsa, true);
+        $datas = json_decode($rsa, true);\
 
         try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataGlitteringSilver($datas);
+            $wait_data = $lib->getWanlianSilver($datas);
             if ($datas['transStatus'] == 'SUCCESS') {
                 $res = $this->uploadflashdata($wait_data);
             }
@@ -2694,6 +2711,10 @@ private $cbc_iv="1234567-";
         }
         return json($return);
     }
+
+
+
+
 
 
     /**

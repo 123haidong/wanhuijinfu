@@ -2139,6 +2139,61 @@ class GetData
     }
 
 
+
+    /**
+     * 万联收银（李福松）
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function getWanlianSilver($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['tradeTime'];
+        $datas['amount'] = round((float)$data['amount'], 2);
+        $datas['service_charge_fee'] = $datas['amount'] * $data['tradeRate'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "DEBIT_CARD") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['tradeNo'];
+        $datas['rrn'] = $data['tradeNo'];
+        $datas['pos_sn'] = $data['tusn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['customerName']) ? $data['customerName'] : "";
+        if ($data['tradeType'] == 'POS_CREDIT') {
+            $datas['fee_type'] = "B";
+        } elseif ($data['tradeType'] == 'POS_FLASH') {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['tradeType'] == 'WXPAY' || $data['tradeType'] == 'ALIPAY' || $data['tradeType'] == 'UNIONPAY' ) {
+            $datas['fee_type'] = "Q";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+
+
+        if (isset($data['isDeposit'])) {
+            if ($data['isDeposit'] == 'Y') {
+                $datas['withhold_price'] = $datas['amount'];
+                $datas['category'] = 2;
+            }
+        }
+        if (isset($data['simAmount'])) {
+            if ($data['simAmount'] > 0) {
+                $datas['withhold_price'] = $data['simAmount'];
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
     /**
      * 逸拓客
      * @param $data

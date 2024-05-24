@@ -334,6 +334,43 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
 
 
     /**
+     * RSA分段解密(公用)
+     * @param $content
+     * @param $rsaPrivateKey
+     * @param $choicePath
+     * @param $withBase64
+     * @return false|string
+     */
+    public static function superLongPrivateKeyDecryptPublic($content, $rsaPrivateKey, $choicePath = false, $withBase64 = true)
+    {
+        if ($choicePath) {
+            $priKeyId = openssl_pkey_get_private($rsaPrivateKey);//绝对路径
+        } else {
+            $priKeyId = $rsaPrivateKey;//私钥
+        }
+
+        if ($withBase64) {
+            $data = base64_decode($content);
+        }
+
+        $RSA_DECRYPT_BLOCK_SIZE = 128;
+
+        $result = '';
+        $data = str_split($data, $RSA_DECRYPT_BLOCK_SIZE);
+        foreach ($data as $block) {
+            openssl_private_decrypt($block, $dataDecrypt, $priKeyId, OPENSSL_PKCS1_PADDING);
+            $result .= $dataDecrypt;
+        }
+
+        if ($result) {
+            return $result;
+        } else {
+            return false;
+        }
+    }
+
+
+    /**
      * 云POS获取签名
      * @param $data
      * @param $key
