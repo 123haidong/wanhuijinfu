@@ -2695,6 +2695,7 @@ u0xATiRXeS7Ci47ciA==
             $return['msg'] = "解密失败";
             return json($return);
         }
+        Log::record($rsa);
         $datas = json_decode($rsa, true);
 
         try {
