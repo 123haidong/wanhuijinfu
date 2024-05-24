@@ -2701,9 +2701,9 @@ u0xATiRXeS7Ci47ciA==
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->getWanlianSilver($datas);
-            if ($datas['transStatus'] == 'SUCCESS') {
-                $res = $this->uploadflashdata($wait_data);
-            }
+//            if ($datas['transStatus'] == 'SUCCESS') {
+                $this->uploadflashdata($wait_data);
+//            }
             $return['code'] = "200";
             $return['msg'] = "接受成功";
         } catch (\Exception $e) {
