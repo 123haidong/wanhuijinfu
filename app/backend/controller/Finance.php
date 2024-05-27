@@ -397,7 +397,7 @@ class Finance extends BaseController
 //                02、SN的receive_type为40时：走合利宝修改费率接口，费率修改为0.63%
 //                03、SN的receive_type为51时：走电银修改费率接口，费率修改为0.63%
 //                3、成功后修改cj_pos表：对应pos_id数据的creditcard_rate为0.006
-                if ($pos['state_id'] == 2 && $pos['creditcard_rate'] == 0.006 && time() - strtotime($pos['act_time']) > 3600 * 24 * 80){
+                if ($pos['state_id'] == 2 && $pos['creditcard_rate'] == 0.006 && time() - $pos['act_time'] > 3600 * 24 * 80){
                     if ($pos['receive_type'] == 18){
                         $this->happyPayModifyRate($pos['customer_no'],60,63);
                     } elseif ($pos['receive_type'] == 40){
