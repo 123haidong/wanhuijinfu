@@ -1930,9 +1930,9 @@ class GetData
         $datas['traceno'] = "";
         $datas['category'] = 1;
         $datas['withhold_price'] = 0;
-        if (isset($data['stlmFee'])) {
-            if ($data['stlmFee'] > 0) {
-                $datas['withhold_price'] = $data['stlmFee']/100;
+        if (isset($data['freezeflag'])) {
+            if ($data['freezeflag'] == 'Y') {
+                $datas['withhold_price'] = $datas['amount'];
                 $datas['category'] = 2;
             }
         }
