@@ -364,6 +364,15 @@ Route::post('getQianyibao', 'backend/GetData/getQianyibao');
 Route::post('getWanlianSilver', 'backend/GetData/getWanlianSilver');
 
 
+/**
+ *
+ */
+Route::post('getDataOpenPay', 'backend/GetData/getDataOpenPay');
+
+
+
+
+
 
 
 
