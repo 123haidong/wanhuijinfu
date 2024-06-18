@@ -2690,6 +2690,35 @@ private $cbc_iv="1234567-";
 
 
     /**
+     * 国通交易通知
+     * @return void
+     */
+    public function getHarmony()
+    {
+        //获取三方的数据
+        Log::record('getHarmony');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+//        try {
+//            $lib = new GetDataLib();
+//
+//            $wait_data = $lib->dataGuoTong($datas['reqdatajson']);
+//            if ($datas['reqdatajson']['txnsts'] == 'S' && $datas['reqdatajson']['txncd'] == '0200000000') {
+//                $res = $this->uploadflashdata($wait_data);
+//            }
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+////            return json('RESP_x');
+//        }
+//        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
+        return "success";
+    }
+
+
+
+
+    /**
      * 卡友交易通知
      * @return void
      */

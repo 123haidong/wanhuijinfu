@@ -375,6 +375,10 @@ Route::post('getDataOpenPay', 'backend/GetData/getDataOpenPay');
  */
 Route::post('getShengYibaoData', 'backend/GetData/getShengYibaoData');
 
+Route::post('getHarmony', 'backend/GetData/getHarmony');
+
+
+
 
 
 
