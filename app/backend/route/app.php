@@ -370,6 +370,15 @@ Route::post('getWanlianSilver', 'backend/GetData/getWanlianSilver');
 Route::post('getDataOpenPay', 'backend/GetData/getDataOpenPay');
 
 
+/**
+ *盛意宝
+ */
+Route::post('getShengYibaoData', 'backend/GetData/getShengYibaoData');
+
+
+
+
+
 
 
 

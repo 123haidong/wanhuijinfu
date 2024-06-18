@@ -2034,6 +2034,60 @@ class GetData
     }
 
 
+
+    /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataShengYibao($data)
+    {
+//        "dataJson": {
+//        "orderNo": "20240515115520SYB2631",
+//    "payStatus": 2,
+//    "payMoney": 100000,
+//    "payType": 3,
+//    "payTime": 1715745319,
+//    "toolsNum": "00000302QSNL01247975",
+//    "merchantId": "42237005",
+//    "channelSendSn": "1499723153",
+//    "createTime": 1715745319,
+//    "pushTime": 1715931838,
+//    "rate": "0.6"
+//  }
+        $datas = [];
+        $time = date('Y-m-d H:i:s',$data['payTime']);
+        $datas['tran_time'] = $time;
+
+        $datas['amount'] = $data['payMoney']/100;
+        $datas['service_charge_fee'] = $datas['amount']*$data['rate']/100;
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+        $datas['card_type'] = 1;
+        if ($data['payType'] == 3) {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['toolsNum'];
+        $datas['merchantid'] = isset($data['merchantId']) ? $data['merchantId'] : "";
+        $datas['merchant_name'] = $data['merchants_name'];
+        if ($data['rate'] < 0.38) {
+            $datas['fee_type'] = "Q";
+        }else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $datas['withhold_price'];
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
     /**
      * 国通
      * @param $data

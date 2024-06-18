@@ -2605,6 +2605,57 @@ private $cbc_iv="1234567-";
         return json($result);
     }
 
+
+    /**
+     * 盛意宝
+     * @return string|void
+     */
+    public function getShengYibaoData()
+    {
+        //获取三方的数据
+        Log::record('getShengYibaoData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        if ($datas['businessType'] == 1){//交易通知
+            try {
+                $lib = new GetDataLib();
+                $pos = Db::name('pos')->where(['pos_sn' => $datas['dataJson']['toolsNum']])->field('merchants_name')->find();
+                $datas['dataJson']['merchants_name'] = $pos['merchants_name'];
+                $wait_data = $lib->dataShengYibao($datas['dataJson']);
+                $this->uploadflashdata($wait_data);
+                return "SUCCESS";
+            } catch (\Exception $e) {
+                return "ERROR";
+            }
+        }elseif($datas['businessType'] == 2){//绑定通知
+            Db::name('pos')->where(['pos_sn' => $datas['dataJson']['toolsNum']])->update(['customer_no' => $datas['dataJson']['merchantsName'], 'update_time' => $datas['dataJson']['createTime']]);
+            return "SUCCESS";
+        }elseif($datas['businessType'] == 4){//流量卡扣费通知
+            try {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $datas['dataJson']['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $datas['dataJson']['merchantId'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+                return "SUCCESS";
+            } catch (\Exception $e) {
+                return "ERROR";
+            }
+        }else{
+            return "SUCCESS";
+        }
+
+    }
+
     /**
      * 国通交易通知
      * @return void
