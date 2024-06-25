@@ -509,8 +509,7 @@ class GetData extends Finance
 
 
     /**
-     * Epay
-     * 乐刷数据接收
+     * 海科刘建聪
      * @return string
      */
     public function getDataOpenPay()
@@ -548,6 +547,55 @@ class GetData extends Finance
                 $result['FALSE'] = "处理失败";
 //                $result = "交易异常";
             }
+
+//        } else {
+//            $result = "验证签名失败";
+//        }
+        return json($result);
+
+    }
+
+
+
+    /**
+     * 海科刘建聪
+     * @return string
+     */
+    public function getDataWithhold()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getDataOpenPay");
+        Log::record($datas);
+//        Log::record(base64_decode($datas));
+//        $business = new GetDataBusiness();
+//        //获取三方的数据
+////        $data = $_POST['data'];
+////        $data = '{"agentName":"管理中心","agentNo":"62391038527","amount":8180.00,"cardNo":"622602DJAMKF0385","cardType":"2","createTime":"2020-12-07 14:08:50","customerName":"宋玉杰","customerNo":"87291966645","flowId":"20120714085126718249","orderHandFee":44.99,"payType":"3","posSn":"7360041887","posTusn":"7360041887","relationOrderId":"2012071408507709","settleAmount":8135.01,"settleCycle":"0","settleStatus":"1","topAgentNo":"62391038527","transStatus":"5"}';
+////        $datas = '{"sign":"HxsBNLzgsgMdxucGDOVeeR92UPr1sC2fJROcSYLf5xmnpXzifIEbUPwuhQ+xK0rYwfXaHf2HsGSTpccZ6wmNoA==","agentNo":"62391038527","requestId":"26d8f4f12fdb47a0abecb7c1e920d5ad1628148780043","content":"YYehCHAbK7dhbmP7IvPLjUNnQAkAx4kMGCTyuh6J8keHTEXuOszrzy48e2HNEvA8TrJr5hei21keAoAal8nw+G/0nt72RLEqIToJ/ZmzLKgDNiBW8xOW0aOEJhBs+Bsc2XVCCF6iUz6fKhTqq4IZyeefF85emGRXRBVOwliaz2BUeWGzpCnMEbUUJrcIvRxkJrgeAH43UNMzPTgM7w2gc/XJkYu1yVyXLwa+yzjIYdlzaWy5s1c8E9S+GmWrfjxilsQAr43LFmIKYmoXjx3m9aVswR9wOfrClbGiaanUXeBSu2nLB436z0oiwqORgnqyuuJIg2htoRnY5fK/roBokIaJ0FLQiQRo8k9ca7KGqDJnQrkM/sQH5mDNhODi8jBpYJ48f62jolXc/PzTkmnGuLCanD97ZOY0puKjN7Ai6TUKOKluVqWykCfnFPH4k8H6FIuqIqBfNCKX8jIfDSZdJ4paQXe3xQGdHESgQy+saRe4uboNJrojzoyda8uRLKNrWxvfv00kdpuzNokESaXEPUWEztnyR4Fz+0rlcdGhMj8J7yfbxrzU+BvntfKYtQWs5kynxveKQ7bI7t7ZIt0kEzCoAXITagsR5JXjr5nkI5eB3XuUXspI8ftG/Oxs1DhiDl0bThRwrtht5JU4o0E6lZGS4te/64A1ZPx57YwvWm5SEKhkQbnG2/v0vuhcHub5/xAeej7nC3I7YwRxFR8p/rshjvVpBwcMsjrrGMKvkJ+ga2fEPcp34kULjMegFniL"}';
+        $datas = json_decode(@$datas, true);
+//        $sigh_epay = $business->sign_epay($datas);
+//        $result = $business->checkSign($datas['sign'], $sigh_epay);
+//        if ($result) {
+        $rsa = [];
+        try {
+            $rsa =  base64_decode($datas['bizContent'],true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+        $data = json_decode($rsa, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->dataOpenPay($data);
+            $res = $this->uploadflashdata($datas);
+            $result['SUCCESS'] = "处理完成";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result['FALSE'] = "处理失败";
+//                $result = "交易异常";
+        }
 
 //        } else {
 //            $result = "验证签名失败";

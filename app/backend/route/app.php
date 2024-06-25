@@ -365,9 +365,11 @@ Route::post('getWanlianSilver', 'backend/GetData/getWanlianSilver');
 
 
 /**
- *
+ *海科刘建聪
  */
 Route::post('getDataOpenPay', 'backend/GetData/getDataOpenPay');
+
+Route::post('getDataWithhold', 'backend/GetData/getDataWithhold');
 
 
 /**
