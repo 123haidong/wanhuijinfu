@@ -319,6 +319,47 @@ class GetData
     }
 
 
+
+    /**
+     * 乐Epay数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataOpenPay($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = "haike".$data['orderNo'];
+        $brush['rrn'] = "haike".$data['orderNo'];
+        $brush['merchantid'] = $data['chnMerchNo'];
+        $brush['tran_time'] = date('Y-m-d H:i:s',strtotime($data['transTime']));
+        $brush['amount'] = $data['transAmount']/100;
+        $brush['service_charge_fee'] = $brush['amount'] * $data['merchRate'] / 100;
+        //"transType" :Integer,//交易类型，交易类型：1普通银⾏卡。3云闪付。4⽀付宝⼆维码。5微信⼆维码
+        if ($data['transType'] == 1) {//云闪付
+            $brush['fee_type'] = "B";
+        } elseif ($data['transType'] == 4 || $data['transType'] == 5) {//快捷
+            $brush['fee_type'] = "Q";
+        } elseif ($data['transType'] == 3) {//扫码
+            $brush['fee_type'] = "YM";
+        }
+        if ($data['cardType'] == 1) {
+            $brush['card_type'] = 0;
+        } else {
+            $brush['card_type'] = 1;
+        }
+        $brush['status'] = "success";
+        $brush['pos_sn'] = $data['terminalSn'];
+        $brush['merchant_name'] = $data['chnMerchName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['category'] = 1;
+        $brush['traceno'] = "";
+        $brush['single_poundage'] = $data['merchD0SingleFee'] / 100;
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
     /**
      * 乐Epay数据转换
      * @param $data
