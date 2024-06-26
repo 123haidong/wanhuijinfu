@@ -446,7 +446,17 @@ class GetData extends Finance
             if ($res['error_code'] == 0) {
                 Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->update(['merchants_name' => $res['data']['merchantInfo']['merchantName']]);
             }
-
+//            3、receive_type为18时：（乐榕付）
+//    01、查询cj_pos_untie_water表：对应pos_sn、customer_no的数据是否存在
+//    02、不存在时：
+//      a、查询cj_pos表：取出对应SN数据的affiliation、receive_type、merchants_name、pos_sn、customer_no、merchants_id
+//      b、添加cj_pos_untie_water表：affiliation、merchants_id、receive_type、pos_sn、customer_no、merchants_name为对应值，add_time当前时间
+            $count = Db::name('pos_untie_water')->where(['pos_sn' => $datas['machineSn'],'customer_no'=>$datas['merchantId']])->count();
+            if ($count == 0){
+                $pos_one = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('affiliation,receive_type,merchants_name,pos_sn,customer_no,merchants_id')->find();
+                $pos_one['add_time'] = date("Y-m-d H:i:s");
+                Db::name('pos_untie_water')->insert($pos_one);
+            }
             $this->happyPayModifyRate($datas['merchantId'],55,0);
 
             $return = "000000";
