@@ -451,14 +451,14 @@ class GetData extends Finance
 //    02、不存在时：
 //      a、查询cj_pos表：取出对应SN数据的affiliation、receive_type、merchants_name、pos_sn、customer_no、merchants_id
 //      b、添加cj_pos_untie_water表：affiliation、merchants_id、receive_type、pos_sn、customer_no、merchants_name为对应值，add_time当前时间
-            $count = Db::name('pos_untie_water')->where(['pos_sn' => $datas['machineSn'],'customer_no'=>$datas['merchantId']])->count();
-            if ($count == 0){
+            $count = Db::name('pos_untie_water')->where(['pos_sn' => $datas['machineSn'], 'customer_no' => $datas['merchantId']])->count();
+            if ($count == 0) {
                 $pos_one = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('affiliation,receive_type,merchants_name,pos_sn,customer_no,merchants_id')->find();
                 $pos_one['bind_state'] = 1;
                 $pos_one['add_time'] = date("Y-m-d H:i:s");
                 Db::name('pos_untie_water')->insert($pos_one);
             }
-            $this->happyPayModifyRate($datas['merchantId'],55,0);
+            $this->happyPayModifyRate($datas['merchantId'], 55, 0);
 
             $return = "000000";
         }
@@ -518,7 +518,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 海科刘建聪
      * @return string
@@ -538,26 +537,26 @@ class GetData extends Finance
 //        $sigh_epay = $business->sign_epay($datas);
 //        $result = $business->checkSign($datas['sign'], $sigh_epay);
 //        if ($result) {
-            $rsa = [];
-            try {
-                $rsa =  base64_decode($datas['bizContent'],true);
-            } catch (\Exception $e) {
-                //这里需要加控制，
-                $result = "解密失败";
-                return $result;
-            }
-            $data = json_decode($rsa, true);
-            //这里处理用户逻辑
-            try {
-                $lib = new GetDataLib();
-                $datas = $lib->dataOpenPay($data);
-                $res = $this->uploadflashdata($datas);
-                $result['SUCCESS'] = "处理完成";
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result['FALSE'] = "处理失败";
+        $rsa = [];
+        try {
+            $rsa = base64_decode($datas['bizContent'], true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+        $data = json_decode($rsa, true);
+        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $datas = $lib->dataOpenPay($data);
+            $res = $this->uploadflashdata($datas);
+            $result['SUCCESS'] = "处理完成";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result['FALSE'] = "处理失败";
 //                $result = "交易异常";
-            }
+        }
 
 //        } else {
 //            $result = "验证签名失败";
@@ -565,7 +564,6 @@ class GetData extends Finance
         return json($result);
 
     }
-
 
 
     /**
@@ -580,7 +578,7 @@ class GetData extends Finance
         $datas = json_decode(@$datas, true);
         $rsa = [];
         try {
-            $rsa =  base64_decode($datas['bizContent'],true);
+            $rsa = base64_decode($datas['bizContent'], true);
         } catch (\Exception $e) {
             //这里需要加控制，
             $result = "解密失败";
@@ -593,7 +591,7 @@ class GetData extends Finance
                 "posSn" => $data['terminalSn'],
                 "guaranteeCash" => 0,
                 "actTime" => date("Y-m-d H:i:s", time()),
-                "customerNo" =>  date('Y-m-d H:i:s',strtotime($data['transTime'])),
+                "customerNo" => date('Y-m-d H:i:s', strtotime($data['transTime'])),
                 "brandNo" => "8362899668",
                 "brandNoRelation" => "8360822033,8362899668",
                 "tran_time" => date("Y-m-d H:i:s", time()),
@@ -1170,7 +1168,6 @@ class GetData extends Finance
         return $result;
 
     }
-
 
 
     /**
@@ -2522,7 +2519,7 @@ class GetData extends Finance
     }
 
 
-private $cbc_iv="1234567-";
+    private $cbc_iv = "1234567-";
 
     /**
      * @return string[]|\think\response\Json
@@ -2532,20 +2529,20 @@ private $cbc_iv="1234567-";
         //获取三方的数据
         Log::record('fuLinmen');
         $data = file_get_contents('php://input');
-        $data =json_decode($data,true);
+        $data = json_decode($data, true);
         Log::record($data);
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->fuLinmen($data);
             $res = $this->uploadflashdata($wait_data);
         } catch (\Exception $e) {
-            return json(array('resultCode'=>'0003','resultContent'=>'失败'));
+            return json(array('resultCode' => '0003', 'resultContent' => '失败'));
             // 这里需要加控制，
 //            return json('RESP_x');
         }
 
 
-        return json(array('resultCode'=>'0000','resultContent'=>'成功'));
+        return json(array('resultCode' => '0000', 'resultContent' => '成功'));
 
     }
 
@@ -2672,7 +2669,7 @@ private $cbc_iv="1234567-";
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
-        if ($datas['businessType'] == 1){//交易通知
+        if ($datas['businessType'] == 1) {//交易通知
             try {
                 $lib = new GetDataLib();
                 $pos = Db::name('pos')->where(['pos_sn' => $datas['dataJson']['toolsNum']])->field('merchants_name')->find();
@@ -2683,10 +2680,10 @@ private $cbc_iv="1234567-";
             } catch (\Exception $e) {
                 return "ERROR";
             }
-        }elseif($datas['businessType'] == 2){//绑定通知
+        } elseif ($datas['businessType'] == 2) {//绑定通知
             Db::name('pos')->where(['pos_sn' => $datas['dataJson']['toolsNum']])->update(['customer_no' => $datas['dataJson']['merchantsName'], 'update_time' => $datas['dataJson']['createTime']]);
             return "SUCCESS";
-        }elseif($datas['businessType'] == 4){//流量卡扣费通知
+        } elseif ($datas['businessType'] == 4) {//流量卡扣费通知
             try {
                 //操作流量卡分成
                 $apply = array(
@@ -2705,7 +2702,7 @@ private $cbc_iv="1234567-";
             } catch (\Exception $e) {
                 return "ERROR";
             }
-        }else{
+        } else {
             return "SUCCESS";
         }
 
@@ -2769,8 +2766,6 @@ private $cbc_iv="1234567-";
 //        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
         return "success";
     }
-
-
 
 
     /**
@@ -2843,7 +2838,7 @@ private $cbc_iv="1234567-";
         return json($return);
     }
 
- private $wanLian_key = "-----BEGIN PRIVATE KEY-----
+    private $wanLian_key = "-----BEGIN PRIVATE KEY-----
 MIICeQIBADANBgkqhkiG9w0BAQEFAASCAmMwggJfAgEAAoGBAMiqPtyy0+hZ+FBV
 rVytWPlBB8V9oP8Pgoo14VWqB55jd8EyhAo6xwmKRJLpMj/hwYIgYFN/9EiygvTR
 l/JFvUnxkModeZkrXOQfnsaVgYNdeLDOqcSSSwpRki3tGsAECHFhereOpRc1zWzo
@@ -2872,8 +2867,8 @@ u0xATiRXeS7Ci47ciA==
         Log::record($data);
         $datas = json_decode($data, true);
         $business = new GetDataBusiness();
-        $wait_data = json_decode($datas['content'],true);
-        $aes_key = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['key'],$this->wanLian_key);
+        $wait_data = json_decode($datas['content'], true);
+        $aes_key = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['key'], $this->wanLian_key);
 
         try {
             $rsa = $business->AESDecrypt($wait_data['data'], $aes_key);
@@ -2890,7 +2885,7 @@ u0xATiRXeS7Ci47ciA==
             $lib = new GetDataLib();
             $wait_data = $lib->getWanlianSilver($datas);
 //            if ($datas['transStatus'] == 'SUCCESS') {
-                $this->uploadflashdata($wait_data);
+            $this->uploadflashdata($wait_data);
 //            }
             $return['code'] = "200";
             $return['msg'] = "接受成功";
@@ -2902,13 +2897,9 @@ u0xATiRXeS7Ci47ciA==
     }
 
 
-
-
-
-
     /**
-     * 逸拓客
-     * @return void
+     * 联盟系统
+     * @return string|void
      */
     public function getExotorData()
     {
@@ -2920,21 +2911,34 @@ u0xATiRXeS7Ci47ciA==
 //        var_dump($datas['dataList'][0]);
 //        die;
 
-//        try {
-        $lib = new GetDataLib();
-        if ($datas['dataList'][0]['transFee'] > 0) {
-            $wait_data = $lib->dataExotor($datas['dataList'][0]);
-            $res = $this->uploadflashdata($wait_data);
-            return "success";
+        try {
+            $lib = new GetDataLib();
+            if ($datas['dataList'][0]['transType'] == "流量卡") {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $datas['dataList'][0]['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $datas['dataList'][0]['customerNo'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+            } else {
+                if ($datas['dataList'][0]['transFee'] > 0) {
+                    $wait_data = $lib->dataExotor($datas['dataList'][0]);
+                    $res = $this->uploadflashdata($wait_data);
+                    return "success";
+                }
+            }
+        } catch (\Exception $e) {
+            return "false";
         }
 
-//        } catch (\Exception $e) {
-//            return "false";
-//        }
-
     }
-
-
 
 
     /**
