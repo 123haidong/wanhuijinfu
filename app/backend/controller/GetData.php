@@ -454,6 +454,7 @@ class GetData extends Finance
             $count = Db::name('pos_untie_water')->where(['pos_sn' => $datas['machineSn'],'customer_no'=>$datas['merchantId']])->count();
             if ($count == 0){
                 $pos_one = Db::name('pos')->where(['pos_sn' => $datas['machineSn']])->field('affiliation,receive_type,merchants_name,pos_sn,customer_no,merchants_id')->find();
+                $pos_one['bind_state'] = 1;
                 $pos_one['add_time'] = date("Y-m-d H:i:s");
                 Db::name('pos_untie_water')->insert($pos_one);
             }
