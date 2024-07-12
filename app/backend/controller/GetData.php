@@ -2953,10 +2953,30 @@ u0xATiRXeS7Ci47ciA==
         Log::record($data);
         $datas = json_decode($data, true);
         try {
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataQianyibao($datas);
-            $this->uploadflashdata($wait_data);
-            return "SUCCESS";
+            if ($datas['action'] == "order"){
+                $lib = new GetDataLib();
+                $wait_data = $lib->dataQianyibao($datas);
+                $this->uploadflashdata($wait_data);
+                return "SUCCESS";
+            }elseif($datas['action'] == "activity"){
+                //流量卡
+                $pos = Db::name("pos")->where(array('customer_no' => $data['merchant_id']))->find();
+
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $pos['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $pos['customer_no'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+            }
+
         } catch (\Exception $e) {
             return "FALSE";
         }
