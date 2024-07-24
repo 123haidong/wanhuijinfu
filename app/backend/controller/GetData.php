@@ -2740,7 +2740,22 @@ class GetData extends Finance
         return json($return);
     }
 
-
+    private $guotong_private_key = "-----BEGIN PRIVATE KEY-----
+MIICdQIBADANBgkqhkiG9w0BAQEFAASCAl8wggJbAgEAAoGBAOW5ODvmcymhL9xt
+8jlclZJF76yvxwhq1KGRBIQbQvn6Fn1SZ/y+u7xF0EVh7Sr2YuFzfoWsh041m9I0
+LJx78rY5hWh+OxAYgBMqMKe7eO6VsBq+WTHTIjikKfjwswvFwhCD0DPKEmn3fxZE
+WzErLH2ObfiMezAbXCoz2im/G8yVAgMBAAECgYAIgdp2RWuAYCrAlAXDYA1d9F8S
+2xOY2TP0o8UyCzxou303uOSG9J1JNKCo4R6CV8uDo95Mnv4HxG5301zPkruDOBco
+tY2tus0O3oijoDUEzqte9kogXGaoidaPAOshvfxQ6CqIhOK1ZfA6EjtUGak63r+b
+1HiHkJDaqyHmd/KTJQJBAPsggVFG2HuUIAEudtsud4xH7xoDzYfvWbVsCrf9yQzm
+KNhIhzGALZDQvwkWFbwF+0Wug9dLbwyZHPl2fguWAj8CQQDqLmQYIi05r/dsJUyH
+Mp/+8hJczwwOi7D/FMHenSQ52tyLNOfU4bzpugxK1r1z3Ljs0wOf8ndsLEvHdiv7
+I5QrAkBbKcaoKa7G1dP0edid4rV1UFvFNuIy2bnYOVt+xXtp2lezhEjHuH9SFeVz
+t/e15Pn9psenrXOnwCGbkd9Z91/jAkBjOskbGNBFE3UqFBv7Zc45/2Ucgnc/ap3T
+WH5V0Axbn4u4SPC7WfPsrfMrexbIE40gfMGacul7osFxgXddcVQFAkARsDbncRRO
+EXfCNNKOE9XNZLi8rhWy9vmzG3mptQw+Of5u0jFwdpx4karxnZdXvhJfAMvQFdA4
+KrmQiWNOfPO5
+-----END PRIVATE KEY-----";
     /**
      * 国通交易通知
      * @return void
@@ -2752,6 +2767,10 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
+        $business = new GetDataBusiness();
+        $data = $business->decryptRsa($datas['data'], $this->guotong_private_key);
+        var_dump($data);
+        die;
 //        try {
 //            $lib = new GetDataLib();
 //
