@@ -2740,7 +2740,7 @@ class GetData extends Finance
         return json($return);
     }
 
-
+        private $guotong_private_key = "MIICdQIBADANBgkqhkiG9w0BAQEFAASCAl8wggJbAgEAAoGBAOW5ODvmcymhL9xt8jlclZJF76yvxwhq1KGRBIQbQvn6Fn1SZ/y+u7xF0EVh7Sr2YuFzfoWsh041m9I0LJx78rY5hWh+OxAYgBMqMKe7eO6VsBq+WTHTIjikKfjwswvFwhCD0DPKEmn3fxZEWzErLH2ObfiMezAbXCoz2im/G8yVAgMBAAECgYAIgdp2RWuAYCrAlAXDYA1d9F8S2xOY2TP0o8UyCzxou303uOSG9J1JNKCo4R6CV8uDo95Mnv4HxG5301zPkruDOBcotY2tus0O3oijoDUEzqte9kogXGaoidaPAOshvfxQ6CqIhOK1ZfA6EjtUGak63r+b1HiHkJDaqyHmd/KTJQJBAPsggVFG2HuUIAEudtsud4xH7xoDzYfvWbVsCrf9yQzmKNhIhzGALZDQvwkWFbwF+0Wug9dLbwyZHPl2fguWAj8CQQDqLmQYIi05r/dsJUyHMp/+8hJczwwOi7D/FMHenSQ52tyLNOfU4bzpugxK1r1z3Ljs0wOf8ndsLEvHdiv7I5QrAkBbKcaoKa7G1dP0edid4rV1UFvFNuIy2bnYOVt+xXtp2lezhEjHuH9SFeVzt/e15Pn9psenrXOnwCGbkd9Z91/jAkBjOskbGNBFE3UqFBv7Zc45/2Ucgnc/ap3TWH5V0Axbn4u4SPC7WfPsrfMrexbIE40gfMGacul7osFxgXddcVQFAkARsDbncRROEXfCNNKOE9XNZLi8rhWy9vmzG3mptQw+Of5u0jFwdpx4karxnZdXvhJfAMvQFdA4KrmQiWNOfPO5";
     /**
      * 国通交易通知
      * @return void
@@ -2752,18 +2752,18 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
-//        try {
-//            $lib = new GetDataLib();
-//
-//            $wait_data = $lib->dataGuoTong($datas['reqdatajson']);
-//            if ($datas['reqdatajson']['txnsts'] == 'S' && $datas['reqdatajson']['txncd'] == '0200000000') {
-//                $res = $this->uploadflashdata($wait_data);
-//            }
-//        } catch (\Exception $e) {
-//            // 这里需要加控制，
-////            return json('RESP_x');
-//        }
-//        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
+        $business = new GetDataBusiness();
+        $data = $business->decryptRsa($datas['data'], $this->guotong_private_key);
+        try {
+            $lib = new GetDataLib();
+
+            $wait_data = $lib->dataHarmony(json_decode($data,true));
+             $res = $this->uploadflashdata($wait_data);
+
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            return "false";
+        }
         return "success";
     }
 
@@ -2960,7 +2960,7 @@ u0xATiRXeS7Ci47ciA==
                 return "SUCCESS";
             }elseif($datas['action'] == "activity"){
                 //流量卡
-                $pos = Db::name("pos")->where(array('customer_no' => $data['merchant_id']))->find();
+                $pos = Db::name("pos")->where(array('customer_no' => $datas['merchant_id']))->find();
 
                 //操作流量卡分成
                 $apply = array(
