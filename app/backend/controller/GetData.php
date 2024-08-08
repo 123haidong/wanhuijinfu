@@ -2756,10 +2756,58 @@ class GetData extends Finance
         $data = $business->decryptRsa($datas['data'], $this->guotong_private_key);
         try {
             $lib = new GetDataLib();
-
             $wait_data = $lib->dataHarmony(json_decode($data,true));
              $res = $this->uploadflashdata($wait_data);
 
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            return "false";
+        }
+        return "success";
+    }
+
+
+    private $chuangzhitong_private_key = "MIICeAIBADANBgkqhkiG9w0BAQEFAASCAmIwggJeAgEAAoGBAMhzQ9xMZdFsRihBHut9C9tTgqknDrcYnK8SD9cSUyFTeDV874QE4XZvZ5EM3bQgEHussJ6SSRStn9xuD+YVzJuXtwOEGDKvlrPo2QFyykSdnoeRtayBeQhD920L8tEu15MOUPrvGpSF0HLoOwlEwqPcz/MIB+5h4pDxheSGQUdvAgMBAAECgYAbW+gqPF81S1L0EZdXyvSAVhCiZ8tRYFGab5ur3jtsdAkXO9sxKL1hPelj2d60xB+b0cE1k3/YC66jFn6jB9yqLd8ytlhz+TFiWpAHgPDy5YqSgqYfld3rrbLiaJjbxqC0N85eIG/LWTXsZtzEkiaPGwWrpooeuituSCutRr9v0QJBAPfiki0VWA7MElDMhwwiIUqEfItFcKsR5bYf5Kq0ro1JW/uaHdk2+H/gBg5NXhi1adEKMnQgUm1aq3ZVlicqFvkCQQDPAylRbPckoW6ugQOhr39vrdT09mT+DgcBKWjbLpzoWJY/Fg2vzmFL0d7vIWZm8lE2BWHmIni3bI1RAUWSumOnAkEAroapIHDMpO5tXtIBqztEcTDCd1QWtXtOXmIqHz5DP1qNFqI1rb+USoQx/1Pdkkv4CqPBTh2Lq06RNimgJEbwEQJBAJer+EzpalZTVPXUHuYK4HLhySLFmI8vleA7B9F3YI03wrVsIhEKQ+06Un2gWhfZOLk8zlLANPQnO477QI9VswcCQQDvMoXakRMAKFswqEFX14u8UHrimLOiNruYjwSnq6xwgKYKBsmY3CsNI2ORbR+Jbq8S8rPLrnCSNnvHtg4FBduP";
+    /**
+     * 创之通
+     * @return string
+     */
+    public function getChuangzhitong()
+    {
+        //获取三方的数据
+        Log::record('getChuangzhitong');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $business = new GetDataBusiness();
+        $data = $business->decryptRsa($datas['data'], $this->chuangzhitong_private_key);
+        $data_array = json_decode($data,true);
+        $lib = new GetDataLib();
+        try {
+            if ($data_array['type'] == 4){
+                $wait_data = $lib->dataReceipts($data_array['content']);
+                $res = $this->uploadflashdata($wait_data);
+            }elseif ($data_array['type'] == 2){
+                //1.SN表记录商户名和商户编号
+                Db::name('pos')->where(['pos_sn' => $data_array['content']['sn']])->update(['customer_no' => $data_array['content']['merchantId'], 'merchants_name' => $data_array['content']['merchantName'], 'update_time' => time()]);
+            }elseif ($data_array['type'] == 8){
+                //操作流量卡分成
+                $finance_business = new FinanceBusiness();
+                foreach ($data_array['content'] as $key => $value) {
+                        //操作流量卡分成
+                        $apply = array(
+                            "posSn" => $value['sn'],
+                            "guaranteeCash" => 0,
+                            "actTime" => date("Y-m-d H:i:s", time()),
+                            "customerNo" => $value['merchantId'],
+                            "brandNo" => "8362899668",
+                            "brandNoRelation" => "8360822033,8362899668",
+                            "tran_time" => date('Y-m-d H:i:s'),
+                            "order_id" => $value['feeList'][0]['orderId']
+                        );
+                        $finance_business->operating_split($apply);
+                }
+            }
         } catch (\Exception $e) {
             // 这里需要加控制，
             return "false";

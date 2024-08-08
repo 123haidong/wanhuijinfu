@@ -380,6 +380,9 @@ Route::post('getShengYibaoData', 'backend/GetData/getShengYibaoData');
 Route::post('getHarmony', 'backend/GetData/getHarmony');
 
 
+Route::post('getChuangzhitong', 'backend/GetData/getChuangzhitong');
+
+
 
 
 

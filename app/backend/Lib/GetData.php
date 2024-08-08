@@ -2128,6 +2128,114 @@ class GetData
 
     }
 
+    /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataHarmony($data)
+    {
+        $datas = [];
+        $time = strtotime($data['txnday'] . $data['txntime']);
+        $time = date('Y-m-d H:i:s',$time);
+
+        $datas['tran_time'] = $time;
+        $datas['amount'] = $data['txnSamt'];
+        $datas['service_charge_fee'] = $data['txnFee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+//        if ($data['crdflg'] == "01") {
+//            $datas['card_type'] = 0;
+//        }
+
+        $datas['order_id'] = $data['orderid'];
+        $datas['rrn'] = $data['orderid'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = isset($data['hrtMid']) ? $data['hrtMid'] : "";
+        $datas['merchant_name'] = "";
+        if ($data['txnType'] == "扫码" ) {
+            $datas['fee_type'] = "Q";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if (isset($data['servicefee'])) {
+            if ($data['servicefee'] > 0) {
+                $datas['withhold_price'] = $data['servicefee'];
+                $datas['category'] = 2;
+            }
+        }
+
+        if (isset($data['gprsmoney'])) {
+            if ($data['gprsmoney'] > 0) {
+                $datas['withhold_price'] = $data['gprsmoney'];
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+
+    /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataChuangzhitong($data)
+    {
+        $datas = [];
+        $time = strtotime($data['trans_time']);
+        $time = date('Y-m-d H:i:s',$time);
+
+        $datas['tran_time'] = $time;
+        $datas['amount'] = $data['amount']/100;
+        $datas['service_charge_fee'] = $data['fee_amount']/1000;
+        $datas['settleAmount'] = $datas['amount'] - $datas['fee_amount'];
+
+        $datas['card_type'] = 1;
+//        if ($data['crdflg'] == "01") {
+//            $datas['card_type'] = 0;
+//        }
+
+        $datas['order_id'] = $data['order_id'];
+        $datas['rrn'] = $data['order_id'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = isset($data['merch_no']) ? $data['merch_no'] : "";
+        $datas['merchant_name'] = "";
+        if ($data['busi_type'] == "扫码" ) {
+            $datas['fee_type'] = "Q";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if (isset($data['servicefee'])) {
+            if ($data['servicefee'] > 0) {
+                $datas['withhold_price'] = $data['servicefee'];
+                $datas['category'] = 2;
+            }
+        }
+
+        if (isset($data['gprsmoney'])) {
+            if ($data['gprsmoney'] > 0) {
+                $datas['withhold_price'] = $data['gprsmoney'];
+                $datas['category'] = 3;
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
 
     /**
      * 国通
@@ -2543,7 +2651,7 @@ class GetData
         } elseif ($data['tradeType'] == "upsT0") {
             $datas['transType'] = "YM";
         }elseif ($data['tradeType'] == "SCAN") {
-                $datas['transType'] = "Q";
+            $datas['transType'] = "Q";
         }
         $datas['single_poundage'] = $data['txRate'];
         $datas['sys_resp_code'] = "success";
