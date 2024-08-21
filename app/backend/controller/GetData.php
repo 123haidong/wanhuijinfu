@@ -2744,7 +2744,7 @@ class GetData extends Finance
     public function guoTongWei()
     {
         //获取三方的数据
-        Log::record('guoTong');
+        Log::record('guoTongWei');
         $data = file_get_contents('php://input');
         Log::record($data);
         $datas = json_decode($data, true);
