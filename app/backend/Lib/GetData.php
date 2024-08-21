@@ -2081,6 +2081,59 @@ class GetData
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
+    public function dataGuoTongWei($data)
+    {
+        $datas = [];
+        $time = strtotime($data['orderdat'] . $data['ordertime']);
+        $time = date('Y-m-d H:i:s');
+
+        $datas['tran_time'] = $time;
+        $datas['amount'] = $data['txnamt'];
+        $datas['service_charge_fee'] = $data['ssfee'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['paychannel'] == "05") {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['logno'];
+        $datas['rrn'] = $data['logno'];
+        $datas['pos_sn'] = $data['termphyno'];
+        $datas['merchantid'] = isset($data['mercid']) ? $data['mercid'] : "";
+        $datas['merchant_name'] = "";
+        if ($data['paychannel'] == '01' || $data['paychannel'] == '02'|| $data['paychannel'] == '03' || $data['paychannel'] == '04') {
+            $datas['fee_type'] = "Q";
+        } elseif ($data['paychannel'] == '07') {
+            $datas['fee_type'] = "YM";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = $data['txf'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['paychannel'] == "11") {
+            $datas['category'] = 2;//服务费代扣交易
+        }
+
+        if (isset($data['wlfwf'])){
+            if ($data['wlfwf'] > 0){
+                $datas['category'] = 3;//服务费代扣交易
+            }
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+
+    /**
+     * 国通
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
     public function dataShengYibao($data)
     {
 //        "dataJson": {

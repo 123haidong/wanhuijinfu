@@ -2709,7 +2709,7 @@ class GetData extends Finance
     }
 
     /**
-     * 国通交易通知
+     * 国通交易通知（传统）
      * @return void
      */
     public function guoTong()
@@ -2737,6 +2737,30 @@ class GetData extends Finance
 //            return json('RESP_x');
         }
 //        {"timestamp":1658460916,"totcount":0,"errormsg":"推送成功","data":null,"errorcode":"00000","datajson":null}
+        return json($return);
+    }
+
+
+    public function guoTongWei()
+    {
+        //获取三方的数据
+        Log::record('guoTong');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $return['timestamp'] = time();
+        $return['errormsg'] = "推送成功";
+        $return['errorcode'] = "00000";
+        try {
+            $lib = new GetDataLib();
+
+            $wait_data = $lib->dataGuoTongWei($datas['reqdatajson']);
+            if ($datas['reqdatajson']['txnsts'] == 'S' && $datas['reqdatajson']['txncd'] == '0200000000') {
+                $res = $this->uploadflashdata($wait_data);
+            }
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+        }
         return json($return);
     }
 

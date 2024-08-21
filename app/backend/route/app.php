@@ -276,6 +276,10 @@ Route::rule('getPublicOpenid', 'backend/Xiaohui/getPublicOpenid');
 Route::post('guoTong', 'backend/GetData/guoTong');
 Route::post('guoTongSim', 'backend/GetData/guoTongSim');
 /**
+ * 国通微智能
+ */
+Route::post('guoTong', 'backend/GetData/guoTong');
+/**
  * 卡友
  */
 Route::post('getCardFriendData', 'backend/GetData/getCardFriendData');
