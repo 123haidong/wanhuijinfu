@@ -2753,11 +2753,8 @@ class GetData extends Finance
         $return['errorcode'] = "00000";
         try {
             $lib = new GetDataLib();
-
             $wait_data = $lib->dataGuoTongWei($datas['reqdatajson']);
-            if ($datas['reqdatajson']['txnsts'] == 'S' && $datas['reqdatajson']['txncd'] == '0200000000') {
                 $res = $this->uploadflashdata($wait_data);
-            }
         } catch (\Exception $e) {
             // 这里需要加控制，
         }
