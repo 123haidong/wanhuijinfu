@@ -1026,6 +1026,77 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 交易通知（胜付通）
+     * @return string
+     */
+    public function getShengFuTong()
+    {
+        $data = request()->post();
+        Log::record("getShengFuTong");
+        Log::record($data);
+        if (array_key_exists('businessType', $data)) {
+            $res = json_decode($data['dataJson'], true);
+            if ($data['businessType'] == 6) {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $res['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $res['merchantId'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date("Y-m-d H:i:s", time()),
+                    "order_id" => $this->make_businessnumber(6)
+                );
+                $finance = new FinanceBusiness();
+                $finance->operating_split($apply);
+            }elseif($data['businessType'] == 4){
+                $data_sheet = Db::name("deal_flow_sft")->where('order_id',$res['orderId'])->find();
+                $data_sheet['fee'] = $res['fee'];
+                $data_sheet['order_id'] = "sft".$data_sheet['order_id'].$res['txnTime'];
+                //这里处理用户逻辑
+                try {
+                    $lib = new GetDataLib();
+                    $datas = $lib->ShengFuTong($data_sheet);
+                    $res = $this->uploadflashdata($datas);
+                    $result = "SUCCESS";
+                } catch (\Exception $e) {
+                    // 这里需要加控制，
+                    $result = "SUCCESS";
+                }
+            }
+        }else{
+            //将数据保存到数据表中
+            //Epay 数据转为乐刷数据
+            $brush['order_id'] = $data['orderId'];
+            $brush['merchantid'] = $data['merchantId'];
+            $brush['tran_time'] = date('Y-m-d H:i:s', strtotime($data['txnTime']));
+            $brush['amount'] = $data['amt'] / 100;
+//            $brush['service_charge_fee'] = $data['fee'];
+            $pay_type = json_decode($data['extData'], true);
+            $brush['fee_type'] = "B";
+            if ($data['txnType'] == "SCP" ) {
+                $brush['fee_type'] = "Q";
+            }
+
+            $brush['card_type'] = 1;
+            if ($pay_type['cardType'] == 'DC') {
+                $brush['card_type'] = 0;
+            }
+            $brush['pos_sn'] = $pay_type['sn'];
+            $brush['merchant_name'] = $pay_type['merchantName'];
+            $brush['category'] = 1;
+            $brush['add_time'] = date('Y-m-d H:i:s');
+            Db::name("deal_flow_sft")->insert($brush);
+            $result = "SUCCESS";
+        }
+        return $result;
+
+    }
+
+
     /**
      * 合利宝（AES）
      * @return string

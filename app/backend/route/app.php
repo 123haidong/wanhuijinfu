@@ -290,6 +290,8 @@ Route::post('getCardFriendData', 'backend/GetData/getCardFriendData');
  */
 Route::post('getChanlac', 'backend/GetData/getChanlac');
 
+Route::post('getShengFuTong', 'backend/GetData/getShengFuTong');
+
 ///**
 // * 快汇宝
 // */

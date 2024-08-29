@@ -631,6 +631,26 @@ class GetData
 
 
     /**
+     * 胜钱乐
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function ShengFuTong($data)
+    {
+        $brush = $data;
+        //Epay 数据转为乐刷数据
+        $brush['rrn'] = $data['order_id'];
+        $brush['service_charge_fee'] = $data['fee'];
+        $brush['status'] = "success";;
+        $brush['sys_resp_code'] = "success";
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
+
+    /**
      * 合利宝（AES）
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
