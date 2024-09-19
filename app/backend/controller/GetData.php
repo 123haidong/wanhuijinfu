@@ -1034,6 +1034,8 @@ class GetData extends Finance
     public function getShengFuTong()
     {
         $data = $_POST;
+        $datas = file_get_contents('php://input');
+        Log::record($datas);
         Log::record("getShengFuTong");
         Log::record($data);
         if (array_key_exists('businessType', $data)) {
