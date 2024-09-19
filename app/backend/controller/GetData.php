@@ -1033,7 +1033,7 @@ class GetData extends Finance
      */
     public function getShengFuTong()
     {
-        $data = request()->post();
+        $data = $_POST;
         Log::record("getShengFuTong");
         Log::record($data);
         if (array_key_exists('businessType', $data)) {
