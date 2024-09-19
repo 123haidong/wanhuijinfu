@@ -1970,6 +1970,64 @@ class GetData extends Finance
         return $result;
     }
 
+    /**
+     * 恒付通（绑定）
+     * @return \think\response\Json
+     */
+    public function PosBinding()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("PosBinding");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        $datas = json_decode($datas, true);
+        //这里处理用户逻辑
+        try {
+            //1.SN表记录商户名和商户编号
+            Db::name('pos')->where(['pos_sn' => $datas['sn']])->update(['customer_no' => $datas['merID'], 'merchants_name' => $datas['userName'], 'update_time' => time()]);
+            $result['code'] = 1;
+            $result['msg'] = "成功";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result['code'] = 0;
+            $result['msg'] = "失败";
+        }
+        return json($result);
+
+    }
+
+    /**
+     * 恒付通
+     * @return \think\response\Json
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     * @throws \think\exception\DbException
+     */
+    public function DfPayInfo()
+    {
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        Log::record('DfPayInfo');
+        Log::record($data);
+        //$data = '{"msg":"获取成功","code":200,"data":{"total":2599,"list":[{"id":"7a0a3565f43d4e9eacca16c91ffc4012","id2":"750798797268844544","srcOrderId":"656d9994354749dcaff21dddb4214d1f","tradeType":"2","orderFrom":"30","orgCode":"A00100350010000c","deviceVendor":null,"deviceType":"55","deviceCode":"T12001908532","parentAgentId":"b2e947626c744c4bb14a512cbb3a29a3","agentId":"ae222177a132413ab484725a50e528ff","agentAccount":"151****7231","agentName":"黄桂成","merchantId":"64a197d0e52a4692a32a8f3e3a9a0a5e","merchantCode":"972390015420264","merchantName":"黄桂成","merchantPhone":"151****7231","deviceSn":"T12001908532","tradeAmount":10.1,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:48:22","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:41:45","creator":"定时任务","createTime":"2022-09-03 19:26:22","modifier":"定时任务","modifyTime":"2022-09-03 19:41:45","recStatus":"N","paymentType":null,"rateType":"3","pan":null,"tradeFee":0.03,"settAmount":10.07,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null},{"id":"06fb97b8aec944c5a63776f84dceeea6","id2":"750798838154919936","srcOrderId":"d9810ce4479f4dd491d238ad0947294b","tradeType":"0","orderFrom":"30","orgCode":"A0010035000o","deviceVendor":null,"deviceType":"55","deviceCode":"T13700417943","parentAgentId":"6ecadd22cbbf455f8c8c29bd6572e1d6","agentId":"53f2a33001784fdd81b9eb7ecf5f197e","agentAccount":"159****8363","agentName":"陈睿","merchantId":"f329c5644651487b9d97ababe9219fc3","merchantCode":"972997415756702","merchantName":"厉国君","merchantPhone":"135****9939","deviceSn":"T13700417943","tradeAmount":986,"singleFee":0,"tradeRate":0.003,"tradeTime":"2022-09-03 18:52:25","tradeStatus":"1","tradeRemark":"00","orderStatus":"3","processStatus":"2","processRemark":"定时任务","processTime":"2022-09-03 19:46:04","creator":"定时任务","createTime":"2022-09-03 19:26:32","modifier":"定时任务","modifyTime":"2022-09-03 19:46:04","recStatus":"N","paymentType":null,"rateType":"3","pan":"622623****0050","tradeFee":2.96,"settAmount":983.04,"settStatus":"1","isNotice":"N","isProfit":null,"agentNum":null}}';
+        //$data = '{"data":[{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304929","posNum":"00003202K9624650006100","poundage":81,"sendDate":"20230202201438","transamt":21200},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304921","posNum":"00003202K9624650006100","poundage":66,"sendDate":"20230202201105","transamt":17400},{"crdTyp":"0","mercFeeType":"支付宝","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304220","posNum":"00003202K9624650006100","poundage":33,"sendDate":"20230202174631","transamt":8800},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304206","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202174019","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304199","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202173936","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202303800","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202163614","transamt":10000}],"resultCode":"1","resultDesc":"成功"}';
+        $data = json_decode($data, true);
+        $pos = Db::name('pos')->where(['customer_no' => $data['merID']])->field('pos_sn')->find();
+        $data['pos_sn'] = $pos['pos_sn'];
+        $lib = new GetDataLib();
+        try {
+            $datas = $lib->dataDfPayInfo($data);
+            $this->uploadflashdata($datas);
+            $result['code'] = 1;
+            $result['msg'] = "成功";
+        }catch (\Exception $e){
+            $result['code'] = 0;
+            $result['msg'] = "失败";
+        }
+        return json($result);
+    }
+
 
     /**
      *用户交易通知（金控）

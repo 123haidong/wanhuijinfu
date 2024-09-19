@@ -389,6 +389,10 @@ Route::post('getHarmony', 'backend/GetData/getHarmony');
 Route::post('getChuangzhitong', 'backend/GetData/getChuangzhitong');
 
 
+Route::post('DfPayInfo', 'backend/GetData/DfPayInfo');
+
+Route::post('PosBinding', 'backend/GetData/PosBinding');
+
 
 
 

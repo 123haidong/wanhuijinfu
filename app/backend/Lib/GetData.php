@@ -404,6 +404,52 @@ class GetData
     }
 
 
+
+    /**
+     * 恒付通数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataDfPayInfo($data)
+    {
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['orderNo'];
+        $brush['rrn'] = $data['orderNo'];
+        $brush['merchantid'] = $data['merID'];
+        $brush['tran_time'] = $data['payDate'];
+        $brush['amount'] = $data['money']*100;
+        $brush['service_charge_fee'] = ((float)$data['allServiceFee'] - (float)$data['oneServiceFee'])*100;
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['orderType'] == "33") {//
+            $brush['fee_type'] = "Q";
+        } elseif($data['orderType'] == "39"){
+            if ($data['bigAmountType'] == 0){
+                $brush['fee_type'] = "YM";
+            }
+        } else {
+            $brush['fee_type'] = "B";
+        }
+        $brush['card_type'] = 1;
+
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['pos_sn'];
+        $brush['merchant_name'] = $data['userName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['single_poundage'] = $data['oneServiceFee']*100;
+        $brush['withhold_price'] = 0;
+
+        $brush['category'] = 1;
+        if ($data['superServiceFee'] > 0) {
+            $brush['withhold_price'] = $data['superServiceFee']*100;
+            $brush['category'] = 3;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
     /**
      * 乐Epay数据转换
      * @param $data
