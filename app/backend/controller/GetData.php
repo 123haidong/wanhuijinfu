@@ -1068,8 +1068,9 @@ class GetData extends Finance
                     // 这里需要加控制，
                     $result = "SUCCESS";
                 }
+            }else{
+                $result = "SUCCESS";
             }
-            $result = "SUCCESS";
         }else{
             //将数据保存到数据表中
             //Epay 数据转为乐刷数据
