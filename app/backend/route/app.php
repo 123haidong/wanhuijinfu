@@ -393,6 +393,10 @@ Route::post('DfPayInfo', 'backend/GetData/DfPayInfo');
 
 Route::post('PosBinding', 'backend/GetData/PosBinding');
 
+Route::post('getSupremeTreasureData', 'backend/GetData/getSupremeTreasureData');
+
+
+
 
 
 
