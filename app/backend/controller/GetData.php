@@ -2062,15 +2062,18 @@ class GetData extends Finance
                 $data['pos_sn'] = $pos['pos_sn'];
                 $datas = $lib->dataDfPayInfo($data);
                 $this->uploadflashdata($datas);
-                $result['code'] = 1;
+                $result['code'] = 200;
                 $result['msg'] = "成功";
+                $result['data'] = "";
             }catch (\Exception $e){
-                $result['code'] = 0;
+                $result['code'] = 200;
                 $result['msg'] = "失败";
+                $result['data'] = "";
             }
         }else{
-            $result['code'] = 1;
+            $result['code'] = 200;
             $result['msg'] = "成功";
+            $result['data'] = "";
         }
         return json($result);
     }
