@@ -2056,23 +2056,15 @@ class GetData extends Finance
         //$data = '{"data":[{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304929","posNum":"00003202K9624650006100","poundage":81,"sendDate":"20230202201438","transamt":21200},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304921","posNum":"00003202K9624650006100","poundage":66,"sendDate":"20230202201105","transamt":17400},{"crdTyp":"0","mercFeeType":"支付宝","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304220","posNum":"00003202K9624650006100","poundage":33,"sendDate":"20230202174631","transamt":8800},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304206","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202174019","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202304199","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202173936","transamt":9900},{"crdTyp":"1","mercFeeType":"双免","mercName":"山东省青岛市市南区个体苏乃香","mercNum":"666452000003992","mercSysNo":"230202303800","posNum":"00003202K9624650006100","poundage":38,"sendDate":"20230202163614","transamt":10000}],"resultCode":"1","resultDesc":"成功"}';
         $data = json_decode($data, true);
         $lib = new GetDataLib();
-        if (array_key_exists('payType',$data)){
-            try {
-                $pos = Db::name('pos')->where(['customer_no' => $data['merID']])->field('pos_sn')->find();
-                $data['pos_sn'] = $pos['pos_sn'];
-                $datas = $lib->dataDfPayInfo($data);
-                $this->uploadflashdata($datas);
-                $result['code'] = 200;
-                $result['msg'] = "成功";
-                $result['data'] = "";
-            }catch (\Exception $e){
-                $result['code'] = 200;
-                $result['msg'] = "失败";
-                $result['data'] = "";
-            }
-        }else{
+        try {
+            $datas = $lib->dataSupremeTreasure($data);
+            $this->uploadflashdata($datas);
             $result['code'] = 200;
             $result['msg'] = "成功";
+            $result['data'] = "";
+        }catch (\Exception $e){
+            $result['code'] = 200;
+            $result['msg'] = "失败";
             $result['data'] = "";
         }
         return json($result);

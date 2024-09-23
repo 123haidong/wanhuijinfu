@@ -451,6 +451,50 @@ class GetData
 
 
     /**
+     * 至尊宝
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataSupremeTreasure($data)
+    {
+//        {"id":1022145264229679104,"deviceType":"55","deviceCode":"00002402012981433519","merchantCode":"220222759492790","merchantName":"\u5f20\u5f71","merchantPhone":"170****2557","tradeAmount":892,"singleFee":0,"tradeRate":0.003,"tradeTime":"2024-09-21 13:50:51","tradeStatus":"1","rateType":"41","pan":null,"tradeFee":2.68,"settAmount":889.32,"modifyTime":"2024-09-21 14:10:17","tradeRemark":"\u301000\u3011\u4ea4\u6613\u652f\u4ed8\u6210\u529f","trafficSingleFee":null,"activityCouponFee":null,"tradeType":"10","settStatus":"1","variableTradeRate":0,"variableTradeRate2":0,"variableTradeRate3":0,"excellentTradeRate":0,"rateCapping":null}
+        $brush = [];
+        //Epay 数据转为乐刷数据
+        $brush['order_id'] = $data['id'];
+        $brush['rrn'] = $data['id'];
+        $brush['merchantid'] = $data['merchantCode'];
+        $brush['tran_time'] = $data['tradeTime'];
+        $brush['amount'] = $data['tradeAmount'];
+        $brush['service_charge_fee'] = $data['tradeFee'];
+        //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
+        if ($data['tradeRate'] <= 0.0038) {//
+            $brush['fee_type'] = "Q";
+        } else {
+            $brush['fee_type'] = "B";
+        }
+        $brush['card_type'] = 1;
+        if ($data['tradeRate'] == 20) {
+            $brush['card_type'] = 0;
+        }
+        $brush['status'] = "success";;
+        $brush['pos_sn'] = $data['deviceCode'];
+        $brush['merchant_name'] = $data['merchantName'];
+        $brush['sys_resp_code'] = "success";
+        $brush['single_poundage'] = $data['singleFee'];
+        $brush['withhold_price'] = 0;
+
+        $brush['category'] = 1;
+        if ($data['trafficSingleFee'] > 0) {
+            $brush['withhold_price'] = $data['trafficSingleFee'];
+            $brush['category'] = 3;
+        }
+        $brush['traceno'] = "";
+        $datas[0] = $brush;
+        return $datas;
+    }
+
+
+    /**
      * 乐Epay数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
