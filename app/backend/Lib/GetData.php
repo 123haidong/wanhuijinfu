@@ -410,7 +410,7 @@ class GetData
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
      */
-    public function dataDfPayInfo($data)
+    public function dataPayInfo($data)
     {
         $brush = [];
         //Epay 数据转为乐刷数据
@@ -418,31 +418,32 @@ class GetData
         $brush['rrn'] = $data['orderNo'];
         $brush['merchantid'] = $data['merID'];
         $brush['tran_time'] = $data['payDate'];
-        $brush['amount'] = $data['money']*100;
-        $brush['service_charge_fee'] = ((float)$data['allServiceFee'] - (float)$data['oneServiceFee'])*100;
+        $brush['amount'] = $data['money']/100;
+        $brush['service_charge_fee'] = ($brush['amount'] * $data['rate']);
         //(交易类型 DEBIT_BY_CARD:借记卡，CREDIT_BY_CARD:贷记卡，WECHAT:微信，ALIPAY:支付宝，CLOUD_PAY:云闪付（默认贷记卡）)
-        if ($data['orderType'] == "33") {//
+        if ($data['rate'] <= 0.0038) {//
             $brush['fee_type'] = "Q";
-        } elseif($data['orderType'] == "39"){
-            if ($data['bigAmountType'] == 0){
-                $brush['fee_type'] = "YM";
-            }
-        } else {
+        }  else {
             $brush['fee_type'] = "B";
         }
         $brush['card_type'] = 1;
+        if ($data['bankCardType'] == 1){
+            $brush['card_type'] = 0;
+        }
+
 
         $brush['status'] = "success";;
-        $brush['pos_sn'] = $data['pos_sn'];
+        $brush['pos_sn'] = $data['sn'];
         $brush['merchant_name'] = $data['userName'];
         $brush['sys_resp_code'] = "success";
-        $brush['single_poundage'] = $data['oneServiceFee']*100;
+        $brush['single_poundage'] = 0;
         $brush['withhold_price'] = 0;
 
         $brush['category'] = 1;
-        if ($data['superServiceFee'] > 0) {
-            $brush['withhold_price'] = $data['superServiceFee']*100;
-            $brush['category'] = 3;
+
+        if ($data['businessType'] == "2") {
+            $brush['withhold_price'] = $brush['amount'];
+            $brush['category'] = 2;
         }
         $brush['traceno'] = "";
         $datas[0] = $brush;

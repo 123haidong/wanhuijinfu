@@ -391,9 +391,9 @@ Route::post('getHarmony', 'backend/GetData/getHarmony');
 Route::post('getChuangzhitong', 'backend/GetData/getChuangzhitong');
 
 
-Route::post('DfPayInfo', 'backend/GetData/DfPayInfo');
+Route::post('PayInfo', 'backend/GetData/PayInfo');
 
-Route::post('PosBinding', 'backend/GetData/PosBinding');
+Route::post('SimFeeNotice', 'backend/GetData/SimFeeNotice');
 
 Route::post('getSupremeTreasureData', 'backend/GetData/getSupremeTreasureData');
 
