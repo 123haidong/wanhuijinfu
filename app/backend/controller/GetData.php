@@ -2881,6 +2881,58 @@ class GetData extends Finance
 
     }
 
+
+
+    /**
+     * 盛刷
+     * @return string|void
+     */
+    public function getShengShuaData()
+    {
+        //获取三方的数据
+        Log::record('getShengShuaData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        if ($datas['busTyp'] == 2) {//交易通知
+            try {
+                $lib = new GetDataLib();
+                $wait_data = $lib->dataShengShua($datas);
+                $this->uploadflashdata($wait_data);
+                $result['respCode'] = "00";
+                $result['respMsg'] = "成功";
+            } catch (\Exception $e) {
+                $result['respCode'] = "01";
+                $result['respMsg'] = "失败";
+            }
+        } elseif ($datas['busTyp'] == 5) {//流量卡扣费通知
+            try {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => ['sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $datas['mercId'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+                $result['respCode'] = "00";
+                $result['respMsg'] = "成功";
+            } catch (\Exception $e) {
+                $result['respCode'] = "01";
+                $result['respMsg'] = "失败";
+            }
+        } else {
+            $result['respCode'] = "00";
+            $result['respMsg'] = "成功";
+        }
+         return json($result);
+    }
+
     /**
      * 国通交易通知（传统）
      * @return void

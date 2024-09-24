@@ -383,6 +383,8 @@ Route::post('getDataWithhold', 'backend/GetData/getDataWithhold');
  */
 Route::post('getShengYibaoData', 'backend/GetData/getShengYibaoData');
 
+Route::post('getShengShuaData', 'backend/GetData/getShengShuaData');
+
 Route::post('getHarmony', 'backend/GetData/getHarmony');
 
 

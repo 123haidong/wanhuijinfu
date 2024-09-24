@@ -2285,7 +2285,47 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        $datas['withhold_price'];
+        $datas['withhold_price'] = 0;
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
+     * 盛刷
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataShengShua($data)
+    {
+        $datas = [];
+        $time = date('Y-m-d H:i:s',$data['txnTm']);
+        $datas['tran_time'] = $time;
+
+        $datas['amount'] = $data['txnAmt'];
+        $datas['service_charge_fee'] = $datas['mercFeeAmt'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+        $datas['card_type'] = 1;
+        if ($data['crdFlg'] == "DC") {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['logNo'];
+        $datas['rrn'] = $data['logNo'];
+        $datas['pos_sn'] = $data['sn'];
+        $datas['merchantid'] = isset($data['mercId']) ? $data['mercId'] : "";
+        $datas['merchant_name'] = $data['mercNm'];
+        if ($data['crdFlg'] == "OA") {
+            $datas['fee_type'] = "Q";
+        }else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $datas['withhold_price'] = 0;
         $data_wait[0] = $datas;
         return $data_wait;
 
