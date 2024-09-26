@@ -52,6 +52,9 @@ Route::post('getElectricSilverData', 'backend/GetData/getElectricSilverData');
 Route::post('getEasyAcceptData', 'backend/GetData/getEasyData');
 //嘉联
 Route::post('getJiaLianData', 'backend/GetData/getJiaLianData');
+Route::post('getJiaLianSimData', 'backend/GetData/getJiaLianSimData');
+
+
 //合利宝
 Route::post('zyb-dist/dist/getTreasureData', 'backend/GetData/getTreasureData');
 

@@ -1100,7 +1100,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['trans_time'];
         $datas['amount'] = $data['amount'] / 100;
-        $datas['service_charge_fee'] = 0.1;
+        $datas['service_charge_fee'] = $datas['amount'] * 0.006;
         switch ($data['pay_type']) {
             case 01 || 11 || 12:
                 $datas['card_type'] = 0;

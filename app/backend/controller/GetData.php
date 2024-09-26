@@ -1701,6 +1701,42 @@ class GetData extends Finance
 
 
     /**
+     *嘉联流量卡
+     * @return bool|\think\response\Json
+     */
+    public function getJiaLianSimData()
+    {
+        $data = file_get_contents('php://input');
+        Log::record('getJiaLianSimData');
+        Log::record($data);
+        $wait_data = json_decode($data, true);
+        $business = new FinanceBusiness();
+        try {
+            //操作流量卡分成
+            $apply = array(
+                "posSn" => $wait_data['pos_sn'],
+                "guaranteeCash" => 0,
+                "actTime" => date("Y-m-d H:i:s", time()),
+                "customerNo" => $wait_data['merch_no'],
+                "brandNo" => "8362899668",
+                "brandNoRelation" => "8360822033,8362899668",
+                "tran_time" => date('Y-m-d H:i:s'),
+                "order_id" => $wait_data['order_id']
+            );
+            $business->operating_split($apply);
+            $result['ret_code'] = "00";
+            $result['ret_msg'] = "成功";
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['ret_code'] = "00";
+            $result['ret_msg'] = "成功";
+        }
+        return json_encode($result);
+    }
+
+
+    /**
      *用户收付呗数据通知
      * @return bool|\think\response\Json
      */
