@@ -2305,7 +2305,7 @@ class GetData
         $datas['tran_time'] = $time;
 
         $datas['amount'] = $data['txnAmt'];
-        $datas['service_charge_fee'] = $datas['mercFeeAmt'];
+        $datas['service_charge_fee'] = $data['mercFeeAmt'];
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
         $datas['card_type'] = 1;
         if ($data['crdFlg'] == "DC") {

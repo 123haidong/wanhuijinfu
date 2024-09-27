@@ -2937,16 +2937,16 @@ class GetData extends Finance
         Log::record($data);
         $datas = json_decode($data, true);
         if ($datas['busTyp'] == 2) {//交易通知
-            try {
+//            try {
                 $lib = new GetDataLib();
                 $wait_data = $lib->dataShengShua($datas);
                 $this->uploadflashdata($wait_data);
                 $result['respCode'] = "00";
                 $result['respMsg'] = "成功";
-            } catch (\Exception $e) {
-                $result['respCode'] = "01";
-                $result['respMsg'] = "失败";
-            }
+//            } catch (\Exception $e) {
+//                $result['respCode'] = "01";
+//                $result['respMsg'] = "失败";
+//            }
         } elseif ($datas['busTyp'] == 5) {//流量卡扣费通知
             try {
                 //操作流量卡分成
