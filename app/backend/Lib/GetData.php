@@ -2301,7 +2301,7 @@ class GetData
     public function dataShengShua($data)
     {
         $datas = [];
-        $time = date('Y-m-d H:i:s',$data['txnTm']);
+        $time = date('Y-m-d H:i:s',strtotime($data['txnTm']));
         $datas['tran_time'] = $time;
 
         $datas['amount'] = $data['txnAmt'];
