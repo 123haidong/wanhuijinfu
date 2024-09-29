@@ -148,6 +148,8 @@ Route::post('getChamboData', 'backend/GetData/getChamboData');
  */
 Route::post('getSeaPos', 'backend/GetData/getSeaPos');
 
+Route::post('getSeaPosSecond', 'backend/GetData/getSeaPosSecond');
+
 
 /**
  * 异步导入
