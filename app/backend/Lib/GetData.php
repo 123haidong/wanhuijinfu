@@ -427,9 +427,6 @@ class GetData
             $brush['fee_type'] = "B";
         }
         $brush['card_type'] = 1;
-        if ($data['bankCardType'] == 1){
-            $brush['card_type'] = 0;
-        }
 
 
         $brush['status'] = "success";;
