@@ -2981,7 +2981,7 @@ class GetData extends Finance
             try {
                 //操作流量卡分成
                 $apply = array(
-                    "posSn" => ['sn'],
+                    "posSn" => $datas['sn'],
                     "guaranteeCash" => 0,
                     "actTime" => date("Y-m-d H:i:s", time()),
                     "customerNo" => $datas['mercId'],
