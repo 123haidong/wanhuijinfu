@@ -585,25 +585,27 @@ class GetData extends Finance
             return $result;
         }
         $data = json_decode($rsa, true);
-        //操作流量卡分成
-        try {
-            $apply = array(
-                "posSn" => $data['terminalSn'],
-                "guaranteeCash" => 0,
-                "actTime" => date("Y-m-d H:i:s", time()),
-                "customerNo" => date('Y-m-d H:i:s', strtotime($data['transTime'])),
-                "brandNo" => "8362899668",
-                "brandNoRelation" => "8360822033,8362899668",
-                "tran_time" => date("Y-m-d H:i:s", time()),
-                "order_id" => $this->make_businessnumber(6)
-            );
-            $finance = new FinanceBusiness();
-            $finance->operating_split($apply);
-            $result['SUCCESS'] = "处理完成";
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result['FALSE'] = "处理失败";
+        if($data['serviceOrderType'] == 2){
+            //操作流量卡分成
+            try {
+                $apply = array(
+                    "posSn" => $data['terminalSn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => date('Y-m-d H:i:s', strtotime($data['transTime'])),
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date("Y-m-d H:i:s", time()),
+                    "order_id" => $this->make_businessnumber(6)
+                );
+                $finance = new FinanceBusiness();
+                $finance->operating_split($apply);
+                $result['SUCCESS'] = "处理完成";
+            } catch (\Exception $e) {
+                // 这里需要加控制，
+                $result['FALSE'] = "处理失败";
 //                $result = "交易异常";
+            }
         }
 //        } else {
 //            $result = "验证签名失败";
