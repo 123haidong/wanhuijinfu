@@ -1099,10 +1099,7 @@ class GetData
         $datas['amount'] = $data['amount'] / 100;
         $datas['service_charge_fee'] = $datas['amount'] * 0.006;
         switch ($data['pay_type']) {
-            case "01" || "11" || "12":
-                $datas['fee_type'] = "B";
-                break;
-            case "02":
+            case "01" || "11" || "12" || "02":
                 $datas['fee_type'] = "B";
                 break;
             case "03" || "30" || "31":
