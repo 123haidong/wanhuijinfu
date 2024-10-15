@@ -354,6 +354,7 @@ class GetData
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
         $brush['traceno'] = "";
+        $brush['withhold_price'] = 0;
         $brush['single_poundage'] = $data['merchD0SingleFee'] / 100;
         $datas[0] = $brush;
         return $datas;
