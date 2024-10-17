@@ -71,7 +71,7 @@ class Cluster
                 if ($pos['state_id'] == 2 && intval((time() - strtotime($pos['act_time'])) / 86400) > 30){
                     Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state'=>5]);
                 }
-                if ($pos['total_volume'] >= $policy['activate_trading'] && intval((time() - strtotime($pos['act_time'])) / 86400) <= 30){
+                if ($pos['total_volume']+$data['amount'] >= $policy['activate_trading'] && intval((time() - strtotime($pos['act_time'])) / 86400) <= 30){
                     $business->actCashOne($pos, $policy);
                 }
             }

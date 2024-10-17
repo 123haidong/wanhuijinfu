@@ -551,17 +551,17 @@ class GetData extends Finance
             $lib = new GetDataLib();
             $datas = $lib->dataOpenPay($data);
             $res = $this->uploadflashdata($datas);
-            $result['SUCCESS'] = "处理完成";
+            $result = "SUCCESS";
         } catch (\Exception $e) {
             // 这里需要加控制，
-            $result['FALSE'] = "处理失败";
+            $result = "FALSE";
 //                $result = "交易异常";
         }
 
 //        } else {
 //            $result = "验证签名失败";
 //        }
-        return json($result);
+        return $result;
 
     }
 
@@ -600,20 +600,19 @@ class GetData extends Finance
                 );
                 $finance = new FinanceBusiness();
                 $finance->operating_split($apply);
-                $result['SUCCESS'] = "处理完成";
+                $result = "SUCCESS";
             } catch (\Exception $e) {
                 // 这里需要加控制，
-                $result['FALSE'] = "处理失败";
+                $result = "FALSE";
 //                $result = "交易异常";
             }
         }else{
-            
-            $result['FALSE'] = "处理失败";
+            $result = "FALSE";
         }
 //        } else {
 //            $result = "验证签名失败";
 //        }
-        return json($result);
+        return $result;
 
     }
 
