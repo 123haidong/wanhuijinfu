@@ -607,6 +607,7 @@ class GetData extends Finance
 //                $result = "交易异常";
             }
         }else{
+            
             $result['FALSE'] = "处理失败";
         }
 //        } else {
