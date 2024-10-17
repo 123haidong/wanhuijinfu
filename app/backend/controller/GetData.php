@@ -606,6 +606,8 @@ class GetData extends Finance
                 $result['FALSE'] = "处理失败";
 //                $result = "交易异常";
             }
+        }else{
+            $result['FALSE'] = "处理失败";
         }
 //        } else {
 //            $result = "验证签名失败";
