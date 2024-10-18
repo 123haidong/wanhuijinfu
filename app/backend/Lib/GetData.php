@@ -1207,6 +1207,47 @@ class GetData
 
 
     /**
+     * 融和通数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataRongHeTong($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmount'];
+        $datas['service_charge_fee'] = ($data['amount']  * $data['transRate']);
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "DEBIT") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['transOrderNo'];
+        $datas['rrn'] = $data['transOrderNo'];
+        $datas['pos_sn'] = $data['terminalId'];
+        $datas['merchantid'] = $data['merchantNo'];
+        $datas['merchant_name'] = $data['merchantName'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+
+        if ($data['groupType'] == "POS_STANDARD" || $data['groupType'] == "POS_VIP" || $data['groupType'] == "CLOUD_QUICK_PASS" || $data['groupType'] == "YL_CODE_MORE" || $data['groupType'] == "YL_JSAPI_MORE") {
+            $datas['fee_type'] = "B";
+        } else {
+            $datas['fee_type'] = "Q";
+        }
+        if ($datas['serviceFeeFalg'] == 1){
+            $datas['category'] = 2;
+        }
+        if ($datas['flowFeeFlag'] == 1){
+            $datas['category'] = 3;
+        }
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
      * 恒运通数据转换
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

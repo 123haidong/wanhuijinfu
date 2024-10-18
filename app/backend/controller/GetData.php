@@ -585,7 +585,7 @@ class GetData extends Finance
             return $result;
         }
         $data = json_decode($rsa, true);
-        if($data['serviceOrderType'] == 2){
+        if ($data['serviceOrderType'] == 2) {
             //操作流量卡分成
             try {
                 $apply = array(
@@ -606,7 +606,7 @@ class GetData extends Finance
                 $result = "FALSE";
 //                $result = "交易异常";
             }
-        }else{
+        } else {
             $result = "FALSE";
         }
 //        } else {
@@ -1030,7 +1030,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 交易通知（胜付通）
      * @return string
@@ -1058,10 +1057,10 @@ class GetData extends Finance
                 );
                 $finance = new FinanceBusiness();
                 $finance->operating_split($apply);
-            }elseif($data['businessType'] == 4){
-                $data_sheet = Db::name("deal_flow_sft")->where('order_id',$res['orderId'])->find();
+            } elseif ($data['businessType'] == 4) {
+                $data_sheet = Db::name("deal_flow_sft")->where('order_id', $res['orderId'])->find();
                 $data_sheet['fee'] = $res['fee'];
-                $data_sheet['order_id'] = "sft".$data_sheet['order_id'].$res['txnTime'];
+                $data_sheet['order_id'] = "sft" . $data_sheet['order_id'] . $res['txnTime'];
                 //这里处理用户逻辑
                 try {
                     $lib = new GetDataLib();
@@ -1072,10 +1071,10 @@ class GetData extends Finance
                     // 这里需要加控制，
                     $result = "SUCCESS";
                 }
-            }else{
+            } else {
                 $result = "SUCCESS";
             }
-        }else{
+        } else {
             //将数据保存到数据表中
             //Epay 数据转为乐刷数据
             $brush['order_id'] = $data['orderId'];
@@ -1085,7 +1084,7 @@ class GetData extends Finance
 //            $brush['service_charge_fee'] = $data['fee'];
             $pay_type = json_decode($data['extData'], true);
             $brush['fee_type'] = "B";
-            if ($data['txnType'] == "SCP" ) {
+            if ($data['txnType'] == "SCP") {
                 $brush['fee_type'] = "Q";
             }
 
@@ -1783,7 +1782,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      *融和通数据通知
      * @return bool|\think\response\Json
@@ -1793,28 +1791,20 @@ class GetData extends Finance
         Log::record('getRongHeTongData');
         $data = file_get_contents('php://input');
         Log::record($data);
-//        if (array_key_exists("tradeRate", $wait_data) && $wait_data['tradeRate'] > 0) {
-//            try {
-//                if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
-//                    // 这里需要加控制，
-//                    $result = "000004";
-//                    return $result;
-//                }
-//                //这里处理用户逻辑
-//                $lib = new GetDataLib();
-//                $datas = $lib->dataReceipts($wait_data);
-//                $this->uploadflashdata($datas);
-//                $result = "000000";
-//            } catch (\Exception $e) {
-//                //抓取到错误信息，直接返回
-//                // 这里需要加控制，
-//                $result = "000000";
-//            }
-//        } else {
-//            $result = "000000";
-//        }
+        $data = json_decode($data,true);
+        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataRongHeTong($data);
+            $this->uploadflashdata($datas);
+            $result = "SUCCESS";
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result = "FALSE";
+        }
 
-        return true;
+        return $result;
     }
 
 
@@ -2101,17 +2091,17 @@ class GetData extends Finance
         Log::record($data);
         $data = json_decode($data, true);
         $lib = new GetDataLib();
-        if ($data['payType'] == 1){
+        if ($data['payType'] == 1) {
             try {
                 $datas = $lib->dataPayInfo($data);
                 $this->uploadflashdata($datas);
                 $result['code'] = 1;
                 $result['msg'] = "成功";
-            }catch (\Exception $e){
+            } catch (\Exception $e) {
                 $result['code'] = 0;
                 $result['msg'] = "失败";
             }
-        }else{
+        } else {
             $result['code'] = 1;
             $result['msg'] = "成功";
         }
@@ -2143,15 +2133,13 @@ class GetData extends Finance
             $result['code'] = 200;
             $result['msg'] = "成功";
             $result['data'] = "";
-        }catch (\Exception $e){
+        } catch (\Exception $e) {
             $result['code'] = 200;
             $result['msg'] = "失败";
             $result['data'] = "";
         }
         return json($result);
     }
-
-
 
 
     /**
@@ -2993,7 +2981,6 @@ class GetData extends Finance
     }
 
 
-
     /**
      * 盛刷
      * @return string|void
@@ -3041,7 +3028,7 @@ class GetData extends Finance
             $result['respCode'] = "00";
             $result['respMsg'] = "成功";
         }
-         return json($result);
+        return json($result);
     }
 
     /**
@@ -3090,14 +3077,15 @@ class GetData extends Finance
         try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataGuoTongWei($datas['reqdatajson']);
-                $res = $this->uploadflashdata($wait_data);
+            $res = $this->uploadflashdata($wait_data);
         } catch (\Exception $e) {
             // 这里需要加控制，
         }
         return json($return);
     }
 
-        private $guotong_private_key = "MIICdQIBADANBgkqhkiG9w0BAQEFAASCAl8wggJbAgEAAoGBAOW5ODvmcymhL9xt8jlclZJF76yvxwhq1KGRBIQbQvn6Fn1SZ/y+u7xF0EVh7Sr2YuFzfoWsh041m9I0LJx78rY5hWh+OxAYgBMqMKe7eO6VsBq+WTHTIjikKfjwswvFwhCD0DPKEmn3fxZEWzErLH2ObfiMezAbXCoz2im/G8yVAgMBAAECgYAIgdp2RWuAYCrAlAXDYA1d9F8S2xOY2TP0o8UyCzxou303uOSG9J1JNKCo4R6CV8uDo95Mnv4HxG5301zPkruDOBcotY2tus0O3oijoDUEzqte9kogXGaoidaPAOshvfxQ6CqIhOK1ZfA6EjtUGak63r+b1HiHkJDaqyHmd/KTJQJBAPsggVFG2HuUIAEudtsud4xH7xoDzYfvWbVsCrf9yQzmKNhIhzGALZDQvwkWFbwF+0Wug9dLbwyZHPl2fguWAj8CQQDqLmQYIi05r/dsJUyHMp/+8hJczwwOi7D/FMHenSQ52tyLNOfU4bzpugxK1r1z3Ljs0wOf8ndsLEvHdiv7I5QrAkBbKcaoKa7G1dP0edid4rV1UFvFNuIy2bnYOVt+xXtp2lezhEjHuH9SFeVzt/e15Pn9psenrXOnwCGbkd9Z91/jAkBjOskbGNBFE3UqFBv7Zc45/2Ucgnc/ap3TWH5V0Axbn4u4SPC7WfPsrfMrexbIE40gfMGacul7osFxgXddcVQFAkARsDbncRROEXfCNNKOE9XNZLi8rhWy9vmzG3mptQw+Of5u0jFwdpx4karxnZdXvhJfAMvQFdA4KrmQiWNOfPO5";
+    private $guotong_private_key = "MIICdQIBADANBgkqhkiG9w0BAQEFAASCAl8wggJbAgEAAoGBAOW5ODvmcymhL9xt8jlclZJF76yvxwhq1KGRBIQbQvn6Fn1SZ/y+u7xF0EVh7Sr2YuFzfoWsh041m9I0LJx78rY5hWh+OxAYgBMqMKe7eO6VsBq+WTHTIjikKfjwswvFwhCD0DPKEmn3fxZEWzErLH2ObfiMezAbXCoz2im/G8yVAgMBAAECgYAIgdp2RWuAYCrAlAXDYA1d9F8S2xOY2TP0o8UyCzxou303uOSG9J1JNKCo4R6CV8uDo95Mnv4HxG5301zPkruDOBcotY2tus0O3oijoDUEzqte9kogXGaoidaPAOshvfxQ6CqIhOK1ZfA6EjtUGak63r+b1HiHkJDaqyHmd/KTJQJBAPsggVFG2HuUIAEudtsud4xH7xoDzYfvWbVsCrf9yQzmKNhIhzGALZDQvwkWFbwF+0Wug9dLbwyZHPl2fguWAj8CQQDqLmQYIi05r/dsJUyHMp/+8hJczwwOi7D/FMHenSQ52tyLNOfU4bzpugxK1r1z3Ljs0wOf8ndsLEvHdiv7I5QrAkBbKcaoKa7G1dP0edid4rV1UFvFNuIy2bnYOVt+xXtp2lezhEjHuH9SFeVzt/e15Pn9psenrXOnwCGbkd9Z91/jAkBjOskbGNBFE3UqFBv7Zc45/2Ucgnc/ap3TWH5V0Axbn4u4SPC7WfPsrfMrexbIE40gfMGacul7osFxgXddcVQFAkARsDbncRROEXfCNNKOE9XNZLi8rhWy9vmzG3mptQw+Of5u0jFwdpx4karxnZdXvhJfAMvQFdA4KrmQiWNOfPO5";
+
     /**
      * 国通交易通知
      * @return void
@@ -3113,8 +3101,8 @@ class GetData extends Finance
         $data = $business->decryptRsa($datas['data'], $this->guotong_private_key);
         try {
             $lib = new GetDataLib();
-            $wait_data = $lib->dataHarmony(json_decode($data,true));
-             $res = $this->uploadflashdata($wait_data);
+            $wait_data = $lib->dataHarmony(json_decode($data, true));
+            $res = $this->uploadflashdata($wait_data);
 
         } catch (\Exception $e) {
             // 这里需要加控制，
@@ -3125,6 +3113,7 @@ class GetData extends Finance
 
 
     private $chuangzhitong_private_key = "MIICeAIBADANBgkqhkiG9w0BAQEFAASCAmIwggJeAgEAAoGBAMhzQ9xMZdFsRihBHut9C9tTgqknDrcYnK8SD9cSUyFTeDV874QE4XZvZ5EM3bQgEHussJ6SSRStn9xuD+YVzJuXtwOEGDKvlrPo2QFyykSdnoeRtayBeQhD920L8tEu15MOUPrvGpSF0HLoOwlEwqPcz/MIB+5h4pDxheSGQUdvAgMBAAECgYAbW+gqPF81S1L0EZdXyvSAVhCiZ8tRYFGab5ur3jtsdAkXO9sxKL1hPelj2d60xB+b0cE1k3/YC66jFn6jB9yqLd8ytlhz+TFiWpAHgPDy5YqSgqYfld3rrbLiaJjbxqC0N85eIG/LWTXsZtzEkiaPGwWrpooeuituSCutRr9v0QJBAPfiki0VWA7MElDMhwwiIUqEfItFcKsR5bYf5Kq0ro1JW/uaHdk2+H/gBg5NXhi1adEKMnQgUm1aq3ZVlicqFvkCQQDPAylRbPckoW6ugQOhr39vrdT09mT+DgcBKWjbLpzoWJY/Fg2vzmFL0d7vIWZm8lE2BWHmIni3bI1RAUWSumOnAkEAroapIHDMpO5tXtIBqztEcTDCd1QWtXtOXmIqHz5DP1qNFqI1rb+USoQx/1Pdkkv4CqPBTh2Lq06RNimgJEbwEQJBAJer+EzpalZTVPXUHuYK4HLhySLFmI8vleA7B9F3YI03wrVsIhEKQ+06Un2gWhfZOLk8zlLANPQnO477QI9VswcCQQDvMoXakRMAKFswqEFX14u8UHrimLOiNruYjwSnq6xwgKYKBsmY3CsNI2ORbR+Jbq8S8rPLrnCSNnvHtg4FBduP";
+
     /**
      * 创之通
      * @return string
@@ -3138,31 +3127,31 @@ class GetData extends Finance
         $datas = json_decode($data, true);
         $business = new GetDataBusiness();
         $data = $business->decryptRsa($datas['data'], $this->chuangzhitong_private_key);
-        $data_array = json_decode($data,true);
+        $data_array = json_decode($data, true);
         $lib = new GetDataLib();
         try {
-            if ($data_array['type'] == 4){
+            if ($data_array['type'] == 4) {
                 $wait_data = $lib->dataReceipts($data_array['content']);
                 $res = $this->uploadflashdata($wait_data);
-            }elseif ($data_array['type'] == 2){
+            } elseif ($data_array['type'] == 2) {
                 //1.SN表记录商户名和商户编号
                 Db::name('pos')->where(['pos_sn' => $data_array['content']['sn']])->update(['customer_no' => $data_array['content']['merchantId'], 'merchants_name' => $data_array['content']['merchantName'], 'update_time' => time()]);
-            }elseif ($data_array['type'] == 8){
+            } elseif ($data_array['type'] == 8) {
                 //操作流量卡分成
                 $finance_business = new FinanceBusiness();
                 foreach ($data_array['content'] as $key => $value) {
-                        //操作流量卡分成
-                        $apply = array(
-                            "posSn" => $value['sn'],
-                            "guaranteeCash" => 0,
-                            "actTime" => date("Y-m-d H:i:s", time()),
-                            "customerNo" => $value['merchantId'],
-                            "brandNo" => "8362899668",
-                            "brandNoRelation" => "8360822033,8362899668",
-                            "tran_time" => date('Y-m-d H:i:s'),
-                            "order_id" => $value['feeList'][0]['orderId']
-                        );
-                        $finance_business->operating_split($apply);
+                    //操作流量卡分成
+                    $apply = array(
+                        "posSn" => $value['sn'],
+                        "guaranteeCash" => 0,
+                        "actTime" => date("Y-m-d H:i:s", time()),
+                        "customerNo" => $value['merchantId'],
+                        "brandNo" => "8362899668",
+                        "brandNoRelation" => "8360822033,8362899668",
+                        "tran_time" => date('Y-m-d H:i:s'),
+                        "order_id" => $value['feeList'][0]['orderId']
+                    );
+                    $finance_business->operating_split($apply);
                 }
             }
         } catch (\Exception $e) {
@@ -3358,12 +3347,12 @@ u0xATiRXeS7Ci47ciA==
         Log::record($data);
         $datas = json_decode($data, true);
         try {
-            if ($datas['action'] == "order"){
+            if ($datas['action'] == "order") {
                 $lib = new GetDataLib();
                 $wait_data = $lib->dataQianyibao($datas);
                 $this->uploadflashdata($wait_data);
                 return "SUCCESS";
-            }elseif($datas['action'] == "activity"){
+            } elseif ($datas['action'] == "activity") {
                 //流量卡
                 $pos = Db::name("pos")->where(array('customer_no' => $datas['merchant_id']))->find();
 
