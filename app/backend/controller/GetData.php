@@ -1783,6 +1783,41 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     *融和通数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getRongHeTongData()
+    {
+        Log::record('getRongHeTongData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+//        if (array_key_exists("tradeRate", $wait_data) && $wait_data['tradeRate'] > 0) {
+//            try {
+//                if (!isset($wait_data['smallTranFlag']) || !isset($wait_data['tradeDate']) || !isset($wait_data['payType']) || !isset($wait_data['amount']) || !isset($wait_data['tradeRate']) || !isset($wait_data['posCode']) || $wait_data['tradeRate'] == 0) {
+//                    // 这里需要加控制，
+//                    $result = "000004";
+//                    return $result;
+//                }
+//                //这里处理用户逻辑
+//                $lib = new GetDataLib();
+//                $datas = $lib->dataReceipts($wait_data);
+//                $this->uploadflashdata($datas);
+//                $result = "000000";
+//            } catch (\Exception $e) {
+//                //抓取到错误信息，直接返回
+//                // 这里需要加控制，
+//                $result = "000000";
+//            }
+//        } else {
+//            $result = "000000";
+//        }
+
+        return true;
+    }
+
+
     /**
      * 收付呗(流量卡代扣通知)
      * @return \think\response\Json

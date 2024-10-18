@@ -401,6 +401,11 @@ Route::post('PayInfo', 'backend/GetData/PayInfo');
 Route::post('SimFeeNotice', 'backend/GetData/SimFeeNotice');
 
 Route::post('getSupremeTreasureData', 'backend/GetData/getSupremeTreasureData');
+/**
+ * 融和通
+ */
+Route::post('getRongHeTongData', 'backend/GetData/getRongHeTongData');
+
 
 
 
