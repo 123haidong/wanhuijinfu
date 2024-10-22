@@ -1216,7 +1216,7 @@ class GetData
         $datas = [];
         $datas['tran_time'] = $data['transTime'];
         $datas['amount'] = $data['transAmount'];
-        $datas['service_charge_fee'] = ($data['amount']  * $data['transRate']);
+        $datas['service_charge_fee'] = ($data['transAmount']  * $data['transRate']);
         $datas['card_type'] = 1;
         if ($data['cardType'] == "DEBIT") {
             $datas['card_type'] = 0;
@@ -1235,10 +1235,10 @@ class GetData
         } else {
             $datas['fee_type'] = "Q";
         }
-        if ($datas['serviceFeeFalg'] == 1){
+        if ($data['serviceFeeFalg'] == 1){
             $datas['category'] = 2;
         }
-        if ($datas['flowFeeFlag'] == 1){
+        if ($data['flowFeeFlag'] == 1){
             $datas['category'] = 3;
         }
         $data_wait[0] = $datas;
