@@ -114,11 +114,11 @@ class Xiaohui
             $company_platform = Db::connect('xiaohui')->table('sh_company_platform')->where(['company_id' => $pos['company_id'], 'platform_id' => $pos['platform_id']])->field('settlement_id')->find();
             $cost = Db::connect('xiaohui')->table('sh_settlement')->where(['id' => $company_platform['settlement_id']])->field('credit_card,sweep,cloud,scan_code,quick')->find();
 
-            $merchants = Db::connect('xiaohui')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->field('level,is_vip,integral,expires_time')->find();
+            $merchants = Db::connect('xiaohui')->table('sh_merchants')->where(['id' => $pos['merchants_id']])->field('name,level,change,is_vip,integral,expires_time')->find();
             $data['prime_integral'] = $merchants['integral'];
             $settlement_ratio = $this->get_settlement_ratio($cost, $data);
             $data['is_vip'] = $merchants['is_vip'];
-            if (date('Ymd',strtotime($merchants['expires_time'])) >= date('Ymd') && $merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
+            if (date('Ymd', strtotime($merchants['expires_time'])) >= date('Ymd') && $merchants['is_vip'] == 2) {//c、is_vip为2时：红包金额=（手续费—交易金额X结算成本/100）X 红包比例red_proportion/100，取两位小数，如果金额为整数时减0.12，单位元
                 $company_level = Db::connect('xiaohui')->table('sh_company_level')->where(['company_id' => $pos['company_id'], 'level_id' => $merchants['level']])->field('red_proportion')->find();
                 if (!$company_level) {
                     $company_level['red_proportion'] = 0;
@@ -130,7 +130,7 @@ class Xiaohui
                 }
 
                 $data['red_price'] = number_format($data['red_price'], 2);
-                if ($data['red_price'] < 0){
+                if ($data['red_price'] < 0) {
                     $data['red_price'] = 0;
                 }
             }
@@ -145,7 +145,123 @@ class Xiaohui
         }
         $this->addTransaction($pos, $data);
 
+        $this->recommendedReward($pos, $merchants);
 
+
+    }
+
+    /**
+     * @param $data
+     * @param $pos
+     * @param $merchants
+     * @return void
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    static public function recommendedReward($pos, $merchants)
+    {
+
+        $basic = self::getBasicData($pos);
+        if ($basic['merchants_recommend']) {
+            $change = $basic['recommended']['change'];
+            $recommended_id = $basic['merchants']['recommended_id'];
+//            c、act_reward_state为1时：
+//                001、修改sh_merchants_recommend表：对应merchants_id数据的act_reward_state改为2、act_reward改为取出对应值
+//                002、修改sh_merchants表：该商户的change值增加act_reward值，取出修改后的值
+//                003、添加sh_merchants_water表：account_type为2、type为4、amount为act_reward值、balance为改后值，note为sh_merchants表取出的name激活奖励（例  张三激活奖励
+            if ($basic['merchants_recommend']['act_reward_state'] == 1) {
+                $update_one['act_reward_state'] = 2;
+                $update_one['act_reward'] = $basic['recommend_rule']['act_reward'];
+                $inc_value = $basic['recommend_rule']['act_reward'];
+                $note = "激活奖励";
+                self::updateBasicData($pos, $update_one, $inc_value, $note, $merchants,$recommended_id,$change);
+            }
+//            d、reward_state_one为1时： 判定
+//                d1、total_volume小于trading_one、当前时间与add_time差大于days_one时：修改sh_merchants_recommend表，对应merchants_id数据的reward_state_one改为3
+
+
+            if ($basic['merchants_recommend']['reward_state_one'] == 1) {
+                if ($basic['merchants']['total_volume'] < $basic['recommend_rule']['trading_one'] && (abs(time() - strtotime($basic['merchants']['add_time'])) / (60 * 60 * 24)) > $basic['recommend_rule']['days_one']) {
+                    Db::connect('xiaohui')->table("sh_merchants_recommend")->where(['merchants_id' => $pos['merchants_id']])->update(['reward_state_one' => 3]);
+                } elseif ($basic['merchants']['total_volume'] >= $basic['recommend_rule']['trading_one'] && (abs(time() - strtotime($basic['merchants']['add_time'])) / (60 * 60 * 24)) <= $basic['recommend_rule']['days_one']) {
+//                d2、total_volume大于等于trading_one、当前时间与add_time差小于等于days_one时：
+//                     001、修改sh_merchants_recommend表：对应merchants_id数据的reward_state_one改为2、reward_one改为取出对应值
+//                     002、修改sh_merchants表：该商户的change值增加reward_one值，取出修改后的值
+//                     003、添加sh_merchants_water表：account_type为2、type为4、amount为reward_one值、balance为改后值，note为sh_merchants表取出的name达标奖励（例  张三达标奖励）
+                    $update_two['reward_state_one'] = 2;
+                    $update_two['reward_one'] = $basic['recommend_rule']['reward_one'];
+                    $inc_value = $basic['recommend_rule']['reward_one'];
+                    $note = "达标奖励";
+                    self::updateBasicData($pos, $update_two, $inc_value, $note, $merchants,$recommended_id,$change);
+                }
+            }
+
+
+//            e、reward_state_two为1时： 判定
+//                e1、total_volume小于trading_two、当前时间与add_time差大于days_two时：修改sh_merchants_recommend表，对应merchants_id数据的reward_state_two改为3
+//                e2、total_volume大于等于trading_two、当前时间与add_time差小于等于days_two时：
+//                     001、修改sh_merchants_recommend表：对应merchants_id数据的reward_state_two改为2、reward_two改为取出对应值
+//                     002、修改sh_merchants表：该商户的change值增加reward_two值，取出修改后的值
+//                     003、添加sh_merchants_water表：account_type为2、type为4、amount为reward_two值、balance为改后值，note为sh_merchants表取出的name达标奖励（例  张三达标奖励）
+            if ($basic['merchants_recommend']['reward_state_two'] == 1) {
+                if ($basic['merchants']['total_volume'] < $basic['recommend_rule']['trading_two'] && (abs(time() - strtotime($basic['merchants']['add_time'])) / (60 * 60 * 24)) > $basic['recommend_rule']['days_two']) {
+                    Db::connect('xiaohui')->table("sh_merchants_recommend")->where(['merchants_id' => $pos['merchants_id']])->update(['reward_state_two' => 3]);
+                } elseif ($basic['merchants']['total_volume'] >= $basic['recommend_rule']['trading_two'] && (abs(time() - strtotime($basic['merchants']['add_time'])) / (60 * 60 * 24)) <= $basic['recommend_rule']['days_two']) {
+                    $update_three['reward_state_two'] = 2;
+                    $update_three['reward_two'] = $basic['recommend_rule']['reward_two'];
+                    $inc_value = $basic['recommend_rule']['reward_two'];
+                    $note = "达标奖励";
+                    self::updateBasicData($pos, $update_three, $inc_value, $note, $merchants,$recommended_id,$change);
+                }
+            }
+        }
+
+
+    }
+
+
+    /**
+     * @param $pos
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    static private function getBasicData($pos)
+    {
+        $data = [];
+        //        01、查询sh_merchants表：取出id从SN表取出的merchants_id数据的name、recommend_id、total_volume、add_time
+        $merchants = Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $pos['merchants_id']])->field('name,change,recommended_id,total_volume,add_time')->find();
+
+//        02、recommend_id不为0时：
+//            a、查询sh_recommend_rule表，取出id为1数据的act_reward、days_one、trading_one、reward_one、days_two、trading_two、reward_two
+//            b、查询sh_merchants_recommend表：取出对应merchants_id数据的id、merchants_id、recommended_id、act_reward_state、reward_state_one、reward_state_two、reward_two
+        if ($merchants['recommended_id'] != 0) {
+            $data['recommended'] = Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $merchants['recommended_id']])->field('change')->find();
+            $data['recommend_rule'] = Db::connect('xiaohui')->table("sh_recommend_rule")->where(['id' => 1])->field('act_reward,days_one,trading_one,reward_one,days_two,trading_two,reward_two')->find();
+            $data['merchants_recommend'] = Db::connect('xiaohui')->table("sh_merchants_recommend")->where(['merchants_id' => $pos['merchants_id']])->field('id,merchants_id,recommended_id,act_reward_state,reward_state_one,reward_state_two,reward_two')->find();
+        }
+        $data['merchants'] = $merchants;
+        return $data;
+    }
+
+
+    /**
+     * @param $pos
+     * @return array
+     * @throws \think\db\exception\DataNotFoundException
+     * @throws \think\db\exception\DbException
+     * @throws \think\db\exception\ModelNotFoundException
+     */
+    static private function updateBasicData($pos, $update, $inc_value, $note, $merchants,$recommended_id,$change)
+    {
+//                001、修改sh_merchants_recommend表：对应merchants_id数据的act_reward_state改为2、act_reward改为取出对应值
+        Db::connect('xiaohui')->table("sh_merchants_recommend")->where(['merchants_id' => $pos['merchants_id']])->update($update);
+//                002、修改sh_merchants表：该商户的change值增加act_reward值，取出修改后的值
+        Db::connect('xiaohui')->table("sh_merchants")->where(['id' => $recommended_id])->Inc('change', $inc_value)->update();
+//                003、添加sh_merchants_water表：account_type为2、type为4、amount为act_reward值、balance为改后值，note为sh_merchants表取出的name激活奖励（例  张三激活奖励
+        Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $recommended_id, 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'], 'account_type' => 2, 'type' => 4, 'amount' => $inc_value, 'balance' => $change + $inc_value, 'note' => $merchants['name'] . $note]);
     }
 
 
@@ -229,7 +345,7 @@ class Xiaohui
             }
             $re['t1'] = Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->Inc('total_volume', $data['amount'])->update();
             //最后交易时间改为当前时间
-            Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['last_trading_time'=>date('Y-m-d H:i:s')]);
+            Db::connect('xiaohui')->table("sh_pos")->where(['id' => $pos['id']])->update(['last_trading_time' => date('Y-m-d H:i:s')]);
 
 
             if ($company_total == 0) {
@@ -249,7 +365,7 @@ class Xiaohui
             } else {
                 $re['t8'] = Db::connect('xiaohui')->table("sh_pos_month")->where(['pos_sn' => $pos['pos_sn'], 'month' => $month])->Inc('trading', $data['amount'])->Inc('trading_number')->update();
             }
-            $re['t9'] = Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $pos['merchants_id'], 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'],'account_type' => 1, 'type' => 4,'amount'=>$data['integral'],'balance'=>$data['prime_integral'] + $data['integral'],'note'=>'交易'.$data['amount'].'元']);
+            $re['t9'] = Db::connect('xiaohui')->table("sh_merchants_water")->insert(['merchants_id' => $pos['merchants_id'], 'add_time' => date('Y-m-d H:i:s'), 'company_id' => $pos['company_id'], 'account_type' => 1, 'type' => 4, 'amount' => $data['integral'], 'balance' => $data['prime_integral'] + $data['integral'], 'note' => '交易' . $data['amount'] . '元']);
             if (in_array(0, $re)) {
                 Db::rollback();
                 return false;
