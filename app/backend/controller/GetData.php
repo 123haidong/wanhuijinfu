@@ -1717,14 +1717,14 @@ class GetData extends Finance
         try {
             //操作流量卡分成
             $apply = array(
-                "posSn" => $wait_data['pos_sn'],
+                "posSn" => $wait_data['possn'],
                 "guaranteeCash" => 0,
                 "actTime" => date("Y-m-d H:i:s", time()),
-                "customerNo" => $wait_data['merch_no'],
+                "customerNo" => $wait_data['merchNo'],
                 "brandNo" => "8362899668",
                 "brandNoRelation" => "8360822033,8362899668",
                 "tran_time" => date('Y-m-d H:i:s'),
-                "order_id" => $wait_data['order_id']
+                "order_id" => $wait_data['orderId']
             );
             $business->operating_split($apply);
             $result['ret_code'] = "00";
