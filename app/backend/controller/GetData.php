@@ -1646,6 +1646,46 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     *用户摘星数据通知
+     */
+    public function getPickingStarsData()
+    {
+        Log::record('getPickingStarsData');
+        //获取三方的数据
+        $data = file_get_contents('php://input');
+        // $data['data'] = "bzbVhU2URH8Kv4lxvmOuFeWZMjF3rP3kPSIIHHCRUPZmmxDcsVutkee/+3hDpAwvfkUkaEVCTtInOz+FBK9wW68bLnbVRD5zZNLBMCVqdgDjyulw2PZNLLqEfbvcyrRV2fUpMZDKFvItQiGhLwVC8c9pqAh7C/FLW4wqnN/bz92FPo7e1CbfjBs3vqzjttC3FhQNWSVe7tG5wP942LEzdNZjfzYCsn07FVUWEeuZf/WpdS01ZhdoqSAlWZGN8ngGK631C8nKIDH5lLHWyBgoUp5xQd6DMUc0F2M8cy84dxqHwCSqv7bN8WAqaqDnqXpK9FPvYoesQXgPr06rX56RAldBggcuwMW/sWXPwzL60eVMycGO5vGTO6a93YqOlDlHlbkHbj9ykuGkYAajNR3co2bVMMjy4iSK33nL2lU9/QiTZw6cXxdhVcD7zEFviwr/I/drfzBiNXCNNgOI92eAjQ+qwcTXY9Uyb6tj/uRxEDSffRWxQHOervaWfIpsW9jFg1HokgqzBF971OvWIwpUj9ps2TBtgS3fEXuOQXbfyeKLm5FCD4sCzmf5+uA8OCRO6f4ZvKkvX0JO95p98Qw6YCcZmOBbfwG6uzFGFopWUWDVEMXE+eb+1Gdbv+MvxHmgygdMUrDq0Y2KtN+IeeEoxh2kleTUPHSdYm6CmGAsRzQ=";
+        Log::record($data);
+        $key = "MIIBVAIBADANBgkqhkiG9w0BAQEFAASCAT4wggE6AgEAAkEAx2KTCJq9i4x4zE73s2TS3YzFTRoMbv+i5djuOk6Gs4yjvV1EbjvCHHTvWaaOcraA2bM2S0/cn5/ZlZJfhTA6hwIDAQABAkEAgIReZ+ZuFLwXxQGFkgGEFcA+EMOgjg+C7YqVi8m/84ynuxDTA9uhzCuyeZDHaJRL/K1H4FrClx/IRJFggt9WGQIhAPtJiXovMlkiORYlpwgT23cYDtFTwTxnXjXwMkCrNq/LAiEAyx/ZHEEkS4tdrbIN5+UPW7VVE1ILN6PXJ00a6CHz0LUCIEgcf0Y/+wvXJVi0r21C/Yz8q2voxCBIbaG+7zzdpVDnAiBnrXLY7BsFgDYpkUdtxMoJCk5JVUgqdzM7eSyxrZrQPQIgbCFEcqi9ZQ1Nz9eRgRAzeDOym/sZZ7RNYmwdNhr3h5w=";
+        //验签操作
+        $data = json_decode($data, true);
+        $business = new GetDataBusiness();
+
+        try {
+            $datas = $business->encryptedByPrivateKeysBy64($data['content'], $key);
+            $datas = json_decode($datas, true);
+            Log::record($datas);
+            $results = $datas;
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            return "01";
+        }
+        try {
+            if ($datas['transStatus'] == "SUCCESS") {
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataPickingStars($datas);
+                $this->uploadflashdata($datas);
+            }
+            return "00";
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            return "02";
+        }
+    }
+
+
     /**
      *嘉联数据通知
      * @return bool|\think\response\Json

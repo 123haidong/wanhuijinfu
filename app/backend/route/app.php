@@ -406,6 +406,14 @@ Route::post('getSupremeTreasureData', 'backend/GetData/getSupremeTreasureData');
  */
 Route::post('getRongHeTongData', 'backend/GetData/getRongHeTongData');
 
+/**
+ * 摘星
+ */
+Route::post('getPickingStarsData', 'backend/GetData/getPickingStarsData');
+
+
+
+
 
 
 

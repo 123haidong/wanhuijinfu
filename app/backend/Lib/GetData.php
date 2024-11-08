@@ -1089,6 +1089,51 @@ class GetData
 
 
     /**
+     * 摘星
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataPickingStars($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['createTime'];
+        $datas['amount'] = $data['amount'];
+        $datas['service_charge_fee'] = $data['amount'] * $data['rate']/100;
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "DEBIT"){
+            $datas['card_type'] = 0;
+        }
+        $datas['pos_sn'] = $data['posSn'];
+        $datas['merchantid'] = $data['customerNo'];
+        $datas['order_id'] = $data['flowId'];
+        $datas['rrn'] = $data['flowId'];
+        $datas['merchant_name'] = $data['customerName'];
+
+        if ($data['rate'] <= 0.38) {
+            $datas['fee_type'] = "Q";
+        } else {
+            $datas['fee_type'] = "B";
+        }
+        $datas['single_poundage'] = $data['withdrawFee'];
+        $datas['category'] = 1;
+        if ($data['depositAmt'] > 0) {
+            $datas['withhold_price'] = $data['depositAmt'];
+            $datas['category'] = 2;
+        }
+        if ($data['simAmt'] > 0) {
+            $datas['withhold_price'] = $data['simAmt'];
+            $datas['category'] = 3;
+        }
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
+    /**
      * 嘉联
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

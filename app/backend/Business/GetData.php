@@ -229,7 +229,32 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
             openssl_private_decrypt($chunk, $decryptData, $privateKey);
             $result .= $decryptData;
         }
+        if ($result) {
+            return $result;
+        } else {
+            return false;
+        }
+    }
 
+
+    /**
+     * RSA 私钥解密(密钥传递) 64位
+     * @param $str
+     * @param $pub_key
+     * @return false|mixed
+     */
+    public function encryptedByPrivateKeysBy64($data_content, $key, $withBase64 = true)
+    {
+        $privateKey = "-----BEGIN RSA PRIVATE KEY-----\n" . wordwrap($key, 64, "\n", true) . "\n-----END RSA PRIVATE KEY-----";
+
+        $privateKey = openssl_pkey_get_private($privateKey);
+        $decryptData = '';
+        $result = '';
+        $data_content = base64_decode($data_content, true);
+        foreach (str_split($data_content, 64) as $chunk) {
+            openssl_private_decrypt($chunk, $decryptData, $privateKey);
+            $result .= $decryptData;
+        }
         if ($result) {
             return $result;
         } else {
