@@ -74,6 +74,11 @@ class Cluster
                 if ($pos['total_volume']+$data['amount'] >= $policy['activate_trading'] && intval((time() - strtotime($pos['act_time'])) / 86400) <= 30){
                     $business->actCashOne($pos, $policy);
                 }
+                $count =  Db::connect('顺风车')->table('sh_pos')->where(['user_id' => $pos['user_id']])->count();
+                if ($count > 1){
+                    $policy['activate_price'] = 0;
+                    $policy['activate_team'] = 0;
+                }
             }
 
             if ($pos['cashback_state'] == 2 && $data['category'] == 2){
