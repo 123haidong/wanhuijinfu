@@ -412,6 +412,15 @@ Route::post('getRongHeTongData', 'backend/GetData/getRongHeTongData');
 Route::post('getPickingStarsData', 'backend/GetData/getPickingStarsData');
 
 
+/**
+ * 随行付
+ */
+Route::post('getAccompanyingData', 'backend/GetData/getAccompanyingData');
+
+
+
+
+
 
 
 

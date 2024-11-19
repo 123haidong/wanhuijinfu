@@ -1743,6 +1743,39 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 随行付
+     * @return string
+     */
+    public function getAccompanyingData()
+    {
+        $datas = file_get_contents('php://input');
+        Log::record("getAccompanyingData");
+        Log::record($datas);
+        $business = new GetDataBusiness();
+        try {
+            $data = $business->decryptRsa($datas, $business->anyifu_private_key);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result = "解密失败";
+            return $result;
+        }
+//        //这里处理用户逻辑
+        try {
+            $lib = new GetDataLib();
+            $res_data = $lib->dataAnYiFuData(json_decode($data, true));
+            $this->uploadflashdata($res_data);
+            $result = "SUCCESS";
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            $result = "SUCCESS";
+        }
+        return $result;
+
+    }
+
+
     /**
      *嘉联流量卡
      * @return bool|\think\response\Json
