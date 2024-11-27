@@ -1174,7 +1174,7 @@ class GetData
     public function dataAccompanying($data)
     {
         $datas = [];
-        $datas['tran_time'] =date('Y-m-d H:i:s',strtotime(['days'].$data['times']));
+        $datas['tran_time'] =date('Y-m-d H:i:s',strtotime($data['days'].$data['times']));
         $datas['amount'] = $data['tranAmt'];
         $datas['service_charge_fee'] = $data['tranAmt'] * $data['feeRate'] / 100;
 

@@ -1756,7 +1756,7 @@ class GetData extends Finance
         $business = new GetDataBusiness();
         $data = json_decode($datas,true);
 //        //这里处理用户逻辑
-        try {
+//        try {
             if ($data['infType'] == "03"){//交易逻辑
                 $lib = new GetDataLib();
                 $res_data = $lib->dataAccompanying($data);
@@ -1776,14 +1776,12 @@ class GetData extends Finance
                     "order_id" => $data['tranId']
                 );
                 $business->operating_split($apply);
-                $result['ret_code'] = "00";
-                $result['ret_msg'] = "成功";
+                $result = "SUCCESS";
             }
-
-        } catch (\Exception $e) {
-            // 这里需要加控制，
-            $result = "SUCCESS";
-        }
+//        } catch (\Exception $e) {
+//            // 这里需要加控制，
+//            $result = "SUCCESS";
+//        }
         return $result;
 
     }
@@ -1887,7 +1885,7 @@ class GetData extends Finance
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
-            $result = "FALSE";
+            $result = "SUCCESS";
         }
 
         return $result;
