@@ -509,7 +509,7 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     public function superLongPrivateKeyDecrypt($content, $withBase64 = true)
     {
 
-        $priKeyId = $this->private_key;//私钥
+        $priKeyId = $this->private_key;//��钥
 
         if ($withBase64) {
             $data = base64_decode($content, true);
@@ -597,6 +597,51 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return substr($str, 0, $len - $pad);
 
     }
+
+
+
+    /**
+     * RSA私钥解密
+     * @param string $ciphertext
+     * @param string $privateKey
+     * @return string|null
+     */
+    public static function decryptTest(string $ciphertext, string $privateKey): ?string
+    {
+
+            // 读取私钥文件
+            
+            if (!$privateKey) {
+                throw new \Exception('无法加载私钥');
+            }
+            
+            // Base64解码加密数据
+            $encryptedBinary = base64_decode($ciphertext);
+            
+            // 设置解密选项，使用 SHA-256 哈希算法
+            $options = [
+                'pad_method' => OPENSSL_PKCS1_OAEP_PADDING,
+                'digest_alg' => 'sha256',
+                'mgf1_md' => 'sha256'
+            ];
+            
+            // 使用私钥解密
+            $decrypted = '';
+            $result = openssl_private_decrypt(
+                $encryptedBinary,
+                $decrypted,
+                $privateKey,
+                OPENSSL_PKCS1_OAEP_PADDING,
+                $options
+            );
+            
+            if (!$result) {
+                throw new \Exception('解密失败: ' . openssl_error_string());
+            }
+            
+            return $decrypted;
+    }
+
 
     /**
      * @param $key

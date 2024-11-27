@@ -1167,6 +1167,40 @@ class GetData
 
 
     /**
+     * 随行付
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataAccompanying($data)
+    {
+        $datas = [];
+        $datas['tran_time'] =date('Y-m-d H:i:s',strtotime(['days'].$data['times']));
+        $datas['amount'] = $data['tranAmt'];
+        $datas['service_charge_fee'] = $data['tranAmt'] * $data['feeRate'] / 100;
+
+        if ($data['tradeType'] == "01") {
+            $datas['card_type'] = 0;
+        } else {
+            $datas['card_type'] = 1;
+        }
+
+        $datas['fee_type'] = 'B';
+
+        $datas['order_id'] = $data['tranId'];
+        $datas['rrn'] = $data['tranId'];
+        $datas['pos_sn'] = $data['snk'];
+        $datas['merchantid'] = $data['merchantId'];
+        $datas['merchant_name'] = "";
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        $datas['single_poundage'] = $data['actualSettlementFee'];
+        $data_wait[0] = $datas;
+        return $data_wait;
+    }
+
+
+    /**
      * 乐优付
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null

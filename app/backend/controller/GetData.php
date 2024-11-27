@@ -1754,19 +1754,32 @@ class GetData extends Finance
         Log::record("getAccompanyingData");
         Log::record($datas);
         $business = new GetDataBusiness();
-        try {
-            $data = $business->decryptRsa($datas, $business->anyifu_private_key);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "解密失败";
-            return $result;
-        }
+        $data = json_decode($datas,true);
 //        //这里处理用户逻辑
         try {
-            $lib = new GetDataLib();
-            $res_data = $lib->dataAnYiFuData(json_decode($data, true));
-            $this->uploadflashdata($res_data);
-            $result = "SUCCESS";
+            if ($data['infType'] == "03"){//交易逻辑
+                $lib = new GetDataLib();
+                $res_data = $lib->dataAccompanying($data);
+                $this->uploadflashdata($res_data);
+                $result = "SUCCESS";
+            }elseif($data['infType'] == "04"){//流量卡逻辑
+                $business = new FinanceBusiness();
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $data['snk'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $data['merchNo'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $data['tranId']
+                );
+                $business->operating_split($apply);
+                $result['ret_code'] = "00";
+                $result['ret_msg'] = "成功";
+            }
+
         } catch (\Exception $e) {
             // 这里需要加控制，
             $result = "SUCCESS";
