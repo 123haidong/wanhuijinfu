@@ -73,22 +73,7 @@ class Finance extends BaseController
             $merchant_name = $pos['merchants_name'];
 
 
-            /**
-             * 2.0判断是否走流量卡逻辑
-             */
-            if ($data['category'] == 3) {//走流量卡分润逻辑
-                $apply = array(
-                    "posSn" => $pos['pos_sn'],
-                    "guaranteeCash" => 0,
-                    "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $data['merchantid'],
-                    "brandNo" => "8362899668",
-                    "brandNoRelation" => "8360822033,8362899668",
-                    "tran_time" => $data['tran_time'],
-                    "order_id" => $data['order_id']
-                );
-                $business->operating_split($apply);
-            }
+
             /**
              * 3.0判断是否走代扣逻辑(云POS)
              */
@@ -138,6 +123,22 @@ class Finance extends BaseController
             $add_data = $business->addTransaction($pos, $data, $hierarchy);
             if (!$add_data) {
                 return false;
+            }
+            /**
+             * 2.0判断是否走流量卡逻辑
+             */
+            if ($data['category'] == 3) {//走流量卡分润逻辑
+                $apply = array(
+                    "posSn" => $pos['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $data['merchantid'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => $data['tran_time'],
+                    "order_id" => $data['order_id']
+                );
+                $business->operating_split($apply);
             }
 
             /**
