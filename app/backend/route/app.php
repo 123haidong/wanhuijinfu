@@ -418,6 +418,12 @@ Route::post('getPickingStarsData', 'backend/GetData/getPickingStarsData');
 Route::post('getAccompanyingData', 'backend/GetData/getAccompanyingData');
 
 Route::post('getHuiyijiaData', 'backend/GetData/getHuiyijiaData');
+Route::post('huiyijiaBinding', 'backend/GetData/huiyijiaBinding');
+Route::post('huiyijiaSim', 'backend/GetData/huiyijiaSim');
+
+
+
+
 
 
 
