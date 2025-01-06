@@ -3333,6 +3333,9 @@ dnxBWMocAWBFPsn/UE9JPQ6l+XpfuUZWZ5aHskER586W/TGhRvbdlrX1Kon/efsG
 u0xATiRXeS7Ci47ciA==
 -----END PRIVATE KEY-----";
 
+
+    private $huiyijia_key = "MIICdgIBADANBgkqhkiG9w0BAQEFAASCAmAwggJcAgEAAoGBAKo/pcqiu8YMLUS1bADL+j0gkgpPZSqjoK2xtOm8JCqJ5LiBnxjGmt16KQp/QjxRvO1dSIONsNZBBHOTuhEvHOcCfBgtrwH2R7dVho0pqDb2N+wVR0nKIJELrwA45Z14HB+KDYNhFAlsgSLTgjr3bI4iV2OasytVdACivi8G02mxAgMBAAECgYBEr+Mq6xcJI1aMNwn5FFLEoMRrBndRiazFB0JvXunUg8fUrO9MZqyKmMPAKXHGtk+cEJu1/8+N0bODEeHrFu/4ly53ATGqS6ohSCGyrvNnLIYs0IzM6OJfF7umebBLLaibNm0r4p1/Aq2Al4YEiaeQOYWplupKz+TvKYXKcddVlQJBANzH8VWCpH+R2IEmSZtMDmN0n/f4iCJWFr1cD/WZmhnaiY3p0raIC5CO7Yzgg5THVYHLm3hI0YZtWj7hCFmVWvMCQQDFaBunyUQJJ717g/QKsc289A/bVrNtETlPZDgAsnf6VL9nZt65qBoXCiiaHPUDllJmTPRijLls+EWQ+21C90nLAkAhDtsm96HT7C2j4OzCkRfScoMFaTRRF9zdy6wkFTTKzDsugaVoaWR557zQDEoHe/Vksuz7jMO6wiLyKVXLvB5bAkEAr4Lsc7VCRFGM6nBbXdbP8RudrYncZTBXH/sev5/thCgtNSYFCFQpPirOBpeQT+wqvsHU1nn/sp7aWxjwAAYVGQJAU+JKe316Fblgexzi/LMjTIHl7RaLUq2oMIriB4QUxMxXlyiOrxQ2DTKkqd3cZAXu1IUVjQEFScUYm1WGu/Z6Bw==";
+
     /**
      * 万联收银（李福松）
      * @return void
@@ -3418,15 +3421,21 @@ u0xATiRXeS7Ci47ciA==
 
     }
 
+    /**
+     * 荟亿家
+     * @return string
+     */
     public function getHuiyijiaData(){
         //获取三方的数据
         Log::record('getHuiyijiaData');
         $data = file_get_contents('php://input');
         Log::record($data);
-        $datas = json_decode($data, true);
-        $wait_data = json_decode($datas, true);
+        $wait_data = json_decode($data, true);
+        $huiyijia_key = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($this->huiyijia_key, 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
         try {
-            $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $this->wanLian_key);
+            $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $huiyijia_key);
         } catch (\Exception $e) {
             //这里需要加控制，
             return "FAIL";
@@ -3434,30 +3443,40 @@ u0xATiRXeS7Ci47ciA==
         Log::record($rsa);
         $datas = json_decode($rsa, true);
         Log::record($datas);
-//        try {
-//            $lib = new GetDataLib();
-//            $wait_data = $lib->getWanlianSilver($datas);
-//            if ($datas['tradeStatus'] == 'SUCCESS') {
-//                $this->uploadflashdata($wait_data);
-//            }
-//            $return['code'] = "200";
-//            $return['msg'] = "接受成功";
-//        } catch (\Exception $e) {
-//            $return['code'] = "120";
-//            $return['msg'] = "数据处理失败~~~";
-//        }
+        if ($datas['txnSts'] == "S" && $datas['tradeRate'] != null){
+            try {
+                $lib = new GetDataLib();
+                $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
+                if ($pos){
+                    $datas['pos_sn'] = $pos['pos_sn'];
+                    $wait_data = $lib->HuiyijiaData($datas);
+                    if ($datas['tradeStatus'] == 'SUCCESS') {
+                        $this->uploadflashdata($wait_data);
+                    }
+                    return "SUCCESS";
+                }else{
+                    return "FAIL";
+                }
+
+            } catch (\Exception $e) {
+                return "FAIL";
+            }
+        }
+
         return "SUCCESS";
     }
 
     public function huiyijiaBinding(){
         //获取三方的数据
         Log::record('huiyijiaBinding');
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $datas = json_decode($data, true);
+        $datas = file_get_contents('php://input');
+        Log::record($datas);
         $wait_data = json_decode($datas, true);
+        $huiyijia_key = "-----BEGIN RSA PRIVATE KEY-----\n" .
+            wordwrap($this->huiyijia_key, 64, "\n", true) .
+            "\n-----END RSA PRIVATE KEY-----";
         try {
-            $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $this->wanLian_key);
+            $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $huiyijia_key);
         } catch (\Exception $e) {
             //这里需要加控制，
             return "FAIL";
@@ -3465,18 +3484,13 @@ u0xATiRXeS7Ci47ciA==
         Log::record($rsa);
         $datas = json_decode($rsa, true);
         Log::record($datas);
-//        try {
-//            $lib = new GetDataLib();
-//            $wait_data = $lib->getWanlianSilver($datas);
-//            if ($datas['tradeStatus'] == 'SUCCESS') {
-//                $this->uploadflashdata($wait_data);
-//            }
-//            $return['code'] = "200";
-//            $return['msg'] = "接受成功";
-//        } catch (\Exception $e) {
-//            $return['code'] = "120";
-//            $return['msg'] = "数据处理失败~~~";
-//        }
+        try {
+            //1.SN表记录商户名和商户编号
+            Db::name('pos')->where(['pos_sn' => $datas['deviceSn']])->update(['customer_no' => $datas['merchantNo'], 'merchants_name' => urldecode($datas['merchantName']), 'update_time' => time()]);
+        } catch (\Exception $e) {
+            // 这里需要加控制，
+            return "FAIL";
+        }
         return "SUCCESS";
     }
 

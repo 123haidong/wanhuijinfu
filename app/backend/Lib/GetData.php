@@ -2714,6 +2714,56 @@ class GetData
     }
 
 
+
+    /**
+     * 荟亿家
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function HuiyijiaData($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['tranTime'];
+        $datas['amount'] = $data['transAmount'];
+        $datas['service_charge_fee'] = $datas['amount']/100 * $data['tradeRate'];
+        $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+        $datas['card_type'] = 1;
+
+        if ($data['crdFlg'] == "00") {
+            $datas['card_type'] = 0;
+        }
+
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['pos_sn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['merchantName']) ? $data['merchantName'] : "";
+        if($data['tradeRate'] > 0.0038){
+            $datas['fee_type'] = "B";
+        }else{
+            $datas['fee_type'] = "Q";
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['tradeFlag'] == 1) {
+            $datas['withhold_price'] = $data['cardAmount'];
+            $datas['category'] = 2;
+
+        }elseif ($data['tradeFlag'] == 1){
+            $datas['withhold_price'] = $data['cardAmount'];
+            $datas['category'] = 3;
+        }
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+
     /**
      * 逸拓客
      * @param $data
