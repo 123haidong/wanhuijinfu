@@ -417,6 +417,9 @@ Route::post('getPickingStarsData', 'backend/GetData/getPickingStarsData');
  */
 Route::post('getAccompanyingData', 'backend/GetData/getAccompanyingData');
 
+Route::post('getHuiyijiaData', 'backend/GetData/getHuiyijiaData');
+
+
 
 
 

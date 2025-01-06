@@ -3418,6 +3418,39 @@ u0xATiRXeS7Ci47ciA==
 
     }
 
+    public function getHuiyijiaData(){
+        //获取三方的数据
+        Log::record('getHuiyijiaData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        $wait_data = json_decode($datas, true);
+        try {
+            $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $this->wanLian_key);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $return['code'] = "101";
+            $return['msg'] = "解密失败";
+            return json($return);
+        }
+        Log::record($rsa);
+        $datas = json_decode($rsa, true);
+        Log::record($datas);
+//        try {
+//            $lib = new GetDataLib();
+//            $wait_data = $lib->getWanlianSilver($datas);
+//            if ($datas['tradeStatus'] == 'SUCCESS') {
+//                $this->uploadflashdata($wait_data);
+//            }
+//            $return['code'] = "200";
+//            $return['msg'] = "接受成功";
+//        } catch (\Exception $e) {
+//            $return['code'] = "120";
+//            $return['msg'] = "数据处理失败~~~";
+//        }
+        return "SUCCESS";
+    }
+
 
     /**
      * 沈阳王峰
