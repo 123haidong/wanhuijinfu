@@ -3450,9 +3450,7 @@ u0xATiRXeS7Ci47ciA==
                 if ($pos){
                     $datas['pos_sn'] = $pos['pos_sn'];
                     $wait_data = $lib->HuiyijiaData($datas);
-                    if ($datas['tradeStatus'] == 'SUCCESS') {
                         $this->uploadflashdata($wait_data);
-                    }
                     return "SUCCESS";
                 }else{
                     return "FAIL";

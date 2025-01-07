@@ -2726,7 +2726,7 @@ class GetData
 
         $datas['tran_time'] = $data['tranTime'];
         $datas['amount'] = $data['transAmount'];
-        $datas['service_charge_fee'] = $datas['amount']/100 * $data['tradeRate'];
+        $datas['service_charge_fee'] = $datas['amount']/100 * $data['transRate'];
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
@@ -2740,7 +2740,7 @@ class GetData
         $datas['pos_sn'] = $data['pos_sn'];
         $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
         $datas['merchant_name'] = isset($data['merchantName']) ? $data['merchantName'] : "";
-        if($data['tradeRate'] > 0.0038){
+        if($data['transRate'] > 0.0038){
             $datas['fee_type'] = "B";
         }else{
             $datas['fee_type'] = "Q";
