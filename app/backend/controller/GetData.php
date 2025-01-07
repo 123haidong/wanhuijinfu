@@ -3443,7 +3443,7 @@ u0xATiRXeS7Ci47ciA==
         Log::record($rsa);
         $datas = json_decode($rsa, true);
         Log::record($datas);
-        if ($datas['txnSts'] == "S" && $datas['tradeRate'] != null){
+        if ($datas['txnSts'] == "S" && $datas['transRate'] != null){
             try {
                 $lib = new GetDataLib();
                 $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
