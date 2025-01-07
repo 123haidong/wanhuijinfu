@@ -2726,7 +2726,7 @@ class GetData
 
         $datas['tran_time'] = $data['tranTime'];
         $datas['amount'] = $data['transAmount']/100;
-        $datas['service_charge_fee'] = $datas['amount']/100 * $data['transRate'];
+        $datas['service_charge_fee'] = $datas['amount'] * $data['transRate'];
         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
 
         $datas['card_type'] = 1;
