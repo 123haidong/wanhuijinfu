@@ -3438,12 +3438,12 @@ u0xATiRXeS7Ci47ciA==
             $rsa = GetDataBusiness::superLongPrivateKeyDecryptPublic($wait_data['data'], $huiyijia_key);
         } catch (\Exception $e) {
             //这里需要加控制，
-            return "FAIL";
+            return "SUCCESS";
         }
         Log::record($rsa);
         $datas = json_decode($rsa, true);
         Log::record($datas);
-        if ($datas['txnSts'] == "S" && $datas['transRate'] != null){
+        if ($datas['txnSts'] == "S" && $datas['transRate'] != null && $datas['tradeFlag'] == 0){
             try {
                 $lib = new GetDataLib();
                 $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
@@ -3453,11 +3453,30 @@ u0xATiRXeS7Ci47ciA==
                         $this->uploadflashdata($wait_data);
                     return "SUCCESS";
                 }else{
-                    return "FAIL";
+                    return "SUCCESS";
                 }
 
             } catch (\Exception $e) {
-                return "FAIL";
+                return "SUCCESS";
+            }
+        }elseif ($datas['txnSts'] == "S" && $datas['transRate'] != null && $datas['tradeFlag'] == 2){
+            $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
+            try {
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $pos['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $datas['merchantNo'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+            }catch (\Exception $e) {
+                return "SUCCESS";
             }
         }
 

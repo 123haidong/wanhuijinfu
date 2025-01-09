@@ -2749,14 +2749,15 @@ class GetData
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $datas['category'] = 1;
-        if ($data['tradeFlag'] == 1) {
-            $datas['withhold_price'] = $data['cardAmount'];
-            $datas['category'] = 2;
-
-        }elseif ($data['tradeFlag'] == 1){
-            $datas['withhold_price'] = $data['cardAmount'];
-            $datas['category'] = 3;
-        }
+        $datas['withhold_price'] = 0;
+//        if ($data['tradeFlag'] == 1) {
+//            $datas['withhold_price'] = $data['cardAmount'];
+//            $datas['category'] = 2;
+//
+//        }elseif ($data['tradeFlag'] == 1){
+//            $datas['withhold_price'] = $data['cardAmount'];
+//            $datas['category'] = 3;
+//        }
 
         $data_wait[0] = $datas;
         return $data_wait;

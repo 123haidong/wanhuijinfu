@@ -670,7 +670,7 @@ class Finance extends BaseController
             $res = json_decode($result, true);
 //            var_dump($res);
 //            die;
-            if ($res['retCode'] == 0) {
+            if ($res['retCode'] == "0") {
                 Db::name('pos')->where(['pos_sn' => $data['pos_sn']])->update(['customer_no' => "", 'pos_volume' => 0, 'state_id' => 1]);
             }
             $res['orderNum'] = $apply['orderNum'];
