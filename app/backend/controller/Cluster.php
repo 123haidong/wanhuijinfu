@@ -104,6 +104,7 @@ class Cluster
     // 04、修改sh_merchants_total表：对应merchants_id、month当前月份的数据的rewards_price增加act_two_price值
         if($pos['cash_two_state'] == 1 && $data['traffic_state_id'] == 0){
             $act_two_price = Db::connect('顺风车')->table('sh_pos_policy')->where('id',$pos['policy_id'])->value('act_two_price');
+            Db::connect('顺风车')->table('sh_pos')->where('pos_sn',$pos['pos_sn'])->update(['cash_two_state'=>2]);
             Db::connect('顺风车')->table('sh_merchants')->where('id',$pos['merchants_id'])->update([
                 'return_cash' => Db::raw('return_cash+'.$act_two_price),
                 'total_earnings' => Db::raw('total_earnings+'.$act_two_price)
@@ -118,8 +119,6 @@ class Cluster
                 'add_time'=>date('Y-m-d H:i:s')
             ]);
             Db::connect('顺风车')->table('sh_merchants_total')->where(['merchants_id'=>$pos['merchants_id']])->where('month',date('Ym'))->Inc('rewards_price',$act_two_price)->update();
-            Db::connect('顺风车')->table('sh_pos')->where('pos_sn',$pos['pos_sn'])->update(['cash_two_state'=>2]);
-            
         }
         
 
