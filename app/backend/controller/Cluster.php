@@ -118,6 +118,7 @@ class Cluster
                 'add_time'=>date('Y-m-d H:i:s')
             ]);
             Db::connect('顺风车')->table('sh_merchants_total')->where(['merchants_id'=>$pos['merchants_id']])->where('month',date('Ym'))->Inc('rewards_price',$act_two_price)->update();
+            Db::connect('顺风车')->table('sh_pos')->where('pos_sn',$pos['pos_sn'])->update(['cash_two_state'=>2]);
             
         }
         
