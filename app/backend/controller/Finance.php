@@ -58,7 +58,7 @@ class Finance extends BaseController
 //            if (date('m', strtotime($data['tran_time'])) != date('m')) {
 //                return true;
 //            }
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,pos_sn,traffic_code,act_code,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal,creditcard_rate')->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['pos_sn']))->field('id,pos_sn,traffic_code,act_code,investment,affiliation,partner_id,merchants_id,receive_type,goods_id,merchants_name,customer_no,state_id,act_time,state_cash,pos_volume,is_standard,optimize_amount,optimize_number,is_optimal,creditcard_rate,traffic_state_id')->find();
             if (!$pos) {
                 $pos = Db::name("pos")->where(array('customer_no' => $data['merchantid']))->find();
                 if (!$pos) {
@@ -406,6 +406,7 @@ class Finance extends BaseController
                     }
                 }
                 $data['merchant_name'] = $merchant_name;
+                $data['traffic_state_id'] = $pos['traffic_state_id'];
                 $hui = new Cluster();
                 $hui->uploadflashdata($data);
             }

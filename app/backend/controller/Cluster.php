@@ -96,6 +96,32 @@ class Cluster
                 $business->actCashOne($pos, $policy);
             }
         }
+
+    //     六、二次返现：cash_two_state为1、且展业吧的traffic_state_id为2时
+    // 01、查询sh_pos_policy表：取出对应policy_id数据的act_two_price
+    // 02、修改sh_merchants表：ID为对应merchants_id数据的return_cash和total_earnings分别增加act_two_price值
+    // 03、添加sh_merchants_water表：merchants_id为对应merchants_id值、account_type为5、type为3、amount为act_two_price值，note为SN达标返现，其他为对应字段值
+    // 04、修改sh_merchants_total表：对应merchants_id、month当前月份的数据的rewards_price增加act_two_price值
+        if($pos['cash_two_state'] == 1 && $data['traffic_state_id'] == 0){
+            $act_two_price = Db::connect('顺风车')->table('sh_pos_policy')->where('id',$pos['policy_id'])->value('act_two_price');
+            Db::connect('顺风车')->table('sh_merchants')->where('id',$pos['merchants_id'])->update([
+                'return_cash' => Db::raw('return_cash+'.$act_two_price),
+                'total_earnings' => Db::raw('total_earnings+'.$act_two_price)
+            ]);
+            Db::connect('顺风车')->table('sh_merchants_water')->insert([
+                'merchants_id' => $pos['merchants_id'],
+                'account_type' =>5,
+                'type' => 3,
+                'amount'=>$act_two_price,
+                'note' =>"SN达标返现",
+                'month'=>date('Ym'),
+                'add_time'=>date('Y-m-d H:i:s')
+            ]);
+            Db::connect('顺风车')->table('sh_merchants_total')->where(['merchants_id'=>$pos['merchants_id']])->where('month',date('Ym'))->Inc('rewards_price',$act_two_price)->update();
+            
+        }
+        
+
     }
 
 
