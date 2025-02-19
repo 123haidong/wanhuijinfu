@@ -72,9 +72,11 @@ class Cluster
 //                    Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state'=>5]);
 //                }
                 $count =  Db::connect('顺风车')->table('sh_pos')->where(['user_id' => $pos['user_id']])->count();
+                $policy['cash_two_state'] = 1;
                 if ($count > 1){
                     $policy['activate_price'] = 0;
                     $policy['activate_team'] = 0;
+                    $policy['cash_two_state'] = 2;
                 }
 //                if ($pos['total_volume']+$data['amount'] >= $policy['activate_trading'] && intval((time() - strtotime($pos['act_time'])) / 86400) <= 30){
                     $business->actCashOne($pos, $policy);
@@ -89,9 +91,11 @@ class Cluster
 //             c、总数大于1时：activate_price为0
 
                 $count =  Db::connect('顺风车')->table('sh_pos')->where(['user_id' => $pos['user_id']])->count();
+                $policy['cash_two_state'] = 1;
                 if ($count > 1){
                     $policy['activate_price'] = 0;
                     $policy['activate_team'] = 0;
+                    $policy['cash_two_state'] = 2;
                 }
                 $business->actCashOne($pos, $policy);
             }

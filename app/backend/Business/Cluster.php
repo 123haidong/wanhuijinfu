@@ -87,7 +87,7 @@ class Cluster
 //      B、添加sh_merchants_water表：merchants_id为对应team_id值、account_type为5、type为3、amount为activate_team值、balance为改后return_cash值，note为SN号，其他为对应字段值
 //      C、修改sh_team_total表：merchants_id为对应team_id、month的数据rewards_price增加activate_team值
 
-            $re['t1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state' => 3]);
+            $re['t1'] = Db::connect('顺风车')->table('sh_pos')->where(['id' => $pos['id']])->update(['cashback_state' => 3,'cash_two_state'=>$policy['cash_two_state']]);
 //            if ($policy['type'] == 2) {
 //                $re['t2'] = Db::connect('顺风车')->table('sh_company_total')->where(['company_id' => $pos['company_id'], 'month' => date('Ym')])->Inc('deposit', $policy['activate_trading'])->update();
 //            }
