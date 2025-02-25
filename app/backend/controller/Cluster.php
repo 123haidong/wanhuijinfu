@@ -118,7 +118,7 @@ class Cluster
                 'account_type' =>5,
                 'type' => 3,
                 'amount'=>$act_two_price,
-                'note' =>"SN达标返现",
+                'note' =>$pos['pos_sn']."达标返现",
                 'month'=>date('Ym'),
                 'add_time'=>date('Y-m-d H:i:s')
             ]);
