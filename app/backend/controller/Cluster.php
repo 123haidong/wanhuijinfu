@@ -120,6 +120,7 @@ class Cluster
                 'amount'=>$act_two_price,
                 'note' =>$pos['pos_sn']."达标返现",
                 'month'=>date('Ym'),
+                'company_id' =>$pos['company_id'],
                 'add_time'=>date('Y-m-d H:i:s')
             ]);
             Db::connect('顺风车')->table('sh_merchants_total')->where(['merchants_id'=>$pos['merchants_id']])->where('month',date('Ym'))->Inc('rewards_price',$act_two_price)->update();
