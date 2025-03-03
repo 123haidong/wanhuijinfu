@@ -24,7 +24,7 @@ class Cluster
     {
         $business = new ClusterBusiness();
         $pos = [];
-        if (date('m', strtotime($data['tran_time'])) != date('m')) {
+        if (\date('m', \strtotime($data['tran_time'])) != \date('m')) {
             return true;
         }
         $pos = $business->getPos($data);
@@ -106,7 +106,7 @@ class Cluster
     // 02、修改sh_merchants表：ID为对应merchants_id数据的return_cash和total_earnings分别增加act_two_price值
     // 03、添加sh_merchants_water表：merchants_id为对应merchants_id值、account_type为5、type为3、amount为act_two_price值，note为SN达标返现，其他为对应字段值
     // 04、修改sh_merchants_total表：对应merchants_id、month当前月份的数据的rewards_price增加act_two_price值
-        if($pos['cash_two_state'] == 1 && $data['traffic_state_id'] == 2){
+        if($pos['cash_two_state'] == 1 && $data['traffic_state_id'] == 2 && $pos['user_id'] != 0 && $pos['user_id'] != $pos['merchants_id']){
             $act_two_price = Db::connect('顺风车')->table('sh_pos_policy')->where('id',$pos['policy_id'])->value('act_two_price');
             Db::connect('顺风车')->table('sh_pos')->where('pos_sn',$pos['pos_sn'])->update(['cash_two_state'=>2]);
             Db::connect('顺风车')->table('sh_merchants')->where('id',$pos['merchants_id'])->update([
@@ -119,9 +119,9 @@ class Cluster
                 'type' => 3,
                 'amount'=>$act_two_price,
                 'note' =>$pos['pos_sn']."达标返现",
-                'month'=>date('Ym'),
+                'month'=>\date('Ym'),
                 'company_id' =>$pos['company_id'],
-                'add_time'=>date('Y-m-d H:i:s')
+                'add_time'=>\date('Y-m-d H:i:s')
             ]);
             Db::connect('顺风车')->table('sh_merchants_total')->where(['merchants_id'=>$pos['merchants_id']])->where('month',date('Ym'))->Inc('rewards_price',$act_two_price)->update();
         }
