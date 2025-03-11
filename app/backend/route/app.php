@@ -75,7 +75,7 @@ Route::post('getCloudData', 'backend/GetData/getCloudData');
 //时时绑机
 //Route::post('allTime', 'backend/GetData/getChangjie');
 //时时数据推送
-Route::post('uploadAllTime', 'backend/GetData/getAllTimeData');
+// Route::post('uploadAllTime', 'backend/GetData/getAllTimeData');
 //联动通知
 Route::post('linkage/getData', 'backend/GetData/getLinkageData');
 
