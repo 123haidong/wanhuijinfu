@@ -422,6 +422,12 @@ Route::post('huiyijiaBinding', 'backend/GetData/huiyijiaBinding');
 Route::post('huiyijiaSim', 'backend/GetData/huiyijiaSim');
 
 
+/**
+ * 衫德刘建聪
+ */
+Route::post('getSdPay', 'backend/GetData/getSdPay');
+Route::post('getSdSim', 'backend/GetData/getSdSim');
+
 
 
 
