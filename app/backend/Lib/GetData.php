@@ -2813,45 +2813,45 @@ class GetData
 
     }
 
-    /**
-     * 沈阳王峰
-     * @return string|void
-     */
-    public function getQianyibao()
-    {
-        //获取三方的数据
-        Log::record('getQianyibao');
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $datas = json_decode($data, true);
-        try {
-            $lib = new GetDataLib();
-            if ($data['action'] == "order"){
-                $wait_data = $lib->dataQianyibao($datas);
-                $this->uploadflashdata($wait_data);
-                return "SUCCESS";
-            }elseif($data['action'] == "activity"){
-                $pos = Db::name("pos")->where(array('customer_no' => $data['merchant_id']))->find();
-                //操作流量卡分成
-                $apply = array(
-                    "posSn" => $pos['pos_sn'],
-                    "guaranteeCash" => 0,
-                    "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $pos['merchant_id'],
-                    "brandNo" => "8362899668",
-                    "brandNoRelation" => "8360822033,8362899668",
-                    "tran_time" => date('Y-m-d H:i:s'),
-                    "order_id" => $this->createOrderCode(),
-                );
-                $business = new FinanceBusiness();
-                $business->operating_split($apply);
-            }
+    // /**
+    //  * 沈阳王峰
+    //  * @return string|void
+    //  */
+    // public function getQianyibao()
+    // {
+    //     //获取三方的数据
+    //     Log::record('getQianyibao');
+    //     $data = file_get_contents('php://input');
+    //     Log::record($data);
+    //     $datas = json_decode($data, true);
+    //     try {
+    //         $lib = new GetDataLib();
+    //         if ($data['action'] == "order"){
+    //             $wait_data = $lib->dataQianyibao($datas);
+    //             $this->uploadflashdata($wait_data);
+    //             return "SUCCESS";
+    //         }elseif($data['action'] == "activity"){
+    //             $pos = Db::name("pos")->where(array('customer_no' => $data['merchant_id']))->find();
+    //             //操作流量卡分成
+    //             $apply = array(
+    //                 "posSn" => $pos['pos_sn'],
+    //                 "guaranteeCash" => 0,
+    //                 "actTime" => date("Y-m-d H:i:s", time()),
+    //                 "customerNo" => $pos['merchant_id'],
+    //                 "brandNo" => "8362899668",
+    //                 "brandNoRelation" => "8360822033,8362899668",
+    //                 "tran_time" => date('Y-m-d H:i:s'),
+    //                 "order_id" => $this->createOrderCode(),
+    //             );
+    //             $business = new FinanceBusiness();
+    //             $business->operating_split($apply);
+    //         }
 
-        } catch (\Exception $e) {
-            return "FALSE";
-        }
+    //     } catch (\Exception $e) {
+    //         return "FALSE";
+    //     }
 
-    }
+    // }
 
 
 
