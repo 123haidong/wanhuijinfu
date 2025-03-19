@@ -891,6 +891,8 @@ class Finance extends FinanceBase
 //            "brandNo" => "8362899668",
 //            "brandNoRelation" => "8360822033,8362899668"
 //        );
+// 2、判定last_sim_time：last_sim_time不为空、且与当前时间差小于20天时，结束逻辑，不往下执行
+// 3、last_sim_time不为空、且与当前时间差大于60天时：修改cj_agent_mcount表，month为当前月份、partner_id为SN的partner_id数据的traffic_number加1
 
 //        $data = array(
 //            "posSn" => "123456",
@@ -909,7 +911,22 @@ class Finance extends FinanceBase
             $this->operating_table($month);
 
             //根据pos机的SN查询用户的id
-            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('id,pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id')->find();
+            $pos = Db::name("pos")->where(array('pos_sn' => $data['posSn']))->field('id,pos_sn,partner_id,investment,affiliation,receive_type,goods_id,traffic_state_id,last_sim_time')->find();
+            // 2、判定last_sim_time：last_sim_time不为空、且与当前时间差小于20天时，结束逻辑，不往下执行
+            // 3、last_sim_time不为空、且与当前时间差大于60天时：修改cj_agent_mcount表，month为当前月份、partner_id为SN的partner_id数据的traffic_number加1
+            if (!empty($pos['last_sim_time'])) {
+                $last_sim_time = strtotime($pos['last_sim_time']);
+                $now_time = time();
+                $diff_time = $now_time - $last_sim_time;
+                if ($diff_time < 86400 * 20) {
+                    return true;
+                }
+                if ($diff_time > 86400 * 60 && $diff_time < 86400 * 36500) {
+                    Db::name('agent_mcount')->where(['partner_id' => $pos['partner_id'], 'month' => date('Ym')])->Inc('traffic_number')->update();
+                }
+            }
+
+
             $uniqueness = date("Ymdhis", strtotime($data['tran_time']));
             $unique = substr($uniqueness, -8) . $data['order_id'];
 
