@@ -1443,7 +1443,7 @@ class GetData extends Finance
         $result = "200";
         if ($deal) {
             $deal['service_charge_fee'] = $deal['amount'] - $data['tranAmt'];
-            if($deal['service_charge_fee'] / $deal['amount'] >= 0.67 ){
+            if($deal['service_charge_fee'] / $deal['amount'] >= 0.0067 ){
                 return $result;
             }
             $deal_data[0] = $deal;
