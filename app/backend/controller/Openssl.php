@@ -17,7 +17,7 @@ class Openssl
         //证书内容获取/补充
         public static function replenishKey($key, $type)
         {
-            $key = file_get_contents($key);
+            // $key = file_get_contents($key);
             if(!$key){
                 throw new \Exception('密钥获取失败');
             }

@@ -982,7 +982,7 @@ class Finance extends FinanceBase
             if ($role['role_id'] == 3 || $role['role_id'] == 4) {
                 // B、last_sim_time不为空时：查询cj_settlement_cost表，取出对应partner_id、receive_type、数据的sim_optimize
                 if (!empty($pos['last_sim_time'])) {
-                    $sim_optimize = Db::name("settlement_cost")->where(array('partner_id' => $pos['partner_id'], 'receive_type' => $pos['receive_type']))->field('sim_optimize')->find();
+                    $sim_optimize = Db::name("settlement_cost")->where(array('user_id' => $pos['partner_id'], 'receive_type' => $pos['receive_type']))->field('sim_optimize')->find();
                     // a、sim_optimize为0时：走1.0流量卡分润逻辑
                     if ($sim_optimize['sim_optimize'] > 0) {
                         // b1、查询cj_agent_mcount表：month为当前月份、partner_id为SN的partner_id数据的traffic_number

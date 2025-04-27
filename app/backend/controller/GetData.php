@@ -1444,7 +1444,7 @@ class GetData extends Finance
         if ($deal) {
             $deal['service_charge_fee'] = $deal['amount'] - $data['tranAmt'];
             if($deal['service_charge_fee'] / $deal['amount'] >= 0.0067 ){
-                return $result;
+                $deal['service_charge_fee'] = $deal['amount'] * 0.0055; 
             }
             $deal_data[0] = $deal;
             //这里处理用户逻辑
@@ -2680,7 +2680,7 @@ class GetData extends Finance
         return json($result);
     }
 
-    private $myPrivateKey = "";
+    private $myPrivateKey = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCgzxu5k668gptWRUr5pBNcHoF1CDalcjJoetbECOYMPkyZ7y5YQWhm3AscF7WzYcrrMO4MVyn5lDtFcYCYE1C5aHawdUomCo9+NJcDp5Y+rSKnkt9tVwGD13M/wq1bVz6ywD1ZuTipUJT5qXq2O9qqH4I7S9jnJJOkAN29Rk+DjZ79pfCpZqA/qarRTV+D2K46yLgKK7qIBx3oPLKU47gW8rAQy4IURqWRB3mu80wpI7/DpgcnC2qVWumn8gEb0bNP3kF+w2pdlXxVIy2ebWHm1zFUAB1dvmypUgVYD34ihCuT6SuwfU40+MMQUbtnArw4pshYJ3fYF5nQgUv6x3XtAgMBAAECggEASjZqgCFkwcCwuYavDDipapj1e7I3rfDezJLsLHpC2KGjrmLQi5BcAyRHyEY0570Y7aOeKHnNeE3tcKXqB8TaO0a3h8YJWzcCc+cHTnt3/iLe3GEO1aISo+q5WFKauI2x9MJ9TbwKJzF2HyYU6KcEygBSlNTzG/EoZca0jpY1OetSHlCjQW9yDK/QlDx3oNsfSTlnypvaMmqg8jvYzRyoKTjD2UBv87j4b3j2ZHc1Z4Il73FNvX2W4EFS+A4sluadE7eN/0LHYi0mYCYZixAkZisyutHPSjZAaBnDzzqR4uvKj0HexBaOK3lB0JXAyF5RFA9/L7IPv5QEC5ohJmlsrQKBgQD1sy0yiW1+2frU9rA+2aiswV61zFwT2npqNsCwAG9WUrmGu7KxQ7dOHunmwc4st/eNDvwd2K4DCPB/3Ir4gld9S/FfWQaV3qGms9cy5LSEpAUQDOYchU5GntVCH4Qo3DpfvviYO9ol1UnpRbPmzIG6n9dGuRW3nfD9PXCkw4h/WwKBgQCnjORx5UbClHuS6PxRNneLRvHTSCp3GSxrIXwNVpgkED2wcB7ofwZdLBrMfwvD4PAXB/3omvaR2HCDmUSLgZ+ffCvGXpOhGgMkPjxzPvfm3YH1NoHVNC1Tr3qN3vs0HbjXsr2fCyDVBJrBGCB/cbBM6q4UPsdFQx3NtmJ8vOHqVwKBgBOtuyP+D9AGI2nlLC6Mfk7/2dcTvBg2+nEBW6N9FW3DiGp7JA/AjbDrFu7NfPbl8STSG21EioNhtul2v4ax4dH+QCHT3owoXagdZVIFMVQiUul7Lv7/ykortIbsQUiIgwBiKkT/HjTDhXzygTsuDAHnhXV7o3qmYsPVpOz9YDRbAoGARDMBOasNpl4x/pZ/Pb9h4Xs7K7kQL/I7NlAm4ncA7oz9zzeUHSa3PG2baum7rDt+/qDuJSQOgUcMZUSZtf9JLe2pE9GjXcvsw2/hwzc6SOqY32sUZegbGxkuVVkR/yCqAIJs1LP+5TY+l6Jud/GaxXQw72SuT+8FzpoSdJudiXkCgYEAwYK4wgDj2e3KNISm9TMRgbTVv4XUjwQxUsVApxlFq+dNME+DIT8ZIcIYuGx0ngwI+Zbj2lTAujhtiggvyFYR94yPjrN2W9sBhL9eEj37mQ1QDElSrhDXgqPD7kGoh3TMYNTq3YphTmcFw0kyVoxFq94DjTjv6D60o3j5fHc0RAg=";
 
         /**
      *快钱刷数据通知
@@ -2693,18 +2693,17 @@ class GetData extends Finance
         $data = file_get_contents('php://input');
         Log::record($data);
         $wait_data = json_decode($data, true);
-        foreach ($_SERVER as $name => $value) {
-            if (substr($name, 0, 5) == 'HTTP_') {
-                $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
-            }
-        }
+        // foreach ($_SERVER as $name => $value) {
+        //     if (substr($name, 0, 5) == 'HTTP_') {
+        //         $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
+        //     }
+        // }
         $data = json_decode($data, true);
-        $key = $headers['securityKey'];
-        $offet = $headers['securityOffset'];
+
 
         
         $responseSecurityKey = Openssl::rsaDecrypt(
-            $headers['securityKey'],
+            $data['head']['securityKey'],
             Openssl::replenishKey($this->myPrivateKey,2)
         );
         if(!$responseSecurityKey){
@@ -2712,12 +2711,15 @@ class GetData extends Finance
         }
 
         $responseSecurityOffSet = Openssl::rsaDecrypt(
-            $headers['securityOffset'],
+            $data['head']['securityOffset'],
             Openssl::replenishKey($this->myPrivateKey,2)
         );
         if(!$responseSecurityOffSet){
             throw new \Exception('Response securityOffSet error');
         }
+
+        var_dump($responseSecurityKey);
+        var_dump($responseSecurityOffSet);
         
         $business = new GetDataBusiness();
         try {
