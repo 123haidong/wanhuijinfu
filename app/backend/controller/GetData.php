@@ -2680,6 +2680,71 @@ class GetData extends Finance
         return json($result);
     }
 
+    private $myPrivateKey = "";
+
+        /**
+     *快钱刷数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getQuickMoneyData()
+    {
+        Log::record('getQianBaoData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $wait_data = json_decode($data, true);
+        foreach ($_SERVER as $name => $value) {
+            if (substr($name, 0, 5) == 'HTTP_') {
+                $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
+            }
+        }
+        $data = json_decode($data, true);
+        $key = $headers['securityKey'];
+        $offet = $headers['securityOffset'];
+
+        
+        $responseSecurityKey = Openssl::rsaDecrypt(
+            $headers['securityKey'],
+            Openssl::replenishKey($this->myPrivateKey,2)
+        );
+        if(!$responseSecurityKey){
+            throw new \Exception('Response securityKey error');
+        }
+
+        $responseSecurityOffSet = Openssl::rsaDecrypt(
+            $headers['securityOffset'],
+            Openssl::replenishKey($this->myPrivateKey,2)
+        );
+        if(!$responseSecurityOffSet){
+            throw new \Exception('Response securityOffSet error');
+        }
+        
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->decrypt_pkcs5($wait_data['data'], $this->qianbao_key);
+            $datas = json_decode($datas, true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['statusCode'] = "200";
+            return json_encode($result);
+        }
+
+        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataQianBao($datas);
+            $this->uploadflashdata($datas);
+            $result['statusCode'] = "200";
+//            $result['msg'] = "处理成功";
+//            }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['statusCode'] = "200";
+        }
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
+    }
+
 
     /**
      *亿远商服数据通知

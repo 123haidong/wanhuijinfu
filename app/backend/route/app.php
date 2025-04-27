@@ -421,6 +421,10 @@ Route::post('getHuiyijiaData', 'backend/GetData/getHuiyijiaData');
 Route::post('huiyijiaBinding', 'backend/GetData/huiyijiaBinding');
 Route::post('huiyijiaSim', 'backend/GetData/huiyijiaSim');
 
+Route::post('getQuickMoneyData', 'backend/GetData/getQuickMoneyData');
+
+
+
 
 /**
  * 衫德刘建聪

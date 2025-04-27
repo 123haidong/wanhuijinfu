@@ -513,7 +513,7 @@ class Finance extends FinanceBase
                                     Db::commit();
                                 }
                             }
-                        } catch (Exception $e) {
+                        } catch (\Exception $e) {
                             // 回滚事务
                             Db::rollback();
                             return false;
@@ -636,7 +636,7 @@ class Finance extends FinanceBase
                         Db::commit();
                     }
                 }
-            } catch (Exception $e) {
+            } catch (\Exception $e) {
                 // 回滚事务
                 Db::rollback();
                 return false;
@@ -980,6 +980,20 @@ class Finance extends FinanceBase
             }
             $id_fenrun = $pos['partner_id'];
             if ($role['role_id'] == 3 || $role['role_id'] == 4) {
+                // B、last_sim_time不为空时：查询cj_settlement_cost表，取出对应partner_id、receive_type、数据的sim_optimize
+                if (!empty($pos['last_sim_time'])) {
+                    $sim_optimize = Db::name("settlement_cost")->where(array('partner_id' => $pos['partner_id'], 'receive_type' => $pos['receive_type']))->field('sim_optimize')->find();
+                    // a、sim_optimize为0时：走1.0流量卡分润逻辑
+                    if ($sim_optimize['sim_optimize'] > 0) {
+                        // b1、查询cj_agent_mcount表：month为当前月份、partner_id为SN的partner_id数据的traffic_number
+                        // b2、traffic_number能被sim_optimize整除时：无逻辑
+                        $traffic_number = Db::name("agent_mcount")->where(array('month' => date('Ym'), 'partner_id' => $pos['partner_id']))->field('traffic_number')->find();
+                        if ($traffic_number['traffic_number'] % $sim_optimize['sim_optimize'] == 0) {
+                            return true;
+                        }
+                    }
+                }
+
                 $filed = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
                 $hierarchy = [];
                 $hierarchy = Db::name("partner_hierarchy")->where(array('partner_id' => $pos['partner_id']))->field($filed)->find();

@@ -1259,4 +1259,38 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
     }
 
 
+        // //处理响应结果
+        // public function setResponse($response)
+        // {
+        //     $responseSecurityKey = Openssl::rsaDecrypt(
+        //         $response['head']['securityKey'],
+        //         $this->config->myPrivateKey
+        //     );
+        //     if(!$responseSecurityKey){
+        //         throw new \Exception('Response securityKey error');
+        //     }
+    
+        //     $responseSecurityOffSet = Openssl::rsaDecrypt(
+        //         $response['head']['securityOffSet'],
+        //         $this->config->myPrivateKey
+        //     );
+        //     if(!$responseSecurityOffSet){
+        //         throw new \Exception('Response securityOffSet error');
+        //     }
+    
+        //     $body = Openssl::aesDecryp(
+        //         $response['body'],
+        //         $this->config->cipherAlgo,
+        //         $responseSecurityKey,
+        //         $responseSecurityOffSet
+        //     );
+    
+        //     if(!$body){
+        //         throw new \Exception('Response body error');
+        //     }
+    
+        //     return json_decode($body, true);
+        // }
+
+
 }
