@@ -2689,6 +2689,7 @@ class GetData extends Finance
     public function getQuickMoneyData()
     {
         Log::record('getQianBaoData');
+        Log::record('getQuickMoneyData');
         $data = file_get_contents('php://input');
         Log::record($data);
         $wait_data = json_decode($data, true);
