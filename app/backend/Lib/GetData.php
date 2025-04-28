@@ -1786,6 +1786,50 @@ class GetData
 
     }
 
+
+        /**
+     * 钱宝数据转换
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataQuickMoney($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = date('Y-m-d H:i:s',$data['completeTime']/1000);
+        $datas['amount'] = $data['amount'];
+        $datas['service_charge_fee'] = $data['fee'];
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "DEBIT_CARD") {
+            $datas['card_type'] = 0;
+        }
+
+        if ($data['productDetailNo'] == "WJ_02_0103" || $data['productDetailNo'] == "WJ_02_0203") {
+            $datas['fee_type'] = "YM";
+        } elseif ($data['productDetailNo'] == "WJ_02_0001") {
+            $datas['fee_type'] = "Q";
+        }else{
+            $datas['fee_type'] = "B";
+        }
+
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['sn'];
+
+        $datas['merchant_name'] = "未知商户";
+        $datas['merchantid'] = $data['merchantNo'];
+
+        $datas['category'] = 1;
+
+        $datas['withhold_price'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
+    
+
     /**
      * 元宇客
      * @param $data
