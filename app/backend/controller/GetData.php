@@ -2752,7 +2752,7 @@ class GetData extends Finance
 
 
         /**
-     *坤元付数据通知
+     *数据通知
      * @return bool|\think\response\Json
      */
     public function getKunyuanData()
@@ -2796,7 +2796,7 @@ class GetData extends Finance
      * @throws \Exception
      * @return \think\response\Json
      */
-    public function getQuickMoneySimDataSim()
+    public function getQuickMoneySimData()
     {
         //获取三方的数据
         Log::record('getQuickMoneySimDataSim');
@@ -2834,9 +2834,11 @@ class GetData extends Finance
             $return["msg"] = "解密失败";
             return json($return);
         }
+        // var_dump($datas);
+        // die;
         // $data = $datas['reqdatajson'];
         try {
-            $pos = Db::name("pos")->where(array('customer_no' => $data['merchantNo']))->find();
+            $pos = Db::name("pos")->where(array('customer_no' => $datas['merchantNo']))->find();
             //操作流量卡分成
             $apply = array(
                 "posSn" => $pos['pos_sn'],

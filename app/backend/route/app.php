@@ -422,6 +422,8 @@ Route::post('huiyijiaBinding', 'backend/GetData/huiyijiaBinding');
 Route::post('huiyijiaSim', 'backend/GetData/huiyijiaSim');
 
 Route::post('getQuickMoneyData', 'backend/GetData/getQuickMoneyData');
+Route::post('getQuickMoneySimData', 'backend/GetData/getQuickMoneySimData');
+
 Route::post('getKunyuanData', 'backend/GetData/getKunyuanData');
 
 
