@@ -2751,6 +2751,45 @@ class GetData extends Finance
 
 
 
+        /**
+     *坤元付数据通知
+     * @return bool|\think\response\Json
+     */
+    public function getKunyuanData()
+    {
+        Log::record('getKunyuanData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $wait_data = json_decode($data, true);
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->decrypt_pkcs5($wait_data['data'], $this->qianbao_key);
+            $datas = json_decode($datas, true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result['statusCode'] = "200";
+            return json_encode($result);
+        }
+
+        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataQianBao($datas);
+            $this->uploadflashdata($datas);
+            $result['statusCode'] = "200";
+//            $result['msg'] = "处理成功";
+//            }
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result['statusCode'] = "200";
+        }
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
+    }
+
+
+
     /**
      * 快钱刷流量卡
      * Summary of getQuickMoneySimDataSim
