@@ -2750,6 +2750,7 @@ class GetData extends Finance
     }
 
 
+    private $kunyuan_key = "30098ee1e1c67212ff254cf19a469e";
 
         /**
      *数据通知
@@ -2757,35 +2758,49 @@ class GetData extends Finance
      */
     public function getKunyuanData()
     {
+        $data = $_POST['data'];
         Log::record('getKunyuanData');
-        $data = file_get_contents('php://input');
         Log::record($data);
-        $wait_data = json_decode($data, true);
         $business = new GetDataBusiness();
         try {
-            $datas = $business->decrypt_pkcs5($wait_data['data'], $this->qianbao_key);
+            $data = str_ireplace("-", "+", $data);
+            $data = str_ireplace("_", "/", $data);
+
+
+            $datas = $business->decrypt($this->kunyuan_key, base64_decode($data));
+//            var_dump($datas);
+//            die;
+//            $datas = rtrim($datas, "");
             $datas = json_decode($datas, true);
+//            var_dump($datas);
+//            die;
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result['statusCode'] = "200";
+            $result['code'] = "0001";
+            $result['msg'] = false;
             return json_encode($result);
         }
 
+
         try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataQianBao($datas);
-            $this->uploadflashdata($datas);
-            $result['statusCode'] = "200";
-//            $result['msg'] = "处理成功";
+            if ($datas['transStat'] == 'S') {
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataKunyuan($datas);
+
+                $res = $this->uploadflashdata($datas);
+            }
+
 //            }
+            $result['code'] = "0000";
+            $result['msg'] = true;
         } catch (\Exception $e) {
             //抓取到错误信息，直接返回
             // 这里需要加控制，
-            $result['statusCode'] = "200";
+            $result['code'] = "0000";
+            $result['msg'] = true;
         }
-        header("Access-Control-Allow-Origin: *");
-        return json($result);
+        return json_encode($result);
     }
 
 
