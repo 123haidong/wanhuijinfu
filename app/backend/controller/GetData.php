@@ -2849,8 +2849,13 @@ class GetData extends Finance
             $return["msg"] = "解密失败";
             return json($return);
         }
-        // var_dump($datas);
-        // die;
+        if($datas['freezeStatus'] != 'SUCCESS'){
+            $result["success"] = true;
+            $result["code"] = "200";
+            $result["msg"] = "交易通知接收成功";
+            return json($result);
+        }
+
         // $data = $datas['reqdatajson'];
         try {
             $pos = Db::name("pos")->where(array('customer_no' => $datas['merchantNo']))->find();
