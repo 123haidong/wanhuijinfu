@@ -1981,17 +1981,17 @@ class GetData
         $brush['merchant_name'] = $data['merchName'];
         $brush['sys_resp_code'] = "success";
         $brush['category'] = 1;
-        $datas['withhold_price'] = 0;
+        $brush['withhold_price'] = 0;
         if(array_key_exists("isActive",$data)){
             if ($data["isActive"] == 1) {
-                $datas['withhold_price'] = $data['actAmt'];
+                $brush['withhold_price'] = $data['actAmt'];
                 $brush['category'] = 2;
             }
         }
 
         if(array_key_exists("isSim",$data)){
             if ($data["isSim"] == 1) {
-                $datas['withhold_price'] = $data['simAmt'];
+                $brush['withhold_price'] = $data['simAmt'];
                 $brush['category'] = 3;
             }
         }
