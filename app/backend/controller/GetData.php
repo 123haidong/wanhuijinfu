@@ -1409,10 +1409,10 @@ class GetData extends Finance
                 $res = $this->uploadflashdata($deal_data);
             } catch (\Exception $e) {
                 // 这里需要加控制，
-                $result = "200";
+                $result = "201";
             }
         } else {
-            $result = "暂未接收到交易信息推送~~~";
+            $result = "202";
         }
         return $result;
 
