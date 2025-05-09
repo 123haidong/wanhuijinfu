@@ -2781,6 +2781,7 @@ class GetData extends Finance
             $result['msg'] = false;
             return json_encode($result);
         }
+        Log::record($datas);
 
 
         try {
