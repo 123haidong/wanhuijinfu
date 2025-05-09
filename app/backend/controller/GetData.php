@@ -2785,7 +2785,7 @@ class GetData extends Finance
 
 
         try {
-            if ($datas['transStat'] == 'S') {
+            if ($datas['transStat'] == 'S' && $datas['transType'] != 'CASH') {
                 //这里处理用户逻辑
                 $lib = new GetDataLib();
                 $datas = $lib->dataKunyuan($datas);
