@@ -2751,6 +2751,65 @@ class GetData extends Finance
     }
 
 
+
+    /**
+     * 聚小富
+     * Summary of getQuickMoneyData
+     * @throws \Exception
+     * @return \think\response\Json
+     */
+    public function getXiaofuData()
+    {
+        Log::record('getXiaofuData');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        // $wait_data = json_decode($data, true);
+        // foreach ($_SERVER as $name => $value) {
+        //     if (substr($name, 0, 5) == 'HTTP_') {
+        //         $headers[str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($name, 5)))))] = $value;
+        //     }
+        // }
+        $data = json_decode($data, true);
+        $responseSecurityKey = Openssl::rsaDecrypt(
+            $data['encryptKey'],
+            Openssl::replenishKey($this->myPrivateKey,2)
+        );
+        if(!$responseSecurityKey){
+            throw new \Exception('Response securityKey error');
+        }
+
+        $business = new GetDataBusiness();
+        try {
+            $datas = $business->decrypt_pkcs5($data['data'], $responseSecurityKey);
+            $datas = json_decode($datas, true);
+        } catch (\Exception $e) {
+            //这里需要加控制，
+            $result["success"] = false;
+            $result["code"] = "202";
+            $result["msg"] = "解密失败";
+            return json($result);
+        }
+
+        try {
+            //这里处理用户逻辑
+            $lib = new GetDataLib();
+            $datas = $lib->dataXiaofu($datas);
+            $this->uploadflashdata($datas);
+            $result["success"] = true;
+            $result["code"] = "200";
+            $result["msg"] = "交易通知接收成功";
+        } catch (\Exception $e) {
+            //抓取到错误信息，直接返回
+            // 这里需要加控制，
+            $result["success"] = true;
+            $result["code"] = "200";
+            $result["msg"] = "交易通知接收成功";
+        }
+        header("Access-Control-Allow-Origin: *");
+        return json($result);
+    }
+
+
     private $kunyuan_key = "30098ee1e1c67212ff254cf19a469e";
 
         /**

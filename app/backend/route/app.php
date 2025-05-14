@@ -427,7 +427,7 @@ Route::post('getQuickMoneySimData', 'backend/GetData/getQuickMoneySimData');
 Route::post('getKunyuanData', 'backend/GetData/getKunyuanData');
 
 
-
+Route::post('getXiaofuData', 'backend/GetData/getXiaofuData');
 
 
 
