@@ -1796,39 +1796,30 @@ class GetData
     public function dataXiaofu($data)
     {
         $datas = [];
-        $datas['tran_time'] = $data['tradeDate'];
+        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['successTime ']));
         $datas['amount'] = $data['amount'];
-        $datas['service_charge_fee'] = $data['tradeCharges'];
+        $datas['service_charge_fee'] = $data['fee'];
         $datas['card_type'] = 1;
-        if ($data['cardType'] == 1) {
+        if ($data['cardType'] == "DC") {
             $datas['card_type'] = 0;
         }
 
-        if ($data['msgType'] == "H007") {
+        if ($data['payTypeCode'] == "WECHAT" || $data['payTypeCode'] == "ALIPAY" || $data['payTypeCode'] == "UNIONPAY_DOWN_DC" || $data['payTypeCode'] == "UNIONPAY_DOWN_CC") {
+            $datas['fee_type'] = "Q";
+        } else{
             $datas['fee_type'] = "B";
-        } elseif ($data['msgType'] == "H301" || $data['msgType'] == "H302" || $data['msgType'] == "H303") {
-            if ($datas['amount'] >= 1000) {
-                $datas['fee_type'] = "B";
-            } else {
-                $datas['fee_type'] = "Q";
-            }
-
         }
-        $datas['order_id'] = $data['serial'];
-        $datas['rrn'] = $data['serial'];
-        $datas['pos_sn'] = $data['sn'];
-        $datas['merchant_name'] = $data['merShortName'];
-        $datas['merchantid'] = $data['merNum'];
+
+        
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['deviceNo'];
+        $datas['merchant_name'] = $data['merchantName'];
+        $datas['merchantid'] = $data['merchantNo'];
 
         $datas['category'] = 1;
-        if ($data['feeType'] == 0){
-            $datas['category'] = 3;
-        }
-
-        if ($data['feeType'] == 1) {
-            $datas['category'] = 2;
-        }
-        $datas['withhold_price'] = $data['feeMoney'];
+        $datas['withhold_price'] = "0";
+        $datas['single_poundage'] = $data['fixedValue '];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $data_wait[0] = $datas;

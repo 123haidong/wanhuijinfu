@@ -2730,27 +2730,33 @@ class GetData extends Finance
             $result["msg"] = "解密失败";
             return json($result);
         }
-
-        try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataQuickMoney($datas);
-            $this->uploadflashdata($datas);
-            $result["success"] = true;
-            $result["code"] = "200";
-            $result["msg"] = "交易通知接收成功";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
+        if($datas['orderStatus'] == "SUCCESS"){
+            try {
+                //这里处理用户逻辑
+                $lib = new GetDataLib();
+                $datas = $lib->dataQuickMoney($datas);
+                $this->uploadflashdata($datas);
+                $result["success"] = true;
+                $result["code"] = "200";
+                $result["msg"] = "交易通知接收成功";
+            } catch (\Exception $e) {
+                //抓取到错误信息，直接返回
+                // 这里需要加控制，
+                $result["success"] = true;
+                $result["code"] = "200";
+                $result["msg"] = "交易通知接收成功";
+            }
+        }else{
             $result["success"] = true;
             $result["code"] = "200";
             $result["msg"] = "交易通知接收成功";
         }
+
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
 
-
+    private $xiaofuPrivateKey = 'MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDCDOENkVgCcq/TWZfnXJwdFMFdShiuToF1cLEGihu0Yf/F8GS7V3vJkY/r68b7RbWuVN/9OYnHGZKJSmsqYENbx1lTyYvo1uEXfH4KQvP0LvXp8eDdmjpF4kpkLSu0C4KmNUPjuMUXPERHLYAldL2LlgKIQ7VaDYur2xSz25GsdF8kle+ACEXWDn1xHEbcEKlz4Bgris3qY4W8cFNNZFPyft6rGYjqBOf4eRjC9NfU5gzPf3XIsj4OnTzH/4U2XxTfqX+GNvAiAllFC52kq9TDtOLnraai9suHKs0IUZ2vI/B2NgaVdJv0cWO5Pxg6O110+NFeQlEOM3euDxt3kx35AgMBAAECggEACRs4nn3hHvBJ3wW30rQuYVD9iAa3pMprWdsJe7CUf0EQEzZmS8JdvUZW9i/Q3S7WyVETV9tQ42aIUWgMImd1EcQHpZ5yMeGPm54MfifJMf7YLHvc3RllPa1SZ2QVRnQ509nxDyk3GpGJ9LsmZduWH4xRHxrqUkkLcmusC4q0yd5xOkEhBesWDBnpnQlZ8OgHyb6LARoUN5IOgtqenGPE8Zy4NO7xvRZS5pJGBgGdDVq9vLg99KOs1XA8Mz4VmxPFBOxVVOTa89eZ3ZOBFeDCUjjyS4Qdz35XtSF896QjeQmgavDmSv/Ggd48Glv0ZhGFprBfRkGJq+W4pbS9HOxMXwKBgQDsNSq4yTVy0JhcCtUxkXdV0kPBeH8Y9zsOCjFfkFz9/+qWw0eXUDDC2ucPhvDmJ59SFSBePIqkLO6Qq12dzXn3qrfloZan05kdt0UOeBRuKdx6VsPgyxtPad353gOWgUUQFjHVYOlJwSuY20z28iJOkwG52aZ1tDFM+9cnwSSdewKBgQDST2ecgspWOzH7XR/WjLv6ta9r1HWEnhDHh4ifADZLzWZOgqGRX+O2KtUeT+Xj3Kf8aAzhHo9xgF7rFWibW6D5sIYJKf1lwZvTCHrhzFbKh8Kj4GnO3YvkX3ValWHe9dfDZwYLrFGYO8jP78uxqCllbuLTiwin1RXj/bmxu47mGwKBgF2XB1FmL+5JJkU56ZUVTRJNGJmc08chll2OvldeDOp7LwkDYOdcV6WtNGYbknGu+1p7knKkTE6WmwPpUlOHKa9vDiRHLTlcBswWZJ9CBt5Laddzb3MvJqgFi3VIeWV13NZt5Nrl5ilaB5suMUWbVOqLJuDrkyAKAIq/MlXHGmnnAoGBAMoeFe2MpPiKm1aAAQEo79/ajGSNIwP5BRc9Ykes5IGlPRVm5e/Yv/dq4rbnAoEipy8ksHwJ6sGiJZa4VHg6b1KIG8ji2ezZTPBbzf0DbMXoA1+LZSSyNqecNiSAPDcS/fGFKYI+cYxkqHFue8yZWG9rSgMUM5VYbFlYlwYAwyzRAoGBAJGlhF3ykEXL9c0/sRA+fql/+ZUsKOSQ96Ei+20gMlnTu2gms8Lvlk7F6iBchaxHDS9YnqU9SCjuxgk/gEe/iBxPuB9HBQRF6M2CDeAABhVWI/o8q43xJvw90QZGIMC3aVDnHLo1+j1bF0CNf13D40tANxA+hZC1C8E4Oc3cikE4';
 
     /**
      * 聚小富
@@ -2772,7 +2778,7 @@ class GetData extends Finance
         $data = json_decode($data, true);
         $responseSecurityKey = Openssl::rsaDecrypt(
             $data['encryptKey'],
-            Openssl::replenishKey($this->myPrivateKey,2)
+            Openssl::replenishKey($this->xiaofuPrivateKey,2)
         );
         if(!$responseSecurityKey){
             throw new \Exception('Response securityKey error');
@@ -2789,6 +2795,8 @@ class GetData extends Finance
             $result["msg"] = "解密失败";
             return json($result);
         }
+
+        Log::record($datas);
 
         try {
             //这里处理用户逻辑
