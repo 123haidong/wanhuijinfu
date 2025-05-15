@@ -765,6 +765,23 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return $decrypted;
     }
 
+        /**
+     * AES-128-ECB解密
+     * @param $sStr
+     * @param $sKey
+     * @param $hexInput
+     * @return false|string
+     */
+    public static function decrypt_aes_pkcs5($sStr, $sKey, $hexInput = true)
+    {
+
+        $sStr = base64_decode($sStr);
+        $decrypted = openssl_decrypt($sStr, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+        return $decrypted;
+    }
+    
+    
+
 
     /**
      * AES-256-ECB 解密

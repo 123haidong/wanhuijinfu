@@ -1796,7 +1796,7 @@ class GetData
     public function dataXiaofu($data)
     {
         $datas = [];
-        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['successTime ']));
+        $datas['tran_time'] = date('Y-m-d H:i:s',strtotime($data['successTime']));
         $datas['amount'] = $data['amount'];
         $datas['service_charge_fee'] = $data['fee'];
         $datas['card_type'] = 1;
@@ -1819,7 +1819,7 @@ class GetData
 
         $datas['category'] = 1;
         $datas['withhold_price'] = "0";
-        $datas['single_poundage'] = $data['fixedValue '];
+        $datas['single_poundage'] = $data['fixedValue'];
         $datas['sys_resp_code'] = "success";
         $datas['traceno'] = "";
         $data_wait[0] = $datas;

@@ -2786,36 +2786,58 @@ class GetData extends Finance
 
         $business = new GetDataBusiness();
         try {
-            $datas = $business->decrypt_pkcs5($data['data'], $responseSecurityKey);
+            $datas = $business->decrypt_aes_pkcs5($data['data'], $responseSecurityKey);
             $datas = json_decode($datas, true);
         } catch (\Exception $e) {
             //这里需要加控制，
-            $result["success"] = false;
-            $result["code"] = "202";
-            $result["msg"] = "解密失败";
-            return json($result);
+            $result = false;
         }
-
         Log::record($datas);
-
-        try {
-            //这里处理用户逻辑
-            $lib = new GetDataLib();
-            $datas = $lib->dataXiaofu($datas);
-            $this->uploadflashdata($datas);
-            $result["success"] = true;
-            $result["code"] = "200";
-            $result["msg"] = "交易通知接收成功";
-        } catch (\Exception $e) {
-            //抓取到错误信息，直接返回
-            // 这里需要加控制，
-            $result["success"] = true;
-            $result["code"] = "200";
-            $result["msg"] = "交易通知接收成功";
+        if($data['serviceType'] == "PAY_ORDER"){
+            if($datas['status'] == "SUCCESS"){
+                try {
+                    //这里处理用户逻辑
+                    $lib = new GetDataLib();
+                    $datas = $lib->dataXiaofu($datas);
+                    $this->uploadflashdata($datas);
+                    $result = "OK";
+                } catch (\Exception $e) {
+                    //抓取到错误信息，直接返回
+                    // 这里需要加控制，
+                    $result = "OK";
+                }
+            }else{
+                $result = "OK";
+            }
+        }elseif($data['serviceType'] == "SIM_STOP_ORDER"){
+            try {
+                //这里处理用户逻辑
+                $pos = Db::name("pos")->where(array('pos_sn' => $datas['deviceNo']))->find();
+                //操作流量卡分成
+                $apply = array(
+                    "posSn" => $pos['pos_sn'],
+                    "guaranteeCash" => 0,
+                    "actTime" => date("Y-m-d H:i:s", time()),
+                    "customerNo" => $pos['customer_no'],
+                    "brandNo" => "8362899668",
+                    "brandNoRelation" => "8360822033,8362899668",
+                    "tran_time" => date('Y-m-d H:i:s'),
+                    "order_id" => $this->createOrderCode(),
+                );
+                $business = new FinanceBusiness();
+                $business->operating_split($apply);
+                $result = "OK";
+            } catch (\Exception $e) {
+                //抓取到错误信息，直接返回
+                // 这里需要加控制，
+                $result = "OK";
+            }
         }
+
         header("Access-Control-Allow-Origin: *");
         return json($result);
     }
+
 
 
     private $kunyuan_key = "30098ee1e1c67212ff254cf19a469e";
