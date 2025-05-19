@@ -1381,7 +1381,6 @@ class GetData extends Finance
 
     /**
      * 拉卡拉（获取手续费）
-     * @return string
      */
     public function getLacaraCommissionData()
     {
@@ -1390,34 +1389,42 @@ class GetData extends Finance
         Log::record($datas);
         $business = new GetDataBusiness();
         $datas = json_decode($datas, true);
-        try {
+        // try {
             $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
-        } catch (\Exception $e) {
-            http_response_code("202");
-            //这里需要加控制，
-            $result = "解密失败";
-            return $result;
-        }
+        // } catch (\Exception $e) {
+        //     // 设置HTTP状态码为403，并打印出来
+        //     http_response_code(403);
+        //     header("HTTP/1.1 " . http_response_code() . " " . $this->get_status_message(http_response_code())); // 使用辅助函数获取状态消息（可选）
+        // }
 
         //根据订单号获取基础信息
         $deal = Db::name('lacara_deal')->where(['rrn' => $data['orderNo']])->find();
-        $result = "200";
-        if ($deal) {
+        // if ($deal) {
             $deal['service_charge_fee'] = $data['fee'];
             $deal_data[0] = $deal;
             //这里处理用户逻辑
-            try {
+            // try {
                 $res = $this->uploadflashdata($deal_data);
-            } catch (\Exception $e) {
-                http_response_code("202");
-                // 这里需要加控制，
-                $result = "201";
-            }
-        } else {
-            http_response_code("202");
-        }
-        return $result;
+            // } catch (\Exception $e) {
+            //     http_response_code(403);
+            //     header("HTTP/1.1 " . http_response_code(403) . " " . $this->get_status_message(http_response_code())); // 使用辅助函数获取状态消息（可选）
+            // }
+        // } else {
+        //     http_response_code(403);
+        //     header("HTTP/1.1 " . http_response_code(403) . " " . $this->get_status_message(http_response_code())); // 使用辅助函数获取状态消息（可选）
+        // }
+    }
 
+
+    public function get_status_message($code) {
+        $status = [
+            100 => 'Continue',
+            101 => 'Switching Protocols',
+            // ... 其他状态码 ...
+            403 => 'Forbidden',
+            // ... 更多状态码 ...
+        ];
+        return ($status[$code]) ? $status[$code] : $status[500]; // 默认返回500 Internal Server Error 如果找不到对应的状态码
     }
 
 
