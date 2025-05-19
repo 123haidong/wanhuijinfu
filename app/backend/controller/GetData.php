@@ -1393,6 +1393,7 @@ class GetData extends Finance
         try {
             $data = $business->rsaDecrypt($datas['data'], 'lacara_config', 128);
         } catch (\Exception $e) {
+            http_response_code("202");
             //这里需要加控制，
             $result = "解密失败";
             return $result;
@@ -1408,12 +1409,12 @@ class GetData extends Finance
             try {
                 $res = $this->uploadflashdata($deal_data);
             } catch (\Exception $e) {
-                http_response_code(404);
+                http_response_code("202");
                 // 这里需要加控制，
                 $result = "201";
             }
         } else {
-            http_response_code(404);
+            http_response_code("202");
         }
         return $result;
 
