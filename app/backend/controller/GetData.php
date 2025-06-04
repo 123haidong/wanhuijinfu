@@ -458,7 +458,7 @@ class GetData extends Finance
                 $pos_one['add_time'] = date("Y-m-d H:i:s");
                 Db::name('pos_untie_water')->insert($pos_one);
             }
-            $this->happyPayModifyRate($datas['merchantId'], 55, 0);
+            $this->happyPayModifyRate($datas['merchantId'], 38, 0);
 
             $return = "000000";
         }
