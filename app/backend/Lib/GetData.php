@@ -2951,6 +2951,59 @@ class GetData
 
     }
 
+        /**
+     * 逸拓客
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataGeneral($data)
+    {
+        $datas = [];
+
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmt'];
+        $datas['service_charge_fee'] = $data['fee'];
+        $datas['settleAmount'] = $data['transAmt'] - $datas['fee'];
+
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == 1) {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['orderNo'];
+        $datas['rrn'] = $data['orderNo'];
+        $datas['pos_sn'] = $data['posSn'];
+        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
+        $datas['merchant_name'] = isset($data['merchantName']) ? $data['merchantName'] : "";
+        $data['transType'] = 1;
+        if ($data['transType'] == 3 || $data['transType'] == 4) {
+            $datas['fee_type'] = "Q";
+        } elseif ($data['transType'] == 5) {
+            if ($datas['amount'] > 1000){
+                $datas['fee_type'] = "B";
+            }else{
+                $datas['fee_type'] = "Q";
+            }
+        }
+        $datas['single_poundage'] = 0;
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+        if ($data['orderType'] == 1){
+            $datas['withhold_price'] = $data['transAmt'];
+            $datas['category'] = 2;
+        }
+
+        if($datas['cutCardMoney'] > 0){
+            $datas['withhold_price'] = $datas['cutCardMoney'];
+            $datas['category'] = 3;
+        }
+
+
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+
     // /**
     //  * 沈阳王峰
     //  * @return string|void
