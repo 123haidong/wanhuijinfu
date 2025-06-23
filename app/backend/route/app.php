@@ -437,7 +437,7 @@ Route::post('getXiaofuData', 'backend/GetData/getXiaofuData');
 Route::post('getSdPay', 'backend/GetData/getSdPay');
 Route::post('getSdSim', 'backend/GetData/getSdSim');
 
-
+Route::post('getGeneral', 'backend/GetData/getGeneral');
 
 
 

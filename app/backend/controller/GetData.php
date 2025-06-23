@@ -3827,6 +3827,17 @@ u0xATiRXeS7Ci47ciA==
 
     }
 
+
+    public function getGeneral(){
+        //获取三方的数据
+        Log::record('getGeneral');
+        $data = file_get_contents('php://input');
+        Log::record($data);
+        $datas = json_decode($data, true);
+        Log::record($datas);
+
+    }
+
     /**
      * 荟亿家
      * @return string
@@ -4054,6 +4065,8 @@ u0xATiRXeS7Ci47ciA==
         //唯一订单号码（YYYYMMDDHHIISSNNNNNNNNCC）
         return $order_id_main . str_pad(strval((100 - $order_id_sum % 100) % 100), 2, '0', STR_PAD_LEFT);
     }
+
+
 
 
 }
