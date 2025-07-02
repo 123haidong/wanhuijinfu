@@ -2963,17 +2963,20 @@ class GetData
         $datas['tran_time'] = $data['transTime'];
         $datas['amount'] = $data['transAmt'];
         $datas['service_charge_fee'] = $data['fee'];
-        $datas['settleAmount'] = $data['transAmt'] - $datas['fee'];
+        $datas['settleAmount'] = $data['transAmt'] - $data['fee'];
 
         $datas['card_type'] = 1;
-        if ($data['cardType'] == 1) {
-            $datas['card_type'] = 0;
-        }
+        // if ($data['cardType'] == 1) {
+        //     $datas['card_type'] = 0;
+        // }
         $datas['order_id'] = $data['orderNo'];
         $datas['rrn'] = $data['orderNo'];
         $datas['pos_sn'] = $data['posSn'];
-        $datas['merchantid'] = isset($data['customerNo']) ? $data['customerNo'] : "";
-        $datas['merchant_name'] = isset($data['merchantName']) ? $data['merchantName'] : "";
+        // 商户号20250701114459444/昆明市老街科技店 merchantName 截取/前后
+        $merchantName = $data['merchantName'];
+        $merchantName = explode('/', $merchantName);
+        $datas['merchantid'] = $merchantName[0];
+        $datas['merchant_name'] = $merchantName[1];
         $data['transType'] = 1;
         if ($data['transType'] == 3 || $data['transType'] == 4) {
             $datas['fee_type'] = "Q";
@@ -2993,8 +2996,8 @@ class GetData
             $datas['category'] = 2;
         }
 
-        if($datas['cutCardMoney'] > 0){
-            $datas['withhold_price'] = $datas['cutCardMoney'];
+        if(array_key_exists('cutCardMoney', $data) && $data['cutCardMoney'] > 0){
+            $datas['withhold_price'] = $data['cutCardMoney'];
             $datas['category'] = 3;
         }
 
