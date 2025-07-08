@@ -3837,17 +3837,17 @@ u0xATiRXeS7Ci47ciA==
         Log::record($datas);
         // {"dataJson":{"orderNo":"52132564852452552","transType":"1","channelName":"渠道商名称1","agentName":"代理商名1","merchantName":"商户名","posSn":"12000052368","referenceNo":"230521345658","transAmt":"100.25","fee":"0.5","rate":"0.8",
         // "t0FeeRate":"12","transTime":"2024-08-15 04:03:20","state":"0","remarks":"备注","cardNo":"2534623582142536556","cardType":"1","cutCardMoney":"50.24","orderType":"0","pushChannelNo":"25364852123","orgCode":"code"}}
-        // try {
+        try {
             $lib = new GetDataLib();
             $wait_data = $lib->dataGeneral($datas);
 
             $this->uploadflashdata($wait_data);
             $return['code'] = "200";
             $return['msg'] = "接受成功";
-        // } catch (\Exception $e) {
-        //     $return['code'] = "120";
-        //     $return['msg'] = "数据处理失败~~~";
-        // }
+        } catch (\Exception $e) {
+            $return['code'] = "120";
+            $return['msg'] = "数据处理失败~~~";
+        }
         return json($return);
 
     }

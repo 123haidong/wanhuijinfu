@@ -2977,7 +2977,7 @@ class GetData
         $merchantName = explode('/', $merchantName);
         $datas['merchantid'] = $merchantName[0];
         $datas['merchant_name'] = $merchantName[1];
-        $data['transType'] = 1;
+        // $data['transType'] = 1;
         if ($data['transType'] == 3 || $data['transType'] == 4) {
             $datas['fee_type'] = "Q";
         } elseif ($data['transType'] == 5) {
@@ -2986,6 +2986,8 @@ class GetData
             }else{
                 $datas['fee_type'] = "Q";
             }
+        }elseif($data['transType'] == 1 || $data['transType'] == 2){
+            $datas['fee_type'] = "B";
         }
         $datas['single_poundage'] = 0;
         $datas['sys_resp_code'] = "success";
