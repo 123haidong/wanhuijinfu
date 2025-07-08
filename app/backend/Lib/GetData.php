@@ -3009,6 +3009,58 @@ class GetData
 
     }
 
+        /**
+     * 
+     * @param $data
+     * @return array|bool|float|int|mixed|\stdClass|string|null
+     */
+    public function dataAgent($data)
+    {
+        $datas = [];
+        $datas['tran_time'] = $data['transTime'];
+        $datas['amount'] = $data['transAmount'];
+        $datas['service_charge_fee'] = ($data['transAmount']  * $data['transRate']);
+        $datas['card_type'] = 1;
+        if ($data['cardType'] == "DEBIT") {
+            $datas['card_type'] = 0;
+        }
+        $datas['order_id'] = $data['transOrderNo'];
+        $datas['rrn'] = $data['transOrderNo'];
+        //如果SN不存在根据商户号查询出来对应SN
+        if(array_key_exists('terminalId', $data)){
+            $datas['pos_sn'] = $data['terminalId'];
+        }else{
+            $pos = Db::name("pos")->where(array('customer_no' => $data['merchantNo']))->field('pos_sn')->find();
+            $datas['pos_sn'] = $pos['pos_sn'];
+        }
+
+        $datas['merchantid'] = $data['merchantNo'];
+        $datas['merchant_name'] = $data['merchantName'];
+        $datas['sys_resp_code'] = "success";
+        $datas['traceno'] = "";
+        $datas['category'] = 1;
+
+        if ($data['groupType'] == "POS_STANDARD" || $data['groupType'] == "POS_VIP" || $data['groupType'] == "CLOUD_QUICK_PASS" || $data['groupType'] == "YL_CODE_MORE" || $data['groupType'] == "YL_JSAPI_MORE") {
+            $datas['fee_type'] = "B";
+        } else {
+            $datas['fee_type'] = "Q";
+        }
+        if ($data['serviceFeeFalg'] == 1){
+            $datas['withhold_price'] = $data['transAmount'];
+            $datas['category'] = 2;
+        }
+        if ($data['flowFeeFlag'] == 1){
+            $datas['withhold_price'] = $data['vasFlowFee'];
+            $datas['category'] = 3;
+        }
+
+        $datas['single_poundage'] = 0;
+        $data_wait[0] = $datas;
+        return $data_wait;
+
+    }
+    
+
     // /**
     //  * 沈阳王峰
     //  * @return string|void

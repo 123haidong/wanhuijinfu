@@ -439,6 +439,7 @@ Route::post('getSdSim', 'backend/GetData/getSdSim');
 
 Route::post('getGeneral', 'backend/GetData/getGeneral');
 
+Route::post('getAgentData', 'backend/GetData/getAgentData');
 
 
 

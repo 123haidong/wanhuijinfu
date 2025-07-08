@@ -3852,6 +3852,29 @@ u0xATiRXeS7Ci47ciA==
 
     }
 
+
+    public function getAgentData(){
+        //获取三方的数据
+        Log::record("getAgentData");
+        //获取三方的数据
+        $data = $_POST['data'];
+        Log::record($data);
+        // $business = new GetDataBusiness();
+        Log::record($data);
+        // 接⼊⽅取值后先⽤Base64解码，再使⽤AES解密得到jsonData和sign
+        $jsonData = base64_decode($data['jsonData']);
+        // $sign = base64_decode($data['sign']);
+
+        try {
+            $lib = new GetDataLib();
+            $wait_data = $lib->dataAgent($jsonData );
+            $this->uploadflashdata($wait_data);
+        } catch (\Exception $e) {   
+            return "SUCCESS";
+        }
+        return "SUCCESS";
+    }
+
     /**
      * 荟亿家
      * @return string
