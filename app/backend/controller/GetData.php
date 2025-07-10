@@ -3,18 +3,14 @@
 namespace app\backend\controller;
 
 use app\backend\Business\HeLiBao;
-use app\BaseController;
-use app\backend\Business\Base64Fixer;
 use think\facade\Db;
 use think\facade\Log;
 use app\backend\Business\GetData as GetDataBusiness;
 use app\backend\controller\Finance;
 use app\backend\Lib\GetData as GetDataLib;
 use app\backend\service\Crypt3Des;
-use think\validate\ValidateRule;
 use app\backend\Business\Finance as FinanceBusiness;
 use app\backend\Business\SM4;
-use think\facade\Config;
 
 //控制器 controller	负责调用业务层，返回组装数据给视图层或api接口
 //业务逻辑层 business	负责调用第三方库或模型层获取数据
@@ -3860,13 +3856,28 @@ u0xATiRXeS7Ci47ciA==
         //获取三方的数据
         $data = $_POST['data'];
         Log::record($data);
-        // 接⼊⽅取值后先⽤Base64解码，再使⽤AES解密得到jsonData和sign
-        $business = new GetDataBusiness();
-        // $test = "zQ5MpGPynonjcwluNNttBpZBD%2FScBFQDg3gpHpbyXZV6wGLjpAiS%2FeD%2Byt1FIVMkZC4zXDBvdnwQ9Vxlgq8W6C8qof5y%2BCqSg0o2IuRm94YcFX68rZ1dH4G53bv4mwAKivg7p%2FxD8kcpyNNedqnT1v1vqhbEqJy4vHAVpl5QAbFJ6QRzXwffjQJ%2B5eU39ZAOMxJXevdKTGyUjEOMTp29h7o8IXs%2B59ywIp6XBFzXexrLesz1XlLdPQB%2FRvA%2BsFqLpswOR48GwEcsEhOnKLe2wdN1LRSuKYTzcvOLGzsO5SJvrCmNajvkD7dawv2VqZHlkF5UzZONdipMnXDrDa5PANx3evoNI8j7Bfy1ph3Po%2Fa5u3exP4GMrS60M3fQGTSkcGuzSnzvM0FpmTFWIh0yPRypGAc2eG23LD7BFTunT%2Bhjbj1VZmtDwiFM5OGem6PuObaZrO9jd6c5w2JV8H6GSSsT6h7BX0hwrJSg%2Fj%2FF%2FxfsmnEgm23%2BGOtMjMTRHVT9gAVAXDd79vMBher2RGAYDAqlwazTKNb3zV3bwwIZhfPrxAv7853PeD%2F1aWgJsmsee%2BW94%2Bpa4x5%2F1a%2BHam2l4RgxrS8nWGFLr9%2FVOkX3Omzws0s32tK%2FWM6gH8blThG2nwEdpmfBkC9i0CnpL680V%2F9PUSDr6qgdqFNX9hZH09b9kLgH2EW6YcqTYMF%2FCHxTGjgPACfqegGtLEJP3b2%2BdfvQfNcmTPu9kDUnXzD%2F1IpFySwv5IW2R1pTh90Vi6qPkKHD2dl2EsV5OcVKn4iHQv9kkxDC5DBRoTTsN6ojxbXYPpWSmxQkajZ%2BrX04MB4HfkhzYbTI6XZwhWZUTI5Bc%2BiyKdyDtZ1%2BAEhClJBt9eEi6lVmXbNyh%2FoXLvZCRUaSAix6GMNvNFHgNraGS9EguwNjAuaIRh4JwuLeAAcfH1z1b9v14cG2GqgQ2%2Bst%2Bpd6u%2Fc4cH8UeTfq4X%2BQaUtajmAAi%2FWatjQLu9fmu8UVe%2Bm8Y1aSOw2Ip3XNJtFC1pufntwiU83OcsE88E48IxHGBBOReaRCxQFcnTErLw1WxhmuEJGsloPigu15h%2FsaFBtes1uSC4Cn38fJ3tSV81wsXPeCkY4P%2FBmRcSEKoNGFwOnLzTZcfhiDkErNxoPlBUjBez0JX7KUi%2FK9%2BvO1%2Fn8gJx8foc221KZpSFDsa7ju%2F0byh6UPn4roPkN2sgS8v%2FZAR0kJmttqcKZz7%2BtrJcsBBgTKfVYBDb0eJPaPAiatHPCKXadGIyHMj%2Fcj3ElQCTY4AP3rHK1DgV%2BP1Ol6sdFMY3Op49sBMCgxnuXMCHz%2FZDr6EwJHT4oH44NX2XoMm81P";
-        $jsonData = urldecode($data);
+        // 测试数据（生产环境请注释掉这行）
         $key = "aqx81e5n9wbqovjm";
-        // AES解密
-        $data = $business->decrypt_aes_pkcs5($jsonData, $key);
+        
+        // 修复URL编码的Base64数据
+        $fixedData = GetDataBusiness::fixUrlEncodedBase64($data);
+        
+        // 使用通用解密方法
+        $decryptedData = GetDataBusiness::universal_decrypt($data, $key);
+        
+        if ($decryptedData === false) {
+            // 如果通用解密失败，尝试直接使用修复后的Base64数据
+            $decryptedData = GetDataBusiness::decrypt_aes_pkcs7($fixedData, $key, false);
+        }
+        
+        if ($decryptedData === false) {
+            // 如果还是失败，记录错误日志
+            Log::record("AES解密失败 - 原始数据: " . substr($data, 0, 100) . "...");
+            return json(['code' => 'error', 'msg' => '数据解密失败']);
+        }
+        
+        // 解密成功，继续处理
+        $data = $decryptedData;
         $jsonData = json_decode($data, true);
         $jsonData = json_decode($jsonData['jsonData'], true);
         try {

@@ -780,6 +780,320 @@ mSKaSd83xrUpJlR24rMH3iuvqsHPUzT1ePZDA3wrRoACqRuataxvk+xyAaL4k0+/
         return $decrypted;
     }
     
+    /**
+     * AES-128-ECB解密 (PKCS7填充)
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @param $hexInput 是否为十六进制输入
+     * @return false|string
+     */
+    public static function decrypt_aes_pkcs7($sStr, $sKey, $hexInput = true)
+    {
+        if ($hexInput) {
+            $sStr = hex2bin($sStr);
+        } else {
+            $sStr = base64_decode($sStr);
+        }
+
+        $decrypted = openssl_decrypt($sStr, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+        return $decrypted;
+    }
+    
+    /**
+     * AES-128-CBC解密 (PKCS7填充)
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @param $iv 初始化向量
+     * @param $hexInput 是否为十六进制输入
+     * @return false|string
+     */
+    public static function decrypt_aes_cbc_pkcs7($sStr, $sKey, $iv = '', $hexInput = true)
+    {
+        if ($hexInput) {
+            $sStr = hex2bin($sStr);
+        } else {
+            $sStr = base64_decode($sStr);
+        }
+
+        $decrypted = openssl_decrypt($sStr, 'AES-128-CBC', $sKey, OPENSSL_RAW_DATA, $iv);
+        return $decrypted;
+    }
+    
+    /**
+     * AES-256-ECB解密 (PKCS7填充)
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @param $hexInput 是否为十六进制输入
+     * @return false|string
+     */
+    public static function decrypt_aes256_pkcs7($sStr, $sKey, $hexInput = true)
+    {
+        if ($hexInput) {
+            $sStr = hex2bin($sStr);
+        } else {
+            $sStr = base64_decode($sStr);
+        }
+
+        $decrypted = openssl_decrypt($sStr, 'AES-256-ECB', $sKey, OPENSSL_RAW_DATA);
+        return $decrypted;
+    }
+    
+    /**
+     * AES-256-CBC解密 (PKCS7填充)
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @param $iv 初始化向量
+     * @param $hexInput 是否为十六进制输入
+     * @return false|string
+     */
+    public static function decrypt_aes256_cbc_pkcs7($sStr, $sKey, $iv = '', $hexInput = true)
+    {
+        if ($hexInput) {
+            $sStr = hex2bin($sStr);
+        } else {
+            $sStr = base64_decode($sStr);
+        }
+
+        $decrypted = openssl_decrypt($sStr, 'AES-256-CBC', $sKey, OPENSSL_RAW_DATA, $iv);
+        return $decrypted;
+    }
+    
+    /**
+     * 通用AES解密方法 - 自动尝试多种解密方式
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @param $inputType 输入类型: 'base64', 'hex', 'raw'
+     * @return false|string
+     */
+    public static function decrypt_aes_auto($sStr, $sKey, $inputType = 'base64')
+    {
+        // 根据输入类型预处理数据
+        switch ($inputType) {
+            case 'hex':
+                $sStr = hex2bin($sStr);
+                break;
+            case 'base64':
+                $sStr = base64_decode($sStr);
+                break;
+            case 'raw':
+                // 直接使用原始数据
+                break;
+        }
+        
+        // 尝试不同的解密方式
+        $methods = [
+            'AES-128-ECB',
+            'AES-256-ECB', 
+            'AES-128-CBC',
+            'AES-256-CBC'
+        ];
+        
+        $options = [
+            OPENSSL_RAW_DATA,
+            OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING
+        ];
+        
+        foreach ($methods as $method) {
+            foreach ($options as $option) {
+                $decrypted = openssl_decrypt($sStr, $method, $sKey, $option);
+                if ($decrypted !== false && !empty($decrypted)) {
+                    // 检查解密结果是否有效（包含可打印字符）
+                    if (preg_match('/^[\x20-\x7E\x80-\xFF]*$/', $decrypted)) {
+                        return $decrypted;
+                    }
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * 深度解密测试 - 尝试所有可能的组合
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @return array
+     */
+    public static function deep_decrypt_test($sStr, $sKey)
+    {
+        $results = [];
+        
+        // 尝试不同的输入格式
+        $inputFormats = [
+            'base64' => base64_decode($sStr),
+            'hex' => hex2bin($sStr),
+            'raw' => $sStr
+        ];
+        
+        // 尝试不同的密钥长度
+        $keys = [
+            'original' => $sKey,
+            '16bit' => substr($sKey, 0, 16),
+            '32bit' => str_pad($sKey, 32, '0'),
+            '24bit' => str_pad($sKey, 24, '0')
+        ];
+        
+        // 尝试不同的加密方法
+        $methods = [
+            'AES-128-ECB',
+            'AES-256-ECB',
+            'AES-128-CBC',
+            'AES-256-CBC',
+            'DES-ECB',
+            'DES-CBC',
+            'DES-EDE3',
+            'BF-ECB',
+            'BF-CBC'
+        ];
+        
+        // 尝试不同的选项
+        $options = [
+            OPENSSL_RAW_DATA,
+            OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING,
+            0,
+            OPENSSL_ZERO_PADDING
+        ];
+        
+        foreach ($inputFormats as $formatName => $inputData) {
+            if ($inputData === false) continue;
+            
+            foreach ($keys as $keyName => $key) {
+                foreach ($methods as $method) {
+                    foreach ($options as $option) {
+                        try {
+                            $decrypted = openssl_decrypt($inputData, $method, $key, $option);
+                            if ($decrypted !== false && !empty($decrypted)) {
+                                // 检查是否为有效的文本
+                                if (preg_match('/^[\x20-\x7E\x80-\xFF]*$/', $decrypted) && 
+                                    strlen($decrypted) > 10) { // 至少10个字符
+                                    
+                                    $results[] = [
+                                        'format' => $formatName,
+                                        'key' => $keyName,
+                                        'method' => $method,
+                                        'option' => $option,
+                                        'result' => $decrypted,
+                                        'length' => strlen($decrypted)
+                                    ];
+                                }
+                            }
+                        } catch (\Exception $e) {
+                            // 忽略错误，继续尝试
+                        }
+                    }
+                }
+            }
+        }
+        
+        return $results;
+    }
+    
+    /**
+     * URL安全Base64解码
+     * @param $data
+     * @return string
+     */
+    public static function urlSafeBase64Decode($data)
+    {
+        // 将URL安全的Base64转换为标准Base64
+        $data = strtr($data, '-_', '+/');
+        // 添加填充
+        $data = str_pad($data, strlen($data) % 4, '=', STR_PAD_RIGHT);
+        return base64_decode($data);
+    }
+    
+    /**
+     * 智能解密方法 - 自动处理各种编码格式
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @return false|string
+     */
+    public static function smart_decrypt($sStr, $sKey)
+    {
+        // 1. 尝试URL安全Base64解码
+        $urlSafeDecoded = self::urlSafeBase64Decode($sStr);
+        if ($urlSafeDecoded !== false) {
+            $result = openssl_decrypt($urlSafeDecoded, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+            if ($result !== false && !empty($result)) {
+                return $result;
+            }
+        }
+        
+        // 2. 尝试标准Base64解码
+        $base64Decoded = base64_decode($sStr);
+        if ($base64Decoded !== false) {
+            $result = openssl_decrypt($base64Decoded, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+            if ($result !== false && !empty($result)) {
+                return $result;
+            }
+        }
+        
+        // 3. 尝试十六进制解码
+        $hexDecoded = hex2bin($sStr);
+        if ($hexDecoded !== false) {
+            $result = openssl_decrypt($hexDecoded, 'AES-128-ECB', $sKey, OPENSSL_RAW_DATA);
+            if ($result !== false && !empty($result)) {
+                return $result;
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * 修复URL编码的Base64数据
+     * @param $data
+     * @return string
+     */
+    public static function fixUrlEncodedBase64($data)
+    {
+        // 将URL编码的Base64字符转换回标准Base64
+        $data = str_replace('+', '%2B', $data);
+        $data = str_replace('/', '%2F', $data);
+        $data = str_replace('=', '%3D', $data);
+        return urldecode($data);
+    }
+    
+    /**
+     * 通用解密方法 - 处理各种编码问题
+     * @param $sStr 加密字符串
+     * @param $sKey 密钥
+     * @return false|string
+     */
+    public static function universal_decrypt($sStr, $sKey)
+    {
+        // 1. 修复URL编码问题
+        $fixedData = self::fixUrlEncodedBase64($sStr);
+        
+        // 2. 尝试标准Base64解码
+        $base64Decoded = base64_decode($fixedData);
+        if ($base64Decoded !== false) {
+            // 尝试不同的解密方式
+            $methods = ['AES-128-ECB', 'AES-256-ECB', 'DES-EDE3', 'DES-ECB'];
+            $keys = [
+                $sKey,
+                substr($sKey, 0, 16),
+                str_pad($sKey, 32, '0'),
+                md5($sKey),
+                substr(sha1($sKey), 0, 16)
+            ];
+            
+            foreach ($methods as $method) {
+                foreach ($keys as $key) {
+                    $result = openssl_decrypt($base64Decoded, $method, $key, OPENSSL_RAW_DATA);
+                    if ($result !== false && !empty($result) && strlen($result) > 10) {
+                        // 检查是否为有效的文本
+                        if (preg_match('/^[\x20-\x7E\x80-\xFF]*$/', $result)) {
+                            return $result;
+                        }
+                    }
+                }
+            }
+        }
+        
+        return false;
+    }
+    
     
 
 
