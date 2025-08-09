@@ -1806,7 +1806,10 @@ class GetData
 
         if ($data['payTypeCode'] == "WECHAT" || $data['payTypeCode'] == "ALIPAY" || $data['payTypeCode'] == "UNIONPAY_DOWN_DC" || $data['payTypeCode'] == "UNIONPAY_DOWN_CC") {
             $datas['fee_type'] = "Q";
-        } else{
+        } elseif($data['payTypeCode'] == "AT_BIG_WECHAT" || $data['payTypeCode'] == "AT_BIG_ALIPAY"){
+            $datas['fee_type'] = "T";
+        }
+        else{
             $datas['fee_type'] = "B";
         }
 
