@@ -1806,10 +1806,9 @@ class GetData
 
         if ($data['payTypeCode'] == "WECHAT" || $data['payTypeCode'] == "ALIPAY" || $data['payTypeCode'] == "UNIONPAY_DOWN_DC" || $data['payTypeCode'] == "UNIONPAY_DOWN_CC") {
             $datas['fee_type'] = "Q";
-        } elseif($data['payTypeCode'] == "AT_BIG_WECHAT" || $data['payTypeCode'] == "AT_BIG_ALIPAY"){
+        }elseif($data['payTypeCode'] == "AT_BIG_WECHAT" || $data['payTypeCode'] == "AT_BIG_ALIPAY"){
             $datas['fee_type'] = "T";
-        }
-        else{
+        }else{
             $datas['fee_type'] = "B";
         }
 
@@ -2585,8 +2584,8 @@ class GetData
         return $data_wait;
 
     }
-
-    /**
+    
+        /**
      * 国通
      * @param $data
      * @return array|bool|float|int|mixed|\stdClass|string|null
@@ -2627,7 +2626,7 @@ class GetData
                 $datas['category'] = 2;
             }
         }
-
+        
         if (isset($data['gprsmoney'])) {
             if ($data['gprsmoney'] > 0) {
                 $datas['withhold_price'] = $data['gprsmoney'];
@@ -2638,6 +2637,59 @@ class GetData
         return $data_wait;
 
     }
+
+//     /**
+//      * 国通
+//      * @param $data
+//      * @return array|bool|float|int|mixed|\stdClass|string|null
+//      */
+//     public function dataHarmony($data)
+//     {
+//         $datas = [];
+//         $time = strtotime($data['txnday'] . $data['txntime']);
+//         $time = date('Y-m-d H:i:s',$time);
+
+//         $datas['tran_time'] = $time;
+//         $datas['amount'] = $data['txnSamt'];
+//         $datas['service_charge_fee'] = $data['txnFee'];
+//         $datas['settleAmount'] = $datas['amount'] - $datas['service_charge_fee'];
+
+//         $datas['card_type'] = 1;
+// //        if ($data['crdflg'] == "01") {
+// //            $datas['card_type'] = 0;
+// //        }
+
+//         $datas['order_id'] = $data['orderid'];
+//         $datas['rrn'] = $data['orderid'];
+//         $datas['pos_sn'] = $data['sn'];
+//         $datas['merchantid'] = isset($data['hrtMid']) ? $data['hrtMid'] : "";
+//         $datas['merchant_name'] = "";
+//         if ($data['txnType'] == "扫码" ) {
+//             $datas['fee_type'] = "Q";
+//         } else {
+//             $datas['fee_type'] = "B";
+//         }
+//         $datas['single_poundage'] = 0;
+//         $datas['sys_resp_code'] = "success";
+//         $datas['traceno'] = "";
+//         $datas['category'] = 1;
+//         if (isset($data['servicefee'])) {
+//             if ($data['servicefee'] > 0) {
+//                 $datas['withhold_price'] = $data['servicefee'];
+//                 $datas['category'] = 2;
+//             }
+//         }
+
+//         if (isset($data['gprsmoney'])) {
+//             if ($data['gprsmoney'] > 0) {
+//                 $datas['withhold_price'] = $data['gprsmoney'];
+//                 $datas['category'] = 3;
+//             }
+//         }
+//         $data_wait[0] = $datas;
+//         return $data_wait;
+
+//     }
 
 
 
@@ -3024,9 +3076,9 @@ class GetData
         $datas['amount'] = $data['transAmount'];
         $datas['service_charge_fee'] = ($data['transAmount']  * $data['transRate']);
         $datas['card_type'] = 1;
-        if ($data['cardType'] == "DEBIT") {
-            $datas['card_type'] = 0;
-        }
+        // if ($data['cardType'] == "DEBIT") {
+        //     $datas['card_type'] = 0;
+        // }
         $datas['order_id'] = $data['transOrderNo'];
         $datas['rrn'] = $data['transOrderNo'];
         //如果SN不存在根据商户号查询出来对应SN
