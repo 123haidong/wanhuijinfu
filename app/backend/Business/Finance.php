@@ -989,6 +989,15 @@ class Finance extends FinanceBase
                         // b2、traffic_number能被sim_optimize整除时：无逻辑
                         $traffic_number = Db::name("agent_mcount")->where(array('month' => date('Ym'), 'partner_id' => $pos['partner_id']))->field('traffic_number')->find();
                         if ($traffic_number['traffic_number'] % $sim_optimize['sim_optimize'] == 0) {
+                            //添加cj_traffic_optimize_water表，investment、affiliation、partner_id、receive_type、goods_id、last_sim_time为pos表取出的对应字段
+                            Db::name("traffic_optimize_water")->insert([
+                                'investment' => $pos['investment'],
+                                'affiliation' => $pos['affiliation'],
+                                'partner_id' => $pos['partner_id'],
+                                'receive_type' => $pos['receive_type'],
+                                'goods_id' => $pos['goods_id'],
+                                'last_sim_time' => $pos['last_sim_time']
+                            ]);
                             return true;
                         }
                     }
