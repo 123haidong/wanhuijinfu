@@ -159,72 +159,72 @@ class GetData extends Finance
     }
 
 
-    /**
-     * 接收电银数据
-     * @return bool|\think\response\Json
-     */
-    public function getElectricSilverData()
-    {
-        Log::record("getElectricSilverData");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-        $data = explode("&", $data);
-        $sign = array_pop($data);
-        $data_sign = implode('&', $data);
-        $business = new GetDataBusiness();
-        $datas = array();
-        foreach ($data as $key => $value) {
-            $data_ary = explode("=", $value);
-            $datas[$data_ary[0]] = $data_ary[1];
-        }
-        try {
-            $data_key = $business->getElectricSilversign($data_sign);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "000001";
-            return $result;
-        }
-        $signs = explode("=", $sign);
+//     /**
+//      * 接收电银数据
+//      * @return bool|\think\response\Json
+//      */
+//     public function getElectricSilverData()
+//     {
+//         Log::record("getElectricSilverData");
+//         //获取三方的数据
+//         $data = file_get_contents('php://input');
+//         Log::record($data);
+//         $data = explode("&", $data);
+//         $sign = array_pop($data);
+//         $data_sign = implode('&', $data);
+//         $business = new GetDataBusiness();
+//         $datas = array();
+//         foreach ($data as $key => $value) {
+//             $data_ary = explode("=", $value);
+//             $datas[$data_ary[0]] = $data_ary[1];
+//         }
+//         try {
+//             $data_key = $business->getElectricSilversign($data_sign);
+//         } catch (\Exception $e) {
+//             //这里需要加控制，
+//             $result = "000001";
+//             return $result;
+//         }
+//         $signs = explode("=", $sign);
 
-        if (!isset($signs[1])) {
-            $result = "000004";
-            return $result;
-        }
-        //验签操作
+//         if (!isset($signs[1])) {
+//             $result = "000004";
+//             return $result;
+//         }
+//         //验签操作
 
-        if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
-            // 这里需要加控制，
-            $result = "000004";
-            return $result;
-        }
-        //这里处理用户逻辑
-        try {
-            if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
-                //1.4.操作流量卡分成
-                $traffics = array(
-                    "posSn" => $datas['TerminalSN'],
-                    "guaranteeCash" => $datas['CutCardMoney'],
-                    "actTime" => date("Y-m-d H:i:s", time()),
-                    "customerNo" => $datas['MemberCode'],
-                    "brandNo" => "8362899668",
-                    "brandNoRelation" => "8360822033,8362899668"
-                );
-                $traffics = json_encode($traffics);
-//                    $res = $this->operating_split($traffics);
-            }
+//         if ($datas['OrderStatus'] != 1 || !isset($datas['TradeHandlingCharge']) || !isset($datas['TerminalSN']) || !isset($datas['CardType']) || !isset($datas['ProductType']) || !isset($datas['OrderMoney'])) {
+//             // 这里需要加控制，
+//             $result = "000004";
+//             return $result;
+//         }
+//         //这里处理用户逻辑
+//         try {
+//             if ($datas['IsCutCard'] == '1' || $datas['IsCutCard'] == 1) {
+//                 //1.4.操作流量卡分成
+//                 $traffics = array(
+//                     "posSn" => $datas['TerminalSN'],
+//                     "guaranteeCash" => $datas['CutCardMoney'],
+//                     "actTime" => date("Y-m-d H:i:s", time()),
+//                     "customerNo" => $datas['MemberCode'],
+//                     "brandNo" => "8362899668",
+//                     "brandNoRelation" => "8360822033,8362899668"
+//                 );
+//                 $traffics = json_encode($traffics);
+// //                    $res = $this->operating_split($traffics);
+//             }
 
-            $lib = new GetDataLib();
-            $wait_data = $lib->dataElectricSilver($datas);
-            $this->uploadflashdata($wait_data);
-            $result = "success";
-        } catch (\Exception $e) {
-            $result = "success";
-//            $result = "000003";
-            return $result;
-        }
-        return json($result);
-    }
+//             $lib = new GetDataLib();
+//             $wait_data = $lib->dataElectricSilver($datas);
+//             $this->uploadflashdata($wait_data);
+//             $result = "success";
+//         } catch (\Exception $e) {
+//             $result = "success";
+// //            $result = "000003";
+//             return $result;
+//         }
+//         return json($result);
+//     }
 
     public function arrayToJson()
     {
@@ -256,58 +256,58 @@ class GetData extends Finance
     }
 
 
-    /**
-     *用户绑定终端通知（电银）
-     * @return bool|\think\response\Json
-     */
-    public function terminalBinding()
-    {
-        Log::record("terminalBinding");
-        //获取三方的数据
-        $data = file_get_contents('php://input');
-        Log::record($data);
-//        $data = urldecode($data);
-        $data = explode("&", $data);
-        $sign = array_pop($data);
-        $data_sign = implode('&', $data);
-        $business = new GetDataBusiness();
-        $datas = array();
-        foreach ($data as $key => $value) {
-            $data_ary = explode("=", $value);
-            $datas[$data_ary[0]] = $data_ary[1];
-        }
-        try {
-            $data_key = $business->getElectricSilversign($data_sign);
-        } catch (\Exception $e) {
-            //这里需要加控制，
-            $result = "000001";
-            return $result;
-        }
-        $signs = explode("=", $sign);
-        if (!isset($signs[1])) {
-            $result = "000004";
-            return $result;
-        }
+//     /**
+//      *用户绑定终端通知（电银）
+//      * @return bool|\think\response\Json
+//      */
+//     public function terminalBinding()
+//     {
+//         Log::record("terminalBinding");
+//         //获取三方的数据
+//         $data = file_get_contents('php://input');
+//         Log::record($data);
+// //        $data = urldecode($data);
+//         $data = explode("&", $data);
+//         $sign = array_pop($data);
+//         $data_sign = implode('&', $data);
+//         $business = new GetDataBusiness();
+//         $datas = array();
+//         foreach ($data as $key => $value) {
+//             $data_ary = explode("=", $value);
+//             $datas[$data_ary[0]] = $data_ary[1];
+//         }
+//         try {
+//             $data_key = $business->getElectricSilversign($data_sign);
+//         } catch (\Exception $e) {
+//             //这里需要加控制，
+//             $result = "000001";
+//             return $result;
+//         }
+//         $signs = explode("=", $sign);
+//         if (!isset($signs[1])) {
+//             $result = "000004";
+//             return $result;
+//         }
 
-        //验签操作
-        if ($signs[1] == $data_key) {//验签成功
-//            //这里处理用户逻辑
-            try {
-                //1.SN表记录商户名和商户编号
-                Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['telephone' => $datas['MobileNumber'], 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
-            } catch (\Exception $e) {
-                // 这里需要加控制，
-                $result = "success";
-//                $result = "000003";
-                return $result;
-            }
-            $result = "success";
-        } else {
-            $result = "success";
-//            $result = "000002";
-        }
-        return $result;
-    }
+//         //验签操作
+//         if ($signs[1] == $data_key) {//验签成功
+// //            //这里处理用户逻辑
+//             try {
+//                 //1.SN表记录商户名和商户编号
+//                 Db::name('pos')->where(['pos_sn' => $datas['TerminalSN']])->update(['telephone' => $datas['MobileNumber'], 'customer_no' => $datas['MemberCode'], 'merchants_name' => urldecode($datas['MemberName']), 'update_time' => time()]);
+//             } catch (\Exception $e) {
+//                 // 这里需要加控制，
+//                 $result = "success";
+// //                $result = "000003";
+//                 return $result;
+//             }
+//             $result = "success";
+//         } else {
+//             $result = "success";
+// //            $result = "000002";
+//         }
+//         return $result;
+//     }
 
 
     /**
@@ -3912,7 +3912,7 @@ u0xATiRXeS7Ci47ciA==
         Log::record($rsa);
         $datas = json_decode($rsa, true);
         Log::record($datas);
-        if ($datas['txnSts'] == "S" && $datas['transRate'] != null && $datas['tradeFlag'] == 0){
+        if (($datas['txnSts'] == "S" || $datas['txnSts'] == "U") && $datas['transRate'] != null && $datas['tradeFlag'] == 0){
             try {
                 $lib = new GetDataLib();
                 $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
@@ -3928,7 +3928,7 @@ u0xATiRXeS7Ci47ciA==
             } catch (\Exception $e) {
                 return "SUCCESS";
             }
-        }elseif ($datas['txnSts'] == "S" && $datas['transRate'] != null && $datas['tradeFlag'] == 2){
+        }elseif (($datas['txnSts'] == "S" || $datas['txnSts'] == "U") && $datas['transRate'] != null && $datas['tradeFlag'] == 2){
             $pos =  Db::name('pos')->where(['customer_no' => $datas['merchantNo']])->field('pos_sn')->find();
             try {
                 //操作流量卡分成
